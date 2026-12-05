@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mesa de Tarot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="mesa">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-mark" viewBox="0 0 26 26"><path d="M13 1A12 12 0 0 1 20.46 3.6H5.54A12 12 0 0 1 13 1ZM3.25 6H22.75A12 12 0 0 1 24.16 8.6H1.84A12 12 0 0 1 3.25 6ZM1.17 11H24.83A12 12 0 0 1 24.99 13.6H1.01A12 12 0 0 1 1.17 11ZM1.38 16H24.62A12 12 0 0 1 23.61 18.6H2.39A12 12 0 0 1 1.38 16ZM4.06 21H21.94A12 12 0 0 1 18.63 23.6H7.37A12 12 0 0 1 4.06 21Z"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="2.5" y="7" width="5.5" height="10" rx="1"/><rect x="9.25" y="4" width="5.5" height="16" rx="1"/><rect x="16" y="7" width="5.5" height="10" rx="1"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><rect x="3.5" y="4" width="4.5" height="16" rx="1"/><rect x="9.5" y="4" width="4.5" height="16" rx="1"/><path d="M15.6 5.2l3.9-1 3 15-3.9 1z"/></symbol>
+  <symbol id="i-learn" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 3.5v5h5M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol>
+  <symbol id="i-deal" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 15V9M9 11.5l3-3 3 3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-14.8 5.7L3.5 15.5M3.5 20.5v-5h5M3.5 12a8.5 8.5 0 0 1 14.8-5.7l2.2 2.2M20.5 3.5v5h-5"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M12 3.5v6M12 14.5v6M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-collect" viewBox="0 0 24 24"><path d="M12 2.5l9.5 5-9.5 5-9.5-5zM2.5 16.5l9.5 5 9.5-5M2.5 12l9.5 5 9.5-5"/></symbol>
+  <symbol id="i-pick" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6h17M9 6V4h6v2M18.5 6l-1 14.5h-11L5.5 6M10 10.5v6M14 10.5v6"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="topbg" aria-hidden="true"></div>
+  <button class="brand" data-view="mesa" aria-label="Mesa de Tarot, ir a la mesa"><svg class="ico mark"><use href="#i-mark"/></svg><span>Mesa de Tarot</span></button>
+  <nav class="tabs" aria-label="Secciones">
+    <button data-view="mesa" class="active" aria-current="page"><svg class="ico"><use href="#i-table"/></svg><span>Mesa</span></button>
+    <button data-view="biblioteca"><svg class="ico"><use href="#i-library"/></svg><span>Biblioteca</span></button>
+    <button data-view="aprender"><svg class="ico"><use href="#i-learn"/></svg><span>Aprender</span></button>
+    <button data-view="guias"><svg class="ico"><use href="#i-guide"/></svg><span>Guías</span></button>
+    <button data-view="historial"><svg class="ico"><use href="#i-history"/></svg><span>Historial</span></button>
+  </nav>
+  <span class="sync" id="syncStatus" data-s="local" role="status"><i></i><span class="st">Guardado en este navegador</span></span>
+
+  <main id="main">
+  <!-- ================= MESA ================= -->
+  <section class="view active" id="view-mesa">
+    <p class="mband" id="mBand"></p>
+    <div class="stage-wrap">
+      <div class="tcol">
+        <div class="bar">
+          <button class="spread-btn" id="spreadBtn" aria-haspopup="dialog"><span class="mini" id="spreadIco"></span><span class="sname" id="spreadName">Tirada</span><svg class="ico chev"><use href="#i-down"/></svg></button>
+          <label class="qwrap"><span class="vh">Tu pregunta</span><input id="question" autocomplete="off" maxlength="300" placeholder="Escribe tu pregunta (opcional)"></label>
+          <div class="acts">
+            <button class="act" id="bShuffle" title="Barajar el mazo"><svg class="ico"><use href="#i-shuffle"/></svg><span>Barajar</span></button>
+            <button class="act xtra" id="bCut" title="Cortar el mazo"><svg class="ico"><use href="#i-cut"/></svg><span>Cortar</span></button>
+            <button class="act xtra" id="bDeal" title="Sacar la carta de arriba"><svg class="ico"><use href="#i-deal"/></svg><span>Sacar carta</span></button>
+            <button class="act xtra" id="bReveal" title="Dar la vuelta a todas las cartas"><svg class="ico"><use href="#i-eye"/></svg><span>Revelar</span></button>
+            <button class="act primary" id="bRead" title="Leer la tirada completa"><svg class="ico"><use href="#i-book"/></svg><span>Leer tirada</span></button>
+            <div class="more">
+              <button class="act" id="bMore" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" title="Más acciones"><svg class="ico"><use href="#i-dots"/></svg><span class="vh">Más acciones</span></button>
+              <div class="menu" id="moreMenu" role="menu" hidden>
+                <button role="menuitem" class="m-opt" data-a="cut"><svg class="ico"><use href="#i-cut"/></svg>Cortar el mazo</button>
+                <button role="menuitem" class="m-opt" data-a="deal"><svg class="ico"><use href="#i-deal"/></svg>Sacar la carta de arriba</button>
+                <button role="menuitem" class="m-opt" data-a="reveal" id="mReveal"><svg class="ico"><use href="#i-eye"/></svg>Revelar todas las cartas</button>
+                <button role="menuitem" data-a="pick"><svg class="ico"><use href="#i-pick"/></svg>Elegir una carta concreta</button>
+                <button role="menuitem" data-a="collect"><svg class="ico"><use href="#i-collect"/></svg>Recoger todas las cartas</button>
+                <button role="menuitem" data-a="save"><svg class="ico"><use href="#i-save"/></svg>Guardar en el historial</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="stage">
+          <p id="hint" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside id="panel" aria-label="Lectura" aria-hidden="true">
+        <button class="sheet-x" id="pClose" aria-label="Cerrar la lectura"><svg class="ico"><use href="#i-x"/></svg></button>
+        <div class="pin" id="panelInner"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= BIBLIOTECA ================= -->
+  <section class="view" id="view-biblioteca">
+  <div class="vlay">
+    <div class="vside" style="--len:10"><div class="vclip"><h1 class="vword">Biblioteca</h1></div></div>
+    <div class="vmain">
+      <p class="lead">Las 78 cartas con su significado al derecho e invertidas, su elemento y sus símbolos. Toca una para ver su ficha.</p>
+      <p class="vband">78 cartas / 22 arcanos mayores / 56 arcanos menores / 16 cartas de la corte</p>
+      <div class="lib-tools">
+      <div class="chips" id="libFilters" role="group" aria-label="Filtrar cartas">
+        <button data-f="all" aria-pressed="true">Todas</button>
+        <button data-f="mayor" aria-pressed="false">Arcanos mayores</button>
+        <button data-f="bastos" aria-pressed="false"><i class="dot fire"></i>Bastos</button>
+        <button data-f="copas" aria-pressed="false"><i class="dot water"></i>Copas</button>
+        <button data-f="espadas" aria-pressed="false"><i class="dot air"></i>Espadas</button>
+        <button data-f="oros" aria-pressed="false"><i class="dot earth"></i>Oros</button>
+        <button data-f="corte" aria-pressed="false">Corte</button>
+      </div>
+      <label class="search"><svg class="ico"><use href="#i-search"/></svg><span class="vh">Buscar</span><input id="libSearch" type="search" autocomplete="off" placeholder="Buscar por nombre o palabra clave"></label>
+      </div>
+      <div class="grid" id="libGrid"></div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ================= APRENDER ================= -->
+  <section class="view" id="view-aprender">
+  <div class="vlay">
+    <div class="vside" style="--len:8"><div class="vclip"><h1 class="vword">Aprender</h1></div></div>
+    <div class="vmain">
+      <p class="lead">Una carta para hoy, tarjetas de estudio que repiten más las que te cuestan y un quiz para comprobar lo que ya sabes.</p>
+      <div class="learn">
+        <article class="box daily-box" id="dailyBox"></article>
+        <article class="box" id="progressBox"></article>
+        <article class="box" id="flashBox"></article>
+        <article class="box" id="quizBox"></article>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ================= GUÍAS ================= -->
+  <section class="view" id="view-guias">
+  <div class="vlay">
+    <div class="vside" style="--len:5"><div class="vclip"><h1 class="vword">Guías</h1></div></div>
+    <div class="vmain">
+      <p class="lead">Lo esencial para leer el tarot: cómo está hecho el mazo, qué aporta cada palo y cada número, y cómo se lee cada tirada.</p>
+      <div class="chips toc" id="toc">
+        <button data-go="g-estructura">El mazo</button>
+        <button data-go="g-palos">Palos y elementos</button>
+        <button data-go="g-numeros">Números</button>
+        <button data-go="g-corte">Corte</button>
+        <button data-go="g-loco">El viaje del Loco</button>
+        <button data-go="g-invertidas">Invertidas</button>
+        <button data-go="g-sino">Sí o no</button>
+        <button data-go="g-tirada">Cómo leer</button>
+        <button data-go="g-tiradas">Las tiradas</button>
+      </div>
+      <div class="guide">
+        <section id="g-estructura">
+          <h2>Cómo está hecho el mazo</h2>
+          <p>El tarot Rider-Waite-Smith se publicó en 1909. Lo concibió Arthur Edward Waite y lo ilustró Pamela Colman Smith. Fue el primer mazo popular con escenas en todas las cartas menores, y por eso es la base de casi todos los tarots modernos.</p>
+          <p>Tiene <b>78 cartas</b>:</p>
+          <ul>
+            <li><b>22 arcanos mayores</b> (del 0 al 21): los grandes temas y lecciones de la vida. Si salen muchos en una tirada, la situación tiene un peso importante.</li>
+            <li><b>56 arcanos menores</b>: la vida cotidiana. Cuatro palos de 14 cartas: del As al Diez y cuatro cartas de la corte (Sota, Caballero, Reina y Rey).</li>
+          </ul>
+        </section>
+
+        <section id="g-palos">
+          <h2>Los cuatro palos y sus elementos</h2>
+          <div class="scroll"><table class="stack">
+            <thead><tr><th>Palo</th><th>Elemento</th><th>Signos</th><th>Ámbito</th><th>Lado sombra</th></tr></thead>
+            <tbody>
+            <tr><td data-l="Palo"><b>Bastos</b> (Wands)</td><td data-l="Elemento"><span class="elt fire"><i class="dot fire"></i>Fuego</span></td><td data-l="Signos">Aries, Leo, Sagitario</td><td data-l="Ámbito">Pasión, creatividad, acción, ambición, proyectos</td><td data-l="Sombra">Impulsividad, agotamiento, ego</td></tr>
+            <tr><td data-l="Palo"><b>Copas</b> (Cups)</td><td data-l="Elemento"><span class="elt water"><i class="dot water"></i>Agua</span></td><td data-l="Signos">Cáncer, Escorpio, Piscis</td><td data-l="Ámbito">Emociones, amor, relaciones, intuición, sueños</td><td data-l="Sombra">Ilusión, dependencia, evasión</td></tr>
+            <tr><td data-l="Palo"><b>Espadas</b> (Swords)</td><td data-l="Elemento"><span class="elt air"><i class="dot air"></i>Aire</span></td><td data-l="Signos">Libra, Acuario, Géminis</td><td data-l="Ámbito">Mente, comunicación, verdad, decisiones, conflictos</td><td data-l="Sombra">Ansiedad, crueldad, frialdad</td></tr>
+            <tr><td data-l="Palo"><b>Oros</b> (Pentacles)</td><td data-l="Elemento"><span class="elt earth"><i class="dot earth"></i>Tierra</span></td><td data-l="Signos">Capricornio, Tauro, Virgo</td><td data-l="Ámbito">Dinero, trabajo, cuerpo, salud, hogar</td><td data-l="Sombra">Codicia, estancamiento, materialismo</td></tr>
+            </tbody>
+          </table></div>
+          <p><b>Dignidades elementales.</b> Dos cartas del mismo elemento juntas se refuerzan. Fuego y Aire se alimentan, Agua y Tierra se nutren. Fuego y Agua se oponen, igual que Aire y Tierra.</p>
+          <p><b>Decanatos.</b> En la tradición de la Golden Dawn, cada carta del 2 al 10 corresponde a un planeta en un signo (diez grados del zodiaco). Lo verás en cada ficha.</p>
+        </section>
+
+        <section id="g-numeros">
+          <h2>Los números de los arcanos menores</h2>
+          <div class="scroll"><table>
+            <thead><tr><th>Nº</th><th>Significado</th><th>Ejemplo</th></tr></thead>
+            <tbody>
+            <tr><td>As</td><td>La semilla, el potencial puro del elemento</td><td>As de Copas: un amor que nace</td></tr>
+            <tr><td>2</td><td>Dualidad, elección, unión o equilibrio</td><td>Dos de Espadas: la indecisión</td></tr>
+            <tr><td>3</td><td>Crecimiento, expresión, primeros resultados</td><td>Tres de Oros: el trabajo en equipo</td></tr>
+            <tr><td>4</td><td>Estabilidad, estructura, pausa</td><td>Cuatro de Bastos: el hogar</td></tr>
+            <tr><td>5</td><td>Conflicto, crisis, cambio</td><td>Cinco de Copas: la pérdida</td></tr>
+            <tr><td>6</td><td>Armonía, recuperación, reciprocidad</td><td>Seis de Oros: dar y recibir</td></tr>
+            <tr><td>7</td><td>Evaluación, desafío, introspección</td><td>Siete de Copas: las ilusiones</td></tr>
+            <tr><td>8</td><td>Movimiento, maestría, poder</td><td>Ocho de Bastos: la velocidad</td></tr>
+            <tr><td>9</td><td>Casi la culminación, intensidad máxima</td><td>Nueve de Espadas: la angustia</td></tr>
+            <tr><td>10</td><td>Final del ciclo, plenitud o exceso</td><td>Diez de Bastos: la carga</td></tr>
+            </tbody>
+          </table></div>
+          <p>Truco para aprender: combina el <b>número</b> con el <b>elemento</b>. Cinco (conflicto) más Agua (emociones) da dolor emocional: el Cinco de Copas.</p>
+        </section>
+
+        <section id="g-corte">
+          <h2>Las cartas de la corte</h2>
+          <p>Pueden ser una persona, una parte de tu personalidad o una forma de actuar. Cada rango tiene su propio elemento, que se combina con el del palo.</p>
+          <div class="scroll"><table class="stack">
+            <thead><tr><th>Rango</th><th>Elemento</th><th>Energía</th><th>Como persona</th></tr></thead>
+            <tbody>
+            <tr><td data-l="Rango">Sota (Page)</td><td data-l="Elemento"><span class="elt earth"><i class="dot earth"></i>Tierra</span></td><td data-l="Energía">Aprendiz, curiosidad, mensajes, comienzo</td><td data-l="Persona">Niña, niño, joven, estudiante</td></tr>
+            <tr><td data-l="Rango">Caballero (Knight)</td><td data-l="Elemento"><span class="elt fire"><i class="dot fire"></i>Fuego</span></td><td data-l="Energía">Acción, movimiento, búsqueda, extremos</td><td data-l="Persona">Joven adulto, alguien en marcha</td></tr>
+            <tr><td data-l="Rango">Reina (Queen)</td><td data-l="Elemento"><span class="elt water"><i class="dot water"></i>Agua</span></td><td data-l="Energía">Madurez interior, cuidado, receptividad</td><td data-l="Persona">Persona madura que nutre</td></tr>
+            <tr><td data-l="Rango">Rey (King)</td><td data-l="Elemento"><span class="elt air"><i class="dot air"></i>Aire</span></td><td data-l="Energía">Dominio exterior, autoridad, liderazgo</td><td data-l="Persona">Persona madura que dirige</td></tr>
+            </tbody>
+          </table></div>
+          <p>Ejemplo: la <b>Reina de Bastos</b> es Agua de Fuego, la pasión (Fuego) vivida con calidez y madurez emocional (Agua).</p>
+        </section>
+
+        <section id="g-loco">
+          <h2>El viaje del Loco</h2>
+          <p>Los arcanos mayores cuentan una historia: el Loco (0) atraviesa las demás cartas como etapas de su crecimiento. Se suele dividir en tres hileras de siete.</p>
+          <ul>
+            <li><b>El mundo exterior (1 a 7).</b> Aprende de sus maestros: la voluntad (Mago), la intuición (Sacerdotisa), la naturaleza (Emperatriz), las reglas (Emperador), la tradición (Hierofante), el amor y la elección (Enamorados), y por fin conquista su lugar (Carro).</li>
+            <li><b>El mundo interior (8 a 14).</b> Se vuelve hacia dentro: la fuerza interior, la soledad (Ermitaño), los ciclos (Rueda), la responsabilidad (Justicia), la rendición (Colgado), la transformación (Muerte) y el equilibrio (Templanza).</li>
+            <li><b>El mundo espiritual (15 a 21).</b> Se enfrenta a la sombra (Diablo), ve caer lo falso (Torre), recupera la esperanza (Estrella), atraviesa la confusión (Luna), alcanza la claridad (Sol), despierta (Juicio) y llega a la plenitud (Mundo), para empezar otra vez.</li>
+          </ul>
+        </section>
+
+        <section id="g-invertidas">
+          <h2>Cómo leer las cartas invertidas</h2>
+          <p>En esta mesa cada carta tiene la misma probabilidad de salir al derecho o invertida, como al barajar un mazo real girando las mitades. Una carta invertida se puede leer de varias maneras:</p>
+          <ul>
+            <li><b>Energía bloqueada o retrasada:</b> el significado está, pero no fluye.</li>
+            <li><b>Energía interna:</b> lo que ocurre dentro de ti, no fuera.</li>
+            <li><b>Exceso o carencia:</b> la cualidad de la carta en demasía o en falta.</li>
+            <li><b>Lo opuesto:</b> la lectura más simple, aunque a veces la menos matizada.</li>
+          </ul>
+          <p>Las cartas difíciles invertidas (la Torre, el Diez de Espadas) a menudo indican que lo peor ya está pasando.</p>
+        </section>
+
+        <section id="g-sino">
+          <h2>Las tiradas de sí o no</h2>
+          <p>Sirven para preguntas cerradas o para comparar caminos. Puedes plantear de una a cuatro opciones y sacar una o tres cartas para cada una.</p>
+          <ul>
+            <li><b>Cada carta tiene una inclinación:</b> la mayoría dice sí, algunas dicen quizá (la Sacerdotisa, la Luna, la Justicia) y otras dicen no (la Torre, el Diablo, el Tres de Espadas).</li>
+            <li><b>Al derecho</b> la carta cuenta tal cual. <b>Invertida</b> se debilita: un sí pasa a «aún no» y un quizá a «más bien no».</li>
+            <li><b>Con tres cartas</b> se hace la media: tres síes dan un sí claro; las mezclas dan «probablemente» o «incierto».</li>
+            <li><b>Con varias opciones</b> la mesa marca la más favorable. Tómalo como un punto de partida, no como una orden.</li>
+          </ul>
+          <div class="yn-lists" id="ynDocs"></div>
+        </section>
+
+        <section id="g-tirada">
+          <h2>Cómo hacer una lectura</h2>
+          <ol>
+            <li><b>Formula la pregunta</b> de forma abierta: «¿Qué necesito saber sobre…?» funciona mejor que «¿Va a pasar X?». Para sí o no, que sea concreta.</li>
+            <li><b>Baraja</b> concentrándote en la pregunta. Si quieres, corta el mazo.</li>
+            <li><b>Elige la tirada</b> y saca las cartas del abanico; irán a cada posición en orden.</li>
+            <li><b>Mira primero el conjunto:</b> ¿muchos arcanos mayores?, ¿predomina un elemento?, ¿muchas invertidas?</li>
+            <li><b>Lee carta por carta</b> según su posición y después cuenta la historia que forman juntas.</li>
+            <li><b>Guarda la lectura</b> con tus notas y vuelve a ella unas semanas después.</li>
+          </ol>
+        </section>
+
+        <section id="g-tiradas">
+          <h2>Las tiradas disponibles</h2>
+          <div class="spread-docs" id="spreadDocs"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ================= HISTORIAL ================= -->
+  <section class="view" id="view-historial">
+  <div class="vlay">
+    <div class="vside" style="--len:9"><div class="vclip"><h1 class="vword">Historial</h1></div></div>
+    <div class="vmain">
+      <p class="lead">Tus tiradas guardadas, con la pregunta y tus notas.</p>
+      <p class="small hnote" id="histNote"></p>
+      <div class="hist" id="histList"></div>
+    </div>
+  </div>
+  </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true"><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data-mayores.js"></script>
+<script src="js/data-menores.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
