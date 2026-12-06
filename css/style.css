@@ -220,8 +220,11 @@ img.rev{transform:rotate(180deg)}
 .rd-tags{display:flex;flex-wrap:wrap;gap:6px}
 .posd{margin:18px 0 4px;padding:12px 14px;background:var(--surface);font-size:15px}
 .rd-text{font-size:16px;margin:14px 0 0;min-height:4.6em}
+.rd-text p{margin:0 0 .8em}
+.rd-text p:last-child{margin-bottom:0}
 .advice{margin:18px 0;padding:14px 16px;background:var(--rosa) var(--grain);background-blend-mode:overlay;color:var(--ciruela);font-size:15px;font-weight:500}
-.advice b{display:block;margin-bottom:4px;font:400 11px/1.4 var(--fm);letter-spacing:.18em;text-transform:uppercase}
+.advice b,.ask b{display:block;margin-bottom:4px;font:400 11px/1.4 var(--fm);letter-spacing:.18em;text-transform:uppercase}
+.ask{margin:18px 0;padding:14px 16px;border:1.5px solid var(--ink);font-size:16px;font-weight:500}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 16px;margin:18px 0;font-size:15px}
 .facts dt{font:400 11px/1.9 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .facts dd{margin:0}
@@ -271,6 +274,7 @@ img.rev{transform:rotate(180deg)}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 .tri div{padding:14px;background:var(--surface);font-size:15px}
 .tri b{display:block;margin-bottom:6px;font:400 11px/1.4 var(--fm);letter-spacing:.14em;text-transform:uppercase}
+.tri.long{grid-template-columns:minmax(0,1fr)}
 ul.symbols{margin:6px 0 0;padding-left:20px}
 ul.symbols li{margin:4px 0}
 .ficha h3{margin:24px 0 8px}

@@ -7,7 +7,7 @@ Una mesa para leer y aprender el tarot Rider-Waite-Smith: baraja, saca cartas de
 ## Qué tiene
 
 - **Mesa:** ocho tiradas (una carta; pasado, presente y futuro; situación, obstáculo y consejo; sí o no con hasta cuatro opciones; relación; herradura; cruz celta y mesa libre). Cada carta puede salir al derecho o invertida.
-- **Biblioteca:** las 78 cartas con su significado al derecho e invertidas, su elemento, astrología, numerología y simbolismo.
+- **Biblioteca:** las 78 cartas. Cada ficha describe la escena, explica con ejemplos qué significa la carta al derecho e invertida, qué dice del amor, el trabajo y lo espiritual, y termina con una pregunta para pensar. También trae su elemento, astrología, numerología y simbolismo.
 - **Aprender:** carta del día, tarjetas de estudio que repiten más las que te cuestan y un quiz.
 - **Guías:** cómo está hecho el mazo, los palos y sus elementos, los números, la corte, las invertidas y cómo leer cada tirada.
 - **Historial:** tus tiradas guardadas, con la pregunta y tus notas.
@@ -26,6 +26,8 @@ python3 -m http.server 8765
 y abre http://localhost:8765.
 
 Las pantallas de astrología se escriben en `astro-src/boards` y se generan con `node astro-src/build.js`, que actualiza `js/astro-boards.js` y `css/astro-boards.css`.
+
+Los significados largos de las cartas se escriben en `detalle-src/*.json`, un archivo por grupo de cartas. `node detalle-src/check.js detalle-src/<archivo>.json` revisa la extensión y el estilo de un archivo, y `node detalle-src/build.js` los junta en `js/data-detalle.js`. Las pautas de redacción están en `detalle-src/ENCARGO.md` y `detalle-src/REVISION.md`.
 
 ## Créditos
 

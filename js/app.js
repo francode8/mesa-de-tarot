@@ -60,6 +60,8 @@ Object.keys(SUITS).forEach((sk,si)=>{
   });
 });
 const BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
+// Textos ampliados de js/data-detalle.js: contexto, significado largo, aspectos y pregunta. Sin ellos se usan los cortos.
+CARDS.forEach(c=>{ const d=(window.DETALLE||{})[c.id]; c.det=d&&Array.isArray(d.derecho)?d:null; });
 
 /* =====================================================================
    2. UTILIDADES
@@ -823,7 +825,11 @@ function factsHTML(c){
   return h+'</dl>';
 }
 const ASPECTS=[['general','General'],['love','Amor'],['work','Trabajo'],['spirit','Espiritual']];
-function aspectText(c,r,a){ return a==='general'?(r?c.rev:c.up):c[a][r]; }
+const DET_KEY={love:'amor',work:'trabajo',spirit:'espiritual'};
+// Párrafos de un aspecto de la carta: el texto ampliado si lo hay; si no, el corto.
+function aspectText(c,r,a){ const d=c.det; return a==='general' ? (d?(r?d.invertida:d.derecho):[r?c.rev:c.up]) : [d?d[DET_KEY[a]][r]:c[a][r]]; }
+function paras(list){ return list.map(p=>'<p>'+esc(p)+'</p>').join(''); }
+function askHTML(c){ return c.det?'<div class="ask"><b>Para pensar</b>'+esc(c.det.pregunta)+'</div>':''; }
 function bigNum(c){ return c.arcana==='mayor' ? roman(c.n) : c.n===1 ? 'As' : c.n<=10 ? roman(c.n) : NUM_ES[c.n-1]; }
 function showCardPanel(tc){
   const c=BY_ID[tc.id], r=tc.rev?1:0, sl=tc.slot!=null?SLOTS[tc.slot]:null;
@@ -834,12 +840,12 @@ function showCardPanel(tc){
   if(sl&&sl.d) h+='<p class="posd">'+esc(sl.d)+'</p>';
   h+=kwHTML(r?c.kwr:c.kw);
   h+='<div class="seg" role="tablist" aria-label="Aspecto">'+ASPECTS.map((a,i)=>'<button type="button" role="tab" data-a="'+a[0]+'" aria-selected="'+(i===0)+'">'+a[1]+'</button>').join('')+'</div>';
-  h+='<p class="rd-text" id="rdText">'+esc(aspectText(c,r,'general'))+'</p>';
-  h+='<div class="advice"><b>Consejo</b>'+esc(c.advice)+'</div>';
+  h+='<div class="rd-text" id="rdText">'+paras(aspectText(c,r,'general'))+'</div>';
+  h+='<div class="advice"><b>Consejo</b>'+esc(c.advice)+'</div>'+askHTML(c);
   h+=factsHTML(c);
   h+='<button type="button" class="btn" id="pFicha">Ver la ficha completa</button>';
   openPanel(h,{type:'card',uid:tc.uid});
-  $$('#panelInner .seg button').forEach(b=>b.onclick=()=>{ $$('#panelInner .seg button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); $('#rdText').textContent=aspectText(c,r,b.dataset.a); });
+  $$('#panelInner .seg button').forEach(b=>b.onclick=()=>{ $$('#panelInner .seg button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); $('#rdText').innerHTML=paras(aspectText(c,r,b.dataset.a)); });
   $('#pFicha').onclick=()=>openFicha(c.id,!!r);
 }
 function ynResultsHTML(res){
@@ -938,8 +944,10 @@ function fichaBody(){
   h+='<div class="seg" role="group" aria-label="Orientación"><button type="button" data-r="0" aria-pressed="'+!r+'">Al derecho</button><button type="button" data-r="1" aria-pressed="'+!!r+'">Invertida</button></div>';
   h+=kwHTML(r?c.kwr:c.kw);
   h+='<p style="font-size:17px">'+esc(r?c.rev:c.up)+'</p>';
-  h+='<div class="tri"><div><b>Amor</b>'+esc(c.love[r])+'</div><div><b>Trabajo y dinero</b>'+esc(c.work[r])+'</div><div><b>Espiritual</b>'+esc(c.spirit[r])+'</div></div>';
-  h+='<div class="advice"><b>Consejo</b>'+esc(c.advice)+'</div>';
+  const d=c.det;
+  if(d) h+='<h3>La carta en contexto</h3><p>'+esc(d.escena)+'</p><h3>'+(r?'Qué significa invertida':'Qué significa al derecho')+'</h3>'+paras(r?d.invertida:d.derecho);
+  h+='<div class="tri'+(d?' long':'')+'">'+[['Amor','love'],['Trabajo y dinero','work'],['Espiritual','spirit']].map(([t,a])=>'<div><b>'+t+'</b>'+esc(aspectText(c,r,a)[0])+'</div>').join('')+'</div>';
+  h+='<div class="advice"><b>Consejo</b>'+esc(c.advice)+'</div>'+askHTML(c);
   h+='<p><b>En una tirada de sí o no:</b> '+esc(ynInfo(c,!!r).long)+'.</p>';
   h+='<h3>Simbolismo de la imagen</h3><ul class="symbols">'+c.symbols.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
   if(c.arcana==='menor'){
@@ -1056,7 +1064,7 @@ function renderDaily(){
   h+='<div class="dtext"><p class="muted" style="margin:0 0 8px">'+esc(fecha)+'</p><h2>Carta del día</h2>';
   if(seen){
     h+='<h3>'+esc(c.name)+'</h3><div class="rd-tags">'+orientTag(r)+'</div>'+kwHTML((r?c.kwr:c.kw).slice(0,4));
-    h+='<p class="m">'+esc(r?c.rev:c.up)+'</p><div class="advice"><b>Consejo</b>'+esc(c.advice)+'</div><button type="button" class="btn" id="dFicha">Ver la ficha completa</button>';
+    h+='<p class="m">'+esc(c.det?aspectText(c,r,'general')[0]:(r?c.rev:c.up))+'</p><div class="advice"><b>Consejo</b>'+esc(c.advice)+'</div>'+askHTML(c)+'<button type="button" class="btn" id="dFicha">Ver la ficha completa</button>';
   } else h+='<p class="m" style="margin-top:14px">Piensa en el día que tienes por delante y dale la vuelta a la carta.</p><button type="button" class="btn sun" id="dTurn">'+icon('flip')+'Dar la vuelta</button>';
   $('#dailyBox').innerHTML=h+'</div>';
   const turn=()=>{ store.set('dailySeen',d.date); $('#dCard').classList.add('up'); setTimeout(renderDaily, RM.matches?0:780); };
