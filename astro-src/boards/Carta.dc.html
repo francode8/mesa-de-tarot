@@ -24,25 +24,8 @@ a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </helmet>
-<div style="position:relative;width:1280px;height:1000px;overflow:hidden;display:grid;grid-template-rows:64px 104px 702px 130px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
+<div style="position:relative;width:1280px;height:936px;overflow:hidden;display:grid;grid-template-rows:104px 702px 130px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
 <div class="grain"></div>
-<header style="position:relative;display:flex;align-items:center;gap:24px;padding:10px 28px;box-sizing:border-box;border-bottom:1px solid rgba(75,45,66,.38)">
-<a href="Mesa.dc.html" style="display:flex;align-items:center;gap:10px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em">
-<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><defs><clipPath id="carta-mark"><circle cx="13" cy="13" r="12"></circle></clipPath></defs><g clip-path="url(#carta-mark)" fill="#4B2D42"><rect x="0" y="1" width="26" height="2.6"></rect><rect x="0" y="6" width="26" height="2.6"></rect><rect x="0" y="11" width="26" height="2.6"></rect><rect x="0" y="16" width="26" height="2.6"></rect><rect x="0" y="21" width="26" height="2.6"></rect></g></svg>
-Mesa de Tarot
-</a>
-<nav aria-label="Entornos" style="display:flex;font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
-<a href="Mesa.dc.html" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #4B2D42;text-decoration:none">Tarot</a>
-<a href="Carta.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #4B2D42;border-left:0;background:#4B2D42;color:#F1C6DA;text-decoration:none">Astrología</a>
-</nav>
-<nav aria-label="Secciones de astrología" style="display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500">
-<a href="Cielo.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Hoy</a>
-<a href="Carta.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#4B2D42;color:#F1C6DA;text-decoration:none">Carta natal</a>
-<a href="Sinastria.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Vínculos</a>
-<a href="BibliotecaAstro.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Biblioteca</a>
-<a href="AprenderAstro.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Aprender</a>
-</nav>
-</header>
 <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #4B2D42">
 <h1 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em">Carta natal{{ titleName }}</h1>
 <div role="group" aria-label="Modo de la carta" style="display:flex;flex:none;gap:6px">
@@ -256,7 +239,7 @@ No sé la hora
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":936}}'>
 class Component extends DCLogic {
   static makeAstroEngine() {
 function makeAstro() {
@@ -1227,6 +1210,45 @@ function makeAstro() {
       icon: this._aspectIcons[id]
     }));
     this._typeById = new Map(this._aspectTypes.map(type => [type.id, type]));
+    // Los datos de nacimiento se guardan entre visitas; Vínculos los usa como primera persona.
+    Object.assign(this.state, this.savedBirth());
+  }
+
+  store() {
+    return typeof window !== 'undefined' && window.AstroStore ? window.AstroStore : null;
+  }
+
+  // Solo se recupera lo que sigue siendo válido (una fecha o una ciudad rota no debe romper la carta).
+  savedBirth() {
+    const store = this.store();
+    const saved = store && store.get('carta');
+    if (!saved || typeof saved !== 'object') return {};
+    const out = {};
+    if (typeof saved.name === 'string') out.name = saved.name.slice(0, 60);
+    if (typeof saved.dateStr === 'string' && this.dateParts(saved.dateStr)) out.dateStr = saved.dateStr;
+    if (typeof saved.timeStr === 'string' && this.timeParts(saved.timeStr)) out.timeStr = saved.timeStr;
+    if (this._cityOptions.some(city => city.id === saved.cityId)) out.cityId = saved.cityId;
+    if (['placidus', 'whole', 'equal', 'porphyry'].includes(saved.system)) out.system = saved.system;
+    if (typeof saved.noTime === 'boolean') out.noTime = saved.noTime;
+    return out;
+  }
+
+  // Cambia los datos de nacimiento y los guarda (una fecha u hora a medio escribir no pisa la última buena).
+  setBirth(patch) {
+    const store = this.store();
+    if (store) {
+      const next = { ...this.state, ...patch };
+      const before = store.get('carta') || {};
+      store.set('carta', {
+        name: next.name,
+        dateStr: this.dateParts(next.dateStr) ? next.dateStr : before.dateStr || this.state.dateStr,
+        timeStr: this.timeParts(next.timeStr) ? next.timeStr : before.timeStr || this.state.timeStr,
+        cityId: next.cityId,
+        system: next.system,
+        noTime: next.noTime
+      });
+    }
+    this.setState(patch);
   }
 
   art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
@@ -1802,19 +1824,19 @@ function makeAstro() {
       returnSummary: this.returnSummary(solar, returnCity, st.year, showHouses),
       strip: this.strip(stripBodies, selected),
       stripCount: stripBodies.length,
-      setName: event => this.setState({ name: event.target.value }),
-      setDate: event => this.setState({ dateStr: event.target.value }),
-      setTime: event => this.setState({ timeStr: event.target.value }),
-      setCity: event => this.setState({ cityId: event.target.value }),
-      setSystem: event => this.setState({ system: event.target.value }),
+      setName: event => this.setBirth({ name: event.target.value }),
+      setDate: event => this.setBirth({ dateStr: event.target.value }),
+      setTime: event => this.setBirth({ timeStr: event.target.value }),
+      setCity: event => this.setBirth({ cityId: event.target.value }),
+      setSystem: event => this.setBirth({ system: event.target.value }),
       setTransitDate: event => this.setState({ transitDateStr: event.target.value }),
       setReturnCity: event => this.setState({ returnCityId: event.target.value }),
       prevYear: () => this.setState(state => ({ year: Math.max(1993, state.year - 1) })),
       nextYear: () => this.setState(state => ({ year: Math.min(2035, state.year + 1) })),
-      toggleTime: () => this.setState(state => ({
-        noTime: !state.noTime,
-        selected: state.selected === null || state.selected.startsWith('angle:') ? 'natal:sun' : state.selected
-      }))
+      toggleTime: () => this.setBirth({
+        noTime: !st.noTime,
+        selected: st.selected === null || st.selected.startsWith('angle:') ? 'natal:sun' : st.selected
+      })
     };
   }
 }

@@ -25,6 +25,24 @@ class DCLogic {
 }
 window.DCLogic = DCLogic;
 
+/* Datos de la astrología que se guardan entre visitas (la carta natal y las personas de Vínculos).
+   localStorage puede no existir (p. ej. en un marco aislado): entonces quedan en memoria. */
+const remembered = {};
+window.AstroStore = {
+  get(key) {
+    if (key in remembered) return remembered[key];
+    try {
+      const raw = localStorage.getItem('tarot.astro.' + key);
+      if (raw != null) return (remembered[key] = JSON.parse(raw));
+    } catch (e) { /* sin almacén */ }
+    return undefined;
+  },
+  set(key, value) {
+    remembered[key] = value;
+    try { localStorage.setItem('tarot.astro.' + key, JSON.stringify(value)); } catch (e) { /* solo en memoria */ }
+  }
+};
+
 function lookup(path, scopes) {
   if (path === 'true') return true;
   if (path === 'false') return false;
@@ -249,9 +267,27 @@ class Board {
 }
 
 /* ---------- Navegación ---------- */
+// La cabecera y el menú son los de la app: aquí solo se marca la pestaña y el mundo activos.
 const boards = {};
 let active = null;
+// Al cambiar de mundo se vuelve a la última sección que viste en él.
+let lastAstro = 'hoy';
+let lastTarot = 'mesa';
 const stage = () => document.getElementById('astroStage');
+
+function mark(button, on) {
+  button.classList.toggle('active', on);
+  if (on) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+}
+
+function markTabs(id) {
+  document.querySelectorAll('nav.tabs [data-astro-open]').forEach((button) => mark(button, button.dataset.astroOpen === id));
+}
+
+function markWorld(astro) {
+  document.querySelectorAll('nav.worlds [data-view]').forEach((button) => mark(button, !astro));
+  document.querySelectorAll('nav.worlds [data-astro-open]').forEach((button) => mark(button, astro));
+}
 
 function fit() {
   if (!active) return;
@@ -269,6 +305,9 @@ function open(id) {
   if (!def) return;
   if (document.body.dataset.view !== 'astro') window.showView('astro');
   document.body.dataset.astro = id;
+  lastAstro = id;
+  markTabs(id);
+  markWorld(true);
   if (!active || active.def.id !== id) {
     if (active) active.unmount();
     active = boards[id] || (boards[id] = new Board(def));
@@ -283,6 +322,7 @@ function open(id) {
 function leave() {
   if (active) { active.unmount(); active = null; }
   delete document.body.dataset.astro;
+  markWorld(false);
   document.title = 'Mesa de Tarot';
   if (/^#astrologia/.test(location.hash)) clearHash();
 }
@@ -308,17 +348,30 @@ function init() {
   if (!window.ASTRO_BOARDS || typeof window.showView !== 'function') return;
   document.querySelectorAll('[data-astro-open]').forEach((button) => {
     button.addEventListener('click', () => {
-      const hash = '#astrologia-' + button.dataset.astroOpen;
-      if (location.hash === hash) open(button.dataset.astroOpen); else location.hash = hash;
+      // El botón «Astrología» de la cabecera lleva a la última sección abierta; las pestañas, a la suya.
+      const id = button.closest('nav.worlds') ? lastAstro : button.dataset.astroOpen;
+      const hash = '#astrologia-' + id;
+      if (location.hash === hash) open(id); else location.hash = hash;
     });
+  });
+  // Y el botón «Tarot», a la última sección del tarot.
+  document.querySelectorAll('nav.worlds [data-view]').forEach((button) => {
+    button.onclick = () => window.showView(lastTarot);
   });
   // Al volver al tarot desde sus propias pestañas, la astrología se pausa.
   new MutationObserver(() => {
-    if (document.body.dataset.view !== 'astro' && active) leave();
+    const view = document.body.dataset.view;
+    if (view !== 'astro') {
+      lastTarot = view || 'mesa';
+      if (active) leave();
+    }
   }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', fit);
+  // Si la página abre directamente en la astrología, sin el fundido desde el color del tarot.
+  document.body.classList.add('astro-boot');
   route();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('astro-boot')));
 }
 
 window.Astro = { open, leave };

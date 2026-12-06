@@ -19,6 +19,14 @@ a{color:#2A1520}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .chip{transition:background-color .2s,color .2s}
 .chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}
+.v-sum{list-style:none;transition:background-color .2s}
+.v-sum::-webkit-details-marker{display:none}
+.v-sum:hover{background-color:rgba(42,21,32,.08)}
+.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+details[open] .chev{transform:rotate(180deg)}
+.field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px 'Inter Tight',system-ui,sans-serif}
+.field:disabled{opacity:.45}
+.lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}
 .chip:disabled{cursor:default;opacity:.5}
 :focus-visible{outline:2px solid #2A1520;outline-offset:2px}
 .dark-focus:focus-visible,[aria-pressed='true']:focus-visible{outline-color:#F2DC8F;outline-offset:-3px}
@@ -26,24 +34,57 @@ a{color:#2A1520}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </helmet>
-<div style="position:relative;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif">
+<div style="position:relative;width:390px;overflow:clip;display:flex;flex-direction:column;background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif">
 <div class="grain"></div>
-<header style="position:relative;flex:0 0 52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 18px">
-<a href="Mesa.dc.html" style="display:flex;align-items:center;gap:8px;min-height:44px;color:#2A1520;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em">
-<svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><defs><clipPath id="sin-marca"><circle cx="13" cy="13" r="12"></circle></clipPath></defs><g clip-path="url(#sin-marca)" fill="#2A1520"><rect x="0" y="1" width="26" height="2.6"></rect><rect x="0" y="6" width="26" height="2.6"></rect><rect x="0" y="11" width="26" height="2.6"></rect><rect x="0" y="16" width="26" height="2.6"></rect><rect x="0" y="21" width="26" height="2.6"></rect></g></svg>
-Mesa de Tarot
-</a>
-<nav aria-label="Entornos" style="display:flex;height:44px;box-sizing:border-box;border:1.5px solid #2A1520;font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
-<a href="Mesa.dc.html" class="chip" style="display:flex;align-items:center;min-height:44px;margin:-1.5px 0;padding:0 8px;text-decoration:none">Tarot</a>
-<a href="Cielo.dc.html" aria-current="page" class="dark-focus" style="display:flex;align-items:center;min-height:44px;margin:-1.5px -1.5px -1.5px 0;padding:0 8px;background:#2A1520;color:#E5937F;text-decoration:none">Astrología</a>
-</nav>
-</header>
-<main style="position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-rows:55px 44px 310px 64px 156px 44px minmax(0,1fr)">
-<div style="padding:3px 18px 0">
-<h1 style="margin:0;font-size:34px;font-weight:400;line-height:.95;letter-spacing:-.05em">Martina y Joaquín</h1>
-<p style="margin:3px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase">{{ subtitle }}</p>
+<main style="position:relative;flex:1 0 auto;padding:16px 18px 30px">
+<h1 style="margin:0;font-size:34px;font-weight:400;line-height:.95;letter-spacing:-.05em">{{ title }}</h1>
+<p style="margin:6px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase">{{ subtitle }}</p>
+<section aria-label="Datos de nacimiento" style="margin-top:16px;border-top:1.5px solid #2A1520">
+<sc-for list="{{ people }}" as="person" hint-placeholder-count="2">
+<details style="border-bottom:1.5px solid #2A1520">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer">
+<span aria-hidden="true" style="flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:{{ person.color }}"></span>
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600">{{ person.heading }}</span>
+<span style="flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em">{{ person.summary }}</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</summary>
+<div style="display:grid;gap:14px;padding:4px 2px 18px">
+<label>
+<span class="lbl">Nombre</span>
+<input type="text" class="field" value="{{ person.name }}" onChange="{{ person.setName }}" autocomplete="off">
+</label>
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px">
+<label>
+<span class="lbl">Fecha</span>
+<input type="date" class="field" value="{{ person.dateStr }}" onChange="{{ person.setDate }}" aria-invalid="{{ person.dateInvalid }}" aria-describedby="{{ person.dateNoticeId }}">
+</label>
+<label>
+<span class="lbl">Hora</span>
+<input type="time" class="field" value="{{ person.timeStr }}" onChange="{{ person.setTime }}" disabled="{{ person.noTime }}" aria-invalid="{{ person.timeInvalid }}" aria-describedby="{{ person.timeNoticeId }} {{ person.timeNoteId }}">
+</label>
 </div>
-<div style="display:flex;gap:8px;margin:0 18px">
+<p id="{{ person.dateNoticeId }}" aria-live="polite" style="display:{{ person.dateNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.dateNotice.text }}</p>
+<p id="{{ person.timeNoticeId }}" aria-live="polite" style="display:{{ person.timeNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.timeNotice.text }}</p>
+<label>
+<span class="lbl">Ciudad</span>
+<select class="field" value="{{ person.cityId }}" onChange="{{ person.setCity }}">
+<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<button type="button" class="chip" onClick="{{ person.toggleTime }}" aria-pressed="{{ person.timePressed }}" style="display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
+<span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:{{ person.timeMark }};color:#E5937F">
+<svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ person.timeCheck }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg>
+</span>
+No sé la hora
+</button>
+<p id="{{ person.timeNoteId }}" style="display:{{ person.timeNoteDisplay }};margin:-8px 0 0;font-size:14px;line-height:1.25">Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados.</p>
+</div>
+</details>
+</sc-for>
+</section>
+<div style="display:flex;gap:8px;margin-top:18px">
 <div role="group" aria-label="Tipo de carta" style="display:flex;flex:1;min-width:0">
 <button type="button" class="chip" onClick="{{ selectSin }}" aria-pressed="{{ sinPressed }}" style="flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;background:{{ sinBg }};color:{{ sinInk }};font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Sinastría</button>
 <button type="button" class="chip" onClick="{{ selectComp }}" aria-pressed="{{ compPressed }}" style="flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;border-left:0;background:{{ compBg }};color:{{ compInk }};font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Compuesta</button>
@@ -52,7 +93,7 @@ Mesa de Tarot
 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"></path></svg>
 </button>
 </div>
-<div style="display:grid;grid-template-columns:45px 300px 45px;align-items:center">
+<div style="display:grid;grid-template-columns:45px 300px 45px;align-items:center;height:310px;margin:10px -18px 0">
 <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
 <sc-if value="{{ showLegend }}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{ legend }}" as="person" hint-placeholder-count="2">
@@ -113,7 +154,7 @@ Mesa de Tarot
 <span style="writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:46px;line-height:.78;color:rgba(42,21,32,.23);white-space:nowrap">VÍNCULOS</span>
 </div>
 </div>
-<div aria-label="{{ scoresLabel }}" role="group" style="display:flex;gap:4px;margin:0 18px">
+<div aria-label="{{ scoresLabel }}" role="group" style="display:flex;gap:4px;margin-top:4px">
 <sc-for list="{{ scores }}" as="score" hint-placeholder-count="3">
 <div style="display:flex;flex:1;min-width:0;box-sizing:border-box;flex-direction:column;justify-content:space-between;height:64px;padding:8px 9px 6px;border:{{ score.border }};background:{{ score.bg }};color:{{ score.ink }}">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:2px">
@@ -124,7 +165,7 @@ Mesa de Tarot
 </div>
 </sc-for>
 </div>
-<section aria-label="{{ listLabel }}" style="margin:0 18px">
+<section aria-label="{{ listLabel }}" style="margin-top:10px">
 <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
 <button type="button" class="chip" onClick="{{ r.pick }}" aria-pressed="{{ r.selected }}" aria-label="{{ r.label }}" style="display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;height:52px;box-sizing:border-box;padding:0 10px;border:0;border-bottom:1px solid rgba(42,21,32,.45);background:{{ r.bg }};color:{{ r.ink }};font:600 14px/1.2 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer">
 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg>
@@ -133,20 +174,13 @@ Mesa de Tarot
 </button>
 </sc-for>
 </section>
-<div role="group" aria-label="Páginas" style="display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 18px">
+<div role="group" aria-label="Páginas" style="display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0">
 <button type="button" class="chip" onClick="{{ prevPage }}" disabled="{{ prevDisabled }}" aria-label="Página anterior" style="height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 25px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer">‹</button>
 <span aria-live="polite" style="justify-self:center;font:11px/1 'Space Mono',monospace;letter-spacing:.08em">{{ pageLabel }}</span>
 <button type="button" class="chip" onClick="{{ nextPage }}" disabled="{{ nextDisabled }}" aria-label="Página siguiente" style="height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 25px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer">›</button>
 </div>
-<p aria-live="polite" aria-atomic="true" style="align-self:start;box-sizing:border-box;margin:0 18px;padding:4px 0 0;color:#2A1520;font:500 13px/1.23 'Inter Tight',system-ui,sans-serif">{{ explanation }}</p>
+<p aria-live="polite" aria-atomic="true" style="margin:0;padding:4px 0 0;color:#2A1520;font:500 15px/1.3 'Inter Tight',system-ui,sans-serif">{{ explanation }}</p>
 </main>
-<nav aria-label="Secciones" style="position:relative;flex:0 0 64px;box-sizing:border-box;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#4B2D42;font-size:12px;font-weight:500">
-<a href="Cielo.dc.html" class="dark-focus" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h18M5.5 13a5.5 5.5 0 0 1 11 0M11 2v2.5M3 5l2 2m14-2-2 2M6 19h10"></path></svg>Hoy</a>
-<a href="Carta.dc.html" class="dark-focus" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="8.5"></circle><path d="M11 2.5v5m0 7v5m-8.5-8.5h5m7 0h5"></path></svg>Carta</a>
-<a href="Sinastria.dc.html" aria-current="page" class="dark-focus" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:rgba(169,200,216,.13);color:#A9C8D8;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="11" r="5.8"></circle><circle cx="14" cy="11" r="5.8"></circle></svg>Vínculos</a>
-<a href="BibliotecaAstro.dc.html" class="dark-focus" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"></path></svg>Biblioteca</a>
-<a href="AprenderAstro.dc.html" class="dark-focus" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"></path></svg>Aprender</a>
-</nav>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -1035,6 +1069,14 @@ function makeAstro() {
   constructor(props) {
     super(props);
     this.state = { mode: 'sin', swapped: false, page: 0, sel: 0 };
+    this._defaultPeople = {
+      a: { name: 'Martina', dateStr: '1992-03-14', timeStr: '08:30', cityId: 'rosario-ar', noTime: false },
+      b: { name: 'Joaquín', dateStr: '1990-09-02', timeStr: '22:15', cityId: 'montevideo-uy', noTime: false }
+    };
+    this._localCharts = { a: {}, b: {} };
+    const cities = this.astro().cities;
+    this._cities = new Map(cities.map(city => [city.id, city]));
+    this._cityOptions = cities.map(({ id, name, country }) => ({ id, label: name + ', ' + country }));
     this._rotations = new Map();
   }
 
@@ -1044,6 +1086,116 @@ function makeAstro() {
   astro() {
     if (!this._astro) this._astro = Component.makeAstroEngine();
     return this._astro;
+  }
+
+  person(slot) {
+    const store = typeof window !== 'undefined' && window.AstroStore;
+    const defaults = this._defaultPeople[slot];
+    const person = this.state[slot] ||
+      (store && (store.get('vinculos.' + slot) || (slot === 'a' && store.get('carta')))) || defaults;
+    const cityId = String(person.cityId ?? '');
+    return {
+      name: String(person.name ?? ''), dateStr: String(person.dateStr ?? ''), timeStr: String(person.timeStr ?? ''),
+      cityId: this._cities.has(cityId) ? cityId : defaults.cityId, noTime: Boolean(person.noTime)
+    };
+  }
+
+  editPerson(slot, field, value) {
+    const person = this.person(slot);
+    const next = { ...person, [field]: field === 'noTime' ? !person.noTime : value };
+    this.setState({ [slot]: next, sel: 0, page: 0 });
+    const store = typeof window !== 'undefined' && window.AstroStore;
+    if (store) store.set('vinculos.' + slot, next);
+  }
+
+  dateParts(value) {
+    const match = /^(\d{4,6})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const [, y, m, d] = match.map(Number);
+    const probe = new Date(0);
+    probe.setUTCFullYear(y, m - 1, d);
+    return y > 0 && probe.getUTCFullYear() === y && probe.getUTCMonth() + 1 === m && probe.getUTCDate() === d
+      ? { y, m, d }
+      : null;
+  }
+
+  timeParts(value) {
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+    return match ? { hh: Number(match[1]), mi: Number(match[2]) } : null;
+  }
+
+  chartKey(date, time, city, noTime) {
+    return [date.y, date.m, date.d, time.hh, time.mi, city.id, noTime].join('/');
+  }
+
+  calculateChart(date, time, city) {
+    const { tz, lat, lon } = city;
+    return this.astro().chart({ ...date, ...time, tz, lat, lon, system: 'placidus' });
+  }
+
+  localChart(slot, date, time, city, noTime) {
+    const saved = this._localCharts[slot];
+    const key = date && time ? this.chartKey(date, time, city, noTime) : '';
+    if (saved.key === key) return saved.result;
+
+    let error = '';
+    if (key) {
+      try {
+        saved.valid = { key, chart: this.calculateChart(date, time, city) };
+      } catch {
+        error = 'Elige una fecha que se pueda calcular.';
+      }
+    }
+    if (!saved.valid) {
+      const defaults = this._defaultPeople[slot];
+      const defaultDate = this.dateParts(defaults.dateStr);
+      const defaultTime = this.timeParts(defaults.timeStr);
+      const defaultCity = this._cities.get(defaults.cityId);
+      saved.valid = {
+        key: this.chartKey(defaultDate, defaultTime, defaultCity, defaults.noTime),
+        chart: this.calculateChart(defaultDate, defaultTime, defaultCity)
+      };
+    }
+    saved.key = key;
+    saved.result = { ...saved.valid, error };
+    return saved.result;
+  }
+
+  birth(slot) {
+    const input = this.person(slot);
+    const { dateStr, timeStr, cityId, noTime } = input;
+    const date = this.dateParts(dateStr);
+    const time = noTime ? { hh: 12, mi: 0 } : this.timeParts(timeStr);
+    const result = this.localChart(slot, date, time, this._cities.get(cityId), noTime);
+    const person = {
+      name: input.name.trim() || (slot === 'a' ? 'Persona 1' : 'Persona 2'),
+      color: slot === 'a' ? '#F8E6EE' : '#F2DC8F', noTime
+    };
+    return {
+      input, person, date, result,
+      dateError: date ? result.error : 'Escribe una fecha completa',
+      timeError: time ? '' : 'Escribe una hora completa'
+    };
+  }
+
+  personFields(slot, { input, person, date, dateError, timeError }) {
+    const { dateStr, noTime } = input;
+    const notice = text => ({ text, display: text ? 'block' : 'none' });
+    return {
+      ...input, key: slot, color: person.color, heading: 'Datos de ' + person.name,
+      summary: date ? dateStr.split('-').reverse().join('/') + (noTime ? ' · sin hora' : '') : '',
+      dateInvalid: String(Boolean(dateError)), timeInvalid: String(Boolean(timeError)),
+      dateNotice: notice(dateError), timeNotice: notice(timeError),
+      dateNoticeId: 'vin-' + slot + '-fecha-aviso', timeNoticeId: 'vin-' + slot + '-hora-aviso',
+      timeNoteId: 'vin-' + slot + '-sin-hora', timePressed: String(noTime),
+      timeMark: noTime ? '#2A1520' : 'transparent', timeCheck: noTime ? '1' : '0',
+      timeNoteDisplay: noTime ? 'block' : 'none',
+      setName: event => this.editPerson(slot, 'name', event.target.value),
+      setDate: event => this.editPerson(slot, 'dateStr', event.target.value),
+      setTime: event => this.editPerson(slot, 'timeStr', event.target.value),
+      setCity: event => this.editPerson(slot, 'cityId', event.target.value),
+      toggleTime: () => this.editPerson(slot, 'noTime')
+    };
   }
 
   compositeHouses(chartA, chartB, angles) {
@@ -1062,8 +1214,24 @@ function makeAstro() {
     return astro.houses(date, latitude / radians, longitude, 'placidus');
   }
 
-  data() {
-    if (this._data) return this._data;
+  data(birthA = this.birth('a'), birthB = this.birth('b')) {
+    const { person: personA, result: a } = birthA;
+    const { person: personB, result: b } = birthB;
+    const key = [a.key, b.key, personA.noTime, personB.noTime].join('|');
+    if (this._dataKey !== key) {
+      this._data = this.chartData(a.chart, b.chart, !personA.noTime && !personB.noTime);
+      this._dataKey = key;
+      this._rows = null;
+      this._fans = null;
+    } else if (this._data.personA.name !== personA.name || this._data.personB.name !== personB.name) {
+      this._rows = null;
+    }
+    this._data.personA = personA;
+    this._data.personB = personB;
+    return this._data;
+  }
+
+  chartData(chartA, chartB, showCompositeHouses) {
     const astro = this.astro();
     const bodies = astro.BODIES.filter(body => body.id !== 'node');
     const byId = Object.fromEntries(bodies.map(body => [body.id, body]));
@@ -1097,10 +1265,6 @@ function makeAstro() {
       aire: { label: 'Aire', bg: '#F2DC8F', icon: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
       agua: { label: 'Agua', bg: '#A9C8D8', icon: 'M1 1.5h10L6 10.5Z' }
     };
-    const martina = { name: 'Martina', color: '#F8E6EE' };
-    const joaquin = { name: 'Joaquín', color: '#F2DC8F' };
-    const chartA = astro.chart({ ...astro.cities.find(city => city.id === 'rosario-ar'), y: 1992, m: 3, d: 14, hh: 8, mi: 30 });
-    const chartB = astro.chart({ ...astro.cities.find(city => city.id === 'montevideo-uy'), y: 1990, m: 9, d: 2, hh: 22, mi: 15 });
     const listA = bodies.map(body => chartA.positions[body.id]);
     const listB = bodies.map(body => chartB.positions[body.id]);
     const personal = new Set(['sun', 'moon', 'mercury', 'venus', 'mars']);
@@ -1120,17 +1284,16 @@ function makeAstro() {
     const composite = astro.composite(chartA.positions, chartB.positions);
     const compositeList = bodies.map(body => composite[body.id]);
     const compositeAspects = astro.aspects(compositeList);
-    const compositeAngles = astro.compositeAngles(chartA.angles, chartB.angles);
-    const houses = this.compositeHouses(chartA, chartB, compositeAngles);
+    const compositeAngles = showCompositeHouses ? astro.compositeAngles(chartA.angles, chartB.angles) : null;
+    const houses = compositeAngles ? this.compositeHouses(chartA, chartB, compositeAngles) : null;
     const balance = Object.entries(elements).map(([id, element]) => ({
       ...element, ink: '#2A1520', num: compositeList.filter(body => astro.SIGNS[body.sign].element === id).length
     }));
 
-    this._data = {
-      byId, planetFunctions, aspectTypes, elements, martina, joaquin, chartA, chartB, listA, listB,
+    return {
+      byId, planetFunctions, aspectTypes, elements, chartA, chartB, listA, listB,
       synastry, scores, composite, compositeList, compositeAspects, compositeAngles, houses, balance
     };
-    return this._data;
   }
 
   formatOrb(orb) {
@@ -1143,36 +1306,42 @@ function makeAstro() {
   }
 
   rows(synastry, data) {
-    const { byId, planetFunctions, aspectTypes, martina, joaquin } = data;
+    const { byId, planetFunctions, aspectTypes, personA, personB } = data;
     if (synastry) return data.synastry.map(aspect => {
       const type = aspectTypes[aspect.type];
-      const leading = byId[aspect.a].name + ' de ' + martina.name;
-      const trailing = byId[aspect.b].name + ' de ' + joaquin.name;
+      const leading = byId[aspect.a].name + ' de ' + personA.name;
+      const trailing = byId[aspect.b].name + ' de ' + personB.name;
       const relation = this.Art(leading) + ' y ' + this.art(trailing) + ' en ' + type.name.toLowerCase();
-      const first = planetFunctions[aspect.a][0].replace('%s', martina.name);
-      const second = planetFunctions[aspect.b][0].replace('%s', joaquin.name);
+      const first = planetFunctions[aspect.a][0].replace('%s', () => personA.name);
+      const second = planetFunctions[aspect.b][0].replace('%s', () => personB.name);
       const orb = this.formatOrb(aspect.orb);
       return {
         aspect, leading, middle: type.glyph, trailing, icon: type.icon, orb,
-        label: relation + ', orbe ' + orb,
+        label: relation + ', orbe ' + orb, detailTitle: relation,
         detail: relation + '. ' + this.capitalize(first) + ' y ' + second + ' ' + type.verb + '.'
       };
     });
 
     const astro = this.astro();
     return data.compositeList.map(body => {
+      const house = data.houses ? ', casa ' + astro.houseOf(body.lon, data.houses.cusps) : '';
       const leading = byId[body.id].name + (body.id === 'moon' ? ' compuesta' : ' compuesto') +
-        ' en ' + astro.SIGNS[body.sign].name + ', casa ' + astro.houseOf(body.lon, data.houses.cusps);
+        ' en ' + astro.SIGNS[body.sign].name + house;
       const aspect = data.compositeAspects.find(item => item.a === body.id || item.b === body.id);
+      const meaning = this.capitalize(planetFunctions[body.id][1]);
+      if (!aspect) return {
+        body, leading, middle: '', trailing: '', icon: '', orb: '',
+        label: leading + '. Sin aspectos mayores', detailTitle: leading,
+        detail: leading + '. ' + meaning + ' no forma aspectos mayores con los demás planetas de la carta compuesta.'
+      };
       const type = aspectTypes[aspect.type];
       const other = aspect.a === body.id ? aspect.b : aspect.a;
       const relation = this.Art(byId[body.id].name) + ' y ' + this.art(byId[other].name) + ' en ' + type.name.toLowerCase();
       const orb = this.formatOrb(aspect.orb);
       return {
         body, aspect, leading, middle: '', trailing: '', icon: type.icon, orb,
-        label: leading + '. ' + relation + ', orbe ' + orb,
-        detail: relation + '. ' + this.capitalize(planetFunctions[body.id][1]) +
-          ' y ' + planetFunctions[other][1] + ' ' + type.verb + '.'
+        label: leading + '. ' + relation + ', orbe ' + orb, detailTitle: relation,
+        detail: relation + '. ' + meaning + ' y ' + planetFunctions[other][1] + ' ' + type.verb + '.'
       };
     });
   }
@@ -1260,13 +1429,16 @@ function makeAstro() {
   }
 
   selection(index, rows, data) {
-    if (index < rows.length) return rows[index];
+    if (rows[index]) return rows[index];
     const offset = index - rows.length;
-    const side = offset < data.listA.length ? 'a' : 'b';
-    const person = side === 'a' ? data.martina : data.joaquin;
-    const body = side === 'a' ? data.listA[offset] : data.listB[offset - data.listA.length];
-    const label = data.byId[body.id].name + ' de ' + person.name;
-    return { planet: { side, id: body.id }, detail: label + ' en ' + this.astro().fmt(body.lon).text + '. Sin aspectos dentro del orbe de esta sinastría.' };
+    const bodyB = data.listB[offset - data.listA.length];
+    const body = bodyB || data.listA[offset] || data.listA[0];
+    const person = bodyB ? data.personB : data.personA;
+    const detailTitle = data.byId[body.id].name + ' de ' + person.name + ' en ' + this.astro().fmt(body.lon).text;
+    return {
+      planet: { side: bodyB ? 'b' : 'a', id: body.id }, detailTitle,
+      detail: detailTitle + '. Este planeta no forma aspectos dentro del orbe de la sinastría.'
+    };
   }
 
   planetTrack(list, person, side, radius, ticksRadius, asc, selected, rows, data) {
@@ -1309,20 +1481,22 @@ function makeAstro() {
   wheel(synastry, swapped, selected, rows, data) {
     const astro = this.astro();
     const chart = swapped ? data.chartB : data.chartA;
+    const person = swapped ? data.personB : data.personA;
     const angles = synastry ? chart.angles : data.compositeAngles;
-    const cusps = (synastry ? chart.houses : data.houses).cusps;
-    const { asc, mc } = angles;
+    const showHouses = synastry ? !person.noTime : Boolean(data.houses);
+    const cusps = showHouses ? (synastry ? chart.houses : data.houses).cusps : [];
+    const asc = showHouses ? angles.asc : 0;
     const ringRotation = this.continuous('zodiac', asc);
     const inner = synastry ? 57 : 68;
     const cuspSegments = cusps.map(lon => this.segment(lon - asc, inner, lon - asc, 145));
-    const axisLabels = [this.placement('ASC', 0, inner - 11), this.placement('MC', mc - asc, inner - 11)];
+    const axisLabels = showHouses ? [this.placement('ASC', 0, inner - 11), this.placement('MC', angles.mc - asc, inner - 11)] : [];
     const houseNumbers = synastry ? [] : cusps.map((cusp, i) => {
       const mid = cusp + astro.norm(cusps[(i + 1) % cusps.length] - cusp) / 2;
       return this.placement(String(i + 1), mid - asc, 81);
     });
     const tracks = synastry ? [
-      this.planetTrack(data.listA, data.martina, 'a', swapped ? 118 : 76, swapped ? 144 : 100, asc, selected, rows, data),
-      this.planetTrack(data.listB, data.joaquin, 'b', swapped ? 76 : 118, swapped ? 100 : 144, asc, selected, rows, data)
+      this.planetTrack(data.listA, data.personA, 'a', swapped ? 118 : 76, swapped ? 144 : 100, asc, selected, rows, data),
+      this.planetTrack(data.listB, data.personB, 'b', swapped ? 76 : 118, swapped ? 100 : 144, asc, selected, rows, data)
     ] : [this.planetTrack(data.compositeList, null, 'composite', 111, 144, asc, selected, rows, data)];
     const lineTypes = ['opposition', 'square', 'trine', 'sextile', 'quincunx'];
     const aspectDim = Object.fromEntries(lineTypes.map(type => [type, '']));
@@ -1349,12 +1523,16 @@ function makeAstro() {
   }
 
   renderVals() {
-    const { mode, swapped, sel } = this.state;
+    const { mode, swapped } = this.state;
     const synastry = mode === 'sin';
-    const data = this.data();
+    const birthA = this.birth('a');
+    const birthB = this.birth('b');
+    const data = this.data(birthA, birthB);
     if (!this._rows) this._rows = { sin: this.rows(true, data), comp: this.rows(false, data) };
     const allRows = this._rows[mode];
     const total = allRows.length;
+    const selectionCount = total + (synastry ? data.listA.length + data.listB.length : 0);
+    const sel = this.state.sel < selectionCount ? this.state.sel : 0;
     const per = this.perPage();
     const pages = Math.max(1, Math.ceil(total / per));
     const page = sel < total ? Math.floor(sel / per) : Math.min(this.state.page, pages - 1);
@@ -1372,10 +1550,13 @@ function makeAstro() {
         pick: () => this.select(index)
       };
     });
-    const people = swapped ? [data.joaquin, data.martina] : [data.martina, data.joaquin];
-    const legend = people.map((person, i) => ({ color: person.color, labelFull: person.name + (i === 0 ? ', dentro' : ', fuera') }));
+    const { personA, personB } = data;
+    const legendPeople = swapped ? [personB, personA] : [personA, personB];
+    const legend = legendPeople.map((person, i) => ({ color: person.color, labelFull: person.name + (i === 0 ? ', dentro' : ', fuera') }));
     return {
-      subtitle: synastry ? 'Sinastría / ' + total + ' aspectos' : 'Compuesta / casas Placidus',
+      title: personA.name + ' y ' + personB.name,
+      subtitle: synastry ? 'Sinastría / ' + total + ' aspectos' : data.houses ? 'Compuesta / casas Placidus' : 'Compuesta / sin casas',
+      cities: this._cityOptions, people: [this.personFields('a', birthA), this.personFields('b', birthB)],
       showLegend: synastry, legend,
       sinBg: synastry ? '#2A1520' : 'transparent', sinInk: synastry ? '#E5937F' : '#2A1520',
       compBg: synastry ? 'transparent' : '#2A1520', compInk: synastry ? '#2A1520' : '#E5937F',
@@ -1387,7 +1568,7 @@ function makeAstro() {
       selectSin: () => { if (!synastry) this.setState({ mode: 'sin', page: 0, sel: 0 }); },
       selectComp: () => { if (synastry) this.setState({ mode: 'comp', page: 0, sel: 0 }); },
       swap: () => { if (synastry) this.setState(state => ({ swapped: !state.swapped })); },
-      prevDisabled, nextDisabled, pageLabel: (first + 1) + '–' + last + ' de ' + total,
+      prevDisabled, nextDisabled, pageLabel: total ? (first + 1) + '–' + last + ' de ' + total : 'Sin aspectos',
       prevPage: () => { if (!prevDisabled) this.select(first - per); },
       nextPage: () => { if (!nextDisabled) this.select(last); },
       scores: (synastry ? data.scores : data.balance).map(score => ({
@@ -1395,8 +1576,8 @@ function makeAstro() {
       })),
       rows, explanation: selected.detail,
       // En el escritorio, la primera frase va como título y el resto debajo.
-      detailTitle: selected.detail.split('. ')[0],
-      detailText: selected.detail.split('. ').slice(1).join('. '),
+      detailTitle: selected.detailTitle,
+      detailText: selected.detail.slice(selected.detailTitle.length + 2),
       ...this.wheel(synastry, swapped, selected, allRows, data)
     };
   }

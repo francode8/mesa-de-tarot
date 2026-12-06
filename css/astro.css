@@ -1,4 +1,5 @@
-/* Astrología: el interruptor Tarot / Astrología y el escenario donde se montan sus pantallas.
+/* Astrología: el interruptor Tarot / Astrología, sus pestañas y el escenario donde se montan sus pantallas.
+   La cabecera y el menú son los mismos en el tarot y en la astrología: solo cambian las pestañas.
    Los estilos de cada pantalla están en astro-boards.css (generado). */
 
 /* ---------- Interruptor junto a la marca ---------- */
@@ -6,7 +7,7 @@
 .worlds button{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap;transition:background-color .15s,color .15s}
 .worlds button+button{border-left:0}
 .worlds button[aria-current=page]{background:var(--ink);color:var(--bg)}
-.worlds button:not([aria-current]):hover{background:var(--soft)}
+@media(hover:hover){.worlds button:not([aria-current]):hover{background:var(--soft)}}
 
 @media(min-width:761px){
 .app{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"brand worlds nav sync" "main main main main"}
@@ -20,16 +21,20 @@ nav.tabs{margin-left:20px}
 .worlds{font-size:10px;letter-spacing:.08em}
 .worlds button{min-height:36px;padding:0 7px}
 .sync{margin-left:10px}
+nav.tabs .long{display:none}
 }
 @media(max-width:380px){
 .brand span{font-size:17px}
 }
 
+/* ---------- Pestañas: las del tarot o las de la astrología, según dónde estés ---------- */
+body[data-view=astro] nav.tabs button[data-view],
+body:not([data-view=astro]) nav.tabs button[data-astro-open]{display:none}
+/* En el escritorio, la pestaña activa lleva la tinta de la pantalla (los colores salen de astro-boards.css). */
+body[data-view=astro]{--tab:var(--ink);--tab-ink:var(--bg)}
+
 /* ---------- Escenario de la astrología ---------- */
-/* Cada pantalla trae su propia cabecera y navegación: la de la app se oculta mientras tanto. */
-body[data-view=astro] .app{grid-template-rows:0 minmax(0,1fr)}
-body[data-view=astro] :is(.topbg,.brand,.worlds,nav.tabs,.sync){display:none}
-@media(max-width:760px){body[data-view=astro] .app{grid-template-rows:0 minmax(0,1fr) 0}}
+body.astro-boot,body.astro-boot .app *{transition:none!important}
 #view-astro.active{display:block}
 .astro-stage{display:flex;justify-content:center;align-items:flex-start;min-height:100%}
 .ab-host{flex:none}

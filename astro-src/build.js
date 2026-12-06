@@ -159,7 +159,10 @@ function readLayout(file, source) {
   if (cls) cls[1] = 'ab-root ' + cls[1]; else root.a.unshift(['class', 'ab-root']);
   const style = (root.a.find(([name]) => name === 'style') || [])[1] || '';
   const ink = (String(style).match(/;color:(#[0-9A-Fa-f]{3,8})/) || [])[1] || '#2A1520';
-  const css = ':host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n' + shadowCss(helmetCss);
+  // La pantalla se pinta sobre el fondo de la app (el mismo color y el mismo grano que el tarot):
+  // así la cabecera y el menú, que son los de la app, no dejan costura.
+  const css = ':host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n'
+    + '.ab-root{background:none!important}.ab-root>.grain{display:none!important}\n' + shadowCss(helmetCss);
   return {
     script: board.script, bg, ink,
     layout: { w: preview.width, h: preview.height, mobile: preview.width < 600, css, tpl: [root] }
