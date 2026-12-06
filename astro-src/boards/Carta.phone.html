@@ -24,6 +24,8 @@ details[open] .chev{transform:rotate(180deg)}
 .field:disabled{opacity:.45}
 .lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}
 .c-planet:focus-visible,.nav-dark:focus-visible{outline-color:#F2DC8F}
+.c-planet:hover .dot{outline:3px solid #F8E6EE;outline-offset:1.5px}
+.c-planet[aria-pressed="true"] .dot{box-shadow:0 0 0 3px #4B2D42,0 0 0 6px var(--ring)}
 .nav-dark:focus-visible{outline-offset:-3px}
 :focus-visible{outline:2px solid #4B2D42;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -59,9 +61,17 @@ details[open] .chev{transform:rotate(180deg)}
 </div>
 </div>
 <label style="display:block">
+<span class="lbl">País del cumpleaños</span>
+<select class="field" value="{{ returnCountry }}" onChange="{{ setReturnCountry }}">
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<label style="display:block;grid-column:1 / -1">
 <span class="lbl">Ciudad del cumpleaños</span>
 <select class="field" value="{{ returnCityId }}" onChange="{{ setReturnCity }}">
-<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<sc-for list="{{ returnCities }}" as="c" hint-placeholder-count="4">
 <option value="{{ c.id }}">{{ c.label }}</option>
 </sc-for>
 </select>
@@ -93,6 +103,14 @@ details[open] .chev{transform:rotate(180deg)}
 <p id="carta-m-fecha-aviso" aria-live="polite" style="display:{{ dateNotice.display }};margin:-6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2">{{ dateNotice.text }}</p>
 <p id="carta-m-hora-aviso" aria-live="polite" style="display:{{ timeNotice.display }};margin:-6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2">{{ timeNotice.text }}</p>
 <label>
+<span class="lbl">País</span>
+<select class="field" value="{{ country }}" onChange="{{ setCountry }}">
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<label>
 <span class="lbl">Ciudad</span>
 <select class="field" value="{{ cityId }}" onChange="{{ setCity }}">
 <sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
@@ -121,10 +139,11 @@ No sé la hora
 <section aria-label="Rueda zodiacal" style="position:relative;width:354px;height:354px;margin-top:22px">
 <div style="position:absolute;left:0;top:0;width:540px;height:540px;border-radius:50%;background:#4B2D42;color:#F8E6EE;transform:scale(.6556);transform-origin:0 0">
 <svg aria-hidden="true" width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0;pointer-events:none" fill="none">
-<circle cx="270" cy="270" r="108" stroke="#F8E6EE" stroke-opacity=".32" stroke-width="1.4"></circle>
-<path d="{{ wheel.tracks }}" stroke="#F8E6EE" stroke-opacity=".18" stroke-width="1.4"></path>
-<path d="{{ wheel.cusps }}" stroke="#F8E6EE" stroke-opacity=".7" stroke-width="1.4"></path>
-<path d="{{ wheel.axes }}" stroke="#F8E6EE" stroke-width="2.8"></path>
+<circle cx="270" cy="270" r="{{ wheel.guideR }}" stroke="#F8E6EE" stroke-opacity=".24" stroke-width="1.4"></circle>
+<circle cx="270" cy="270" r="{{ wheel.hubR }}" stroke="#F8E6EE" stroke-opacity=".3" stroke-width="1.4"></circle>
+<path d="{{ wheel.cusps }}" stroke="#F8E6EE" stroke-opacity=".22" stroke-width="1.4"></path>
+<path d="{{ wheel.axes }}" stroke="#F8E6EE" stroke-opacity=".55" stroke-width="2.4"></path>
+<path d="{{ wheel.leaders }}" stroke="#F8E6EE" stroke-opacity=".5" stroke-width="1.3"></path>
 <path d="{{ wheel.lines.opposition.dim }}" stroke="#E5937F" stroke-width="2.8" opacity=".12"></path>
 <path d="{{ wheel.lines.square.dim }}" stroke="#E5937F" stroke-width="2.2" stroke-dasharray="6 5" opacity=".12"></path>
 <path d="{{ wheel.lines.trine.dim }}" stroke="#A9C8D8" stroke-width="2.2" opacity=".12"></path>
@@ -135,8 +154,8 @@ No sé la hora
 <path d="{{ wheel.lines.trine.high }}" stroke="#A9C8D8" stroke-width="2.2"></path>
 <path d="{{ wheel.lines.sextile.high }}" stroke="#C2D1A9" stroke-width="2" stroke-dasharray="4 4"></path>
 <path d="{{ wheel.lines.quincunx.high }}" stroke="#F1C6DA" stroke-width="1.7" stroke-dasharray="1 4"></path>
-<path d="{{ wheel.natalLeaders }}" stroke="#F8E6EE" stroke-opacity=".58" stroke-width="1.4"></path>
-<path d="{{ wheel.transitLeaders }}" stroke="#F8E6EE" stroke-opacity=".72" stroke-width="1.4"></path>
+<path d="{{ wheel.dots.natal }}" fill="#F8E6EE" opacity=".95"></path>
+<path d="{{ wheel.dots.transit }}" fill="#F2DC8F" opacity=".95"></path>
 </svg>
 <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;transform:rotate({{ wheel.rotation }}deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)">
 <svg width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0">
@@ -151,16 +170,15 @@ No sé la hora
 </sc-for>
 </div>
 <sc-for list="{{ wheel.houseNumbers }}" as="house" hint-placeholder-count="12">
-<span aria-hidden="true" style="position:absolute;left:{{ house.x }}px;top:{{ house.y }}px;translate:-50% -50%;pointer-events:none;font:15px/1 'Space Mono',monospace">{{ house.label }}</span>
+<span aria-hidden="true" style="position:absolute;left:{{ house.x }}px;top:{{ house.y }}px;translate:-50% -50%;pointer-events:none;opacity:.62;font:12.5px/1 'Space Mono',monospace">{{ house.label }}</span>
 </sc-for>
 <sc-for list="{{ wheel.axisLabels }}" as="axis" hint-placeholder-count="2">
-<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}px;top:{{ axis.y }}px;translate:-50% -50%;pointer-events:none;padding:3px 4px;background:#4B2D42;font:14px/1 'Space Mono',monospace;letter-spacing:.1em">{{ axis.label }}</span>
+<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}px;top:{{ axis.y }}px;translate:-50% -50%;pointer-events:none;font:12.5px/1 'Space Mono',monospace;letter-spacing:.06em">{{ axis.label }}</span>
 </sc-for>
 <sc-for list="{{ wheel.planets }}" as="p" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;z-index:{{ p.stack }};pointer-events:none;transform:rotate({{ p.arm }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
-<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;width:calc({{ p.size }}px * 1.12);height:calc({{ p.size }}px * 1.12);box-sizing:border-box;padding:0;border:1.5px solid {{ p.rim }};border-radius:50%;background:{{ p.bg }};color:{{ p.fg }};pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s">
-<span class="glyph" aria-hidden="true" style="display:grid;place-items:center;width:100%;height:100%;font-size:calc({{ p.fontSize }}px * 1.15)">{{ p.glyph }}</span>
-<span aria-hidden="true" style="position:absolute;left:50%;top:100%;margin-top:1px;padding:1px 2px;background:#4B2D42;transform:translateX(-50%);color:{{ p.annotColor }};font:14px/1 'Space Mono',monospace;white-space:nowrap;pointer-events:none">{{ p.degree }}{{ p.retro }}</span>
+<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:{{ p.bg }};color:#2A1520;--ring:{{ p.bg }};transition:box-shadow .2s"><span class="glyph" style="font-size:21.5px">{{ p.glyph }}</span></span>
 </button>
 </div>
 </sc-for>

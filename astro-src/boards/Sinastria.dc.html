@@ -82,9 +82,17 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 <p id="{{ person.dateNoticeId }}" aria-live="polite" style="display:{{ person.dateNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.dateNotice.text }}</p>
 <p id="{{ person.timeNoticeId }}" aria-live="polite" style="display:{{ person.timeNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.timeNotice.text }}</p>
 <label>
+<span class="lbl">País</span>
+<select class="field" value="{{ person.country }}" onChange="{{ person.setCountry }}">
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<label>
 <span class="lbl">Ciudad</span>
 <select class="field" value="{{ person.cityId }}" onChange="{{ person.setCity }}">
-<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<sc-for list="{{ person.cities }}" as="c" hint-placeholder-count="4">
 <option value="{{ c.id }}">{{ c.label }}</option>
 </sc-for>
 </select>
@@ -1145,7 +1153,15 @@ function makeAstro() {
     this._localCharts = { a: {}, b: {} };
     const cities = this.astro().cities;
     this._cities = new Map(cities.map(city => [city.id, city]));
-    this._cityOptions = cities.map(({ id, name, country }) => ({ id, label: name + ', ' + country }));
+    // La ciudad se elige en dos pasos: primero el país y después la ciudad, los dos en orden alfabético.
+    const byCountry = new Map();
+    for (const city of cities) byCountry.set(city.country, (byCountry.get(city.country) || []).concat(city));
+    const alphabetical = (a, b) => a.localeCompare(b, 'es');
+    this._countryOptions = [...byCountry.keys()].sort(alphabetical).map(country => ({ id: country, label: country }));
+    this._cityChoices = new Map([...byCountry].map(([country, list]) => [country,
+      list.map(city => ({ id: city.id, label: city.name })).sort((a, b) => alphabetical(a.label, b.label))]));
+    // Al cambiar de país queda elegida su ciudad principal: la primera de ese país en la lista del motor.
+    this._mainCity = new Map([...byCountry].map(([country, list]) => [country, list[0].id]));
     this._rotations = new Map();
     this._order = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
     this._colors = { a: '#F8E6EE', b: '#F2DC8F', composite: '#F8E6EE' };
@@ -1355,6 +1371,7 @@ function makeAstro() {
   personFields(slot, { input, person, date, dateError, timeError }) {
     const { dateStr, noTime } = input;
     const notice = text => ({ text, display: text ? 'block' : 'none' });
+    const { country } = this._cities.get(input.cityId);
     return {
       ...input, key: slot, color: person.color, heading: 'Datos de ' + person.name,
       summary: date ? dateStr.split('-').reverse().join('/') + (noTime ? ' · sin hora' : '') : '',
@@ -1367,6 +1384,8 @@ function makeAstro() {
       setName: event => this.editPerson(slot, 'name', event.target.value),
       setDate: event => this.editPerson(slot, 'dateStr', event.target.value),
       setTime: event => this.editPerson(slot, 'timeStr', event.target.value),
+      country, cities: this._cityChoices.get(country),
+      setCountry: event => this.editPerson(slot, 'cityId', this._mainCity.get(event.target.value) || input.cityId),
       setCity: event => this.editPerson(slot, 'cityId', event.target.value),
       toggleTime: () => this.editPerson(slot, 'noTime')
     };
@@ -1923,7 +1942,7 @@ function makeAstro() {
     return {
       title: personA.name + ' y ' + personB.name,
       subtitle: synastry ? 'Sinastría / ' + (total === 1 ? '1 aspecto' : total + ' aspectos') : data.houses ? 'Compuesta / casas Placidus' : 'Compuesta / sin casas',
-      cities: this._cityOptions, people: [this.personFields('a', birthA), this.personFields('b', birthB)],
+      countries: this._countryOptions, people: [this.personFields('a', birthA), this.personFields('b', birthB)],
       showLegend: synastry, legend,
       sinBg: synastry ? '#2A1520' : 'transparent', sinInk: synastry ? '#F3C4B4' : '#2A1520',
       compBg: synastry ? 'transparent' : '#2A1520', compInk: synastry ? '#2A1520' : '#F3C4B4',

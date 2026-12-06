@@ -23,6 +23,8 @@ a{color:#4B2D42}a:hover{color:#7E3D4B}
 .c-mark:hover,.c-mark:focus-visible{background-color:#F8E6EE!important}
 :focus-visible{outline:2px solid #4B2D42;outline-offset:3px}
 .c-planet:focus-visible{outline-color:#F8E6EE}
+.c-planet:hover .dot{outline:2px solid #F8E6EE;outline-offset:1px}
+.c-planet[aria-pressed="true"] .dot{box-shadow:0 0 0 2px #4B2D42,0 0 0 4px #F8E6EE}
 .c-bars:focus-within{outline:2px solid #4B2D42;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -45,6 +47,7 @@ a{color:#4B2D42}a:hover{color:#7E3D4B}
 <path fill="#A9C8D8" d="{{ wheel.water }}"></path>
 </g>
 <path fill="none" stroke="#F8E6EE" stroke-opacity=".45" stroke-width="1" d="{{ wheel.ticks }}"></path>
+<circle cx="310" cy="310" r="169" fill="none" stroke="#F8E6EE" stroke-opacity=".3" stroke-width="1"></circle>
 <g fill="none" opacity=".12">
 <path stroke="#E5937F" stroke-width="2" d="{{ dim.opposition }}"></path>
 <path stroke="#E5937F" stroke-width="1.6" stroke-dasharray="6 5" d="{{ dim.square }}"></path>
@@ -59,7 +62,8 @@ a{color:#4B2D42}a:hover{color:#7E3D4B}
 <path stroke="#C2D1A9" stroke-width="1.4" stroke-dasharray="4 4" d="{{ lit.sextile }}"></path>
 <path stroke="#F1C6DA" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round" d="{{ lit.quincunx }}"></path>
 </g>
-<path fill="none" stroke="#F8E6EE" stroke-width="1" stroke-opacity=".7" d="{{ connectors }}"></path>
+<path fill="none" stroke="#F8E6EE" stroke-opacity=".5" stroke-width=".9" d="{{ leaders }}"></path>
+<path fill="#F8E6EE" opacity=".95" d="{{ dots }}"></path>
 </svg>
 <sc-for list="{{ signs }}" as="sign" hint-placeholder-count="12">
 <span class="glyph" aria-hidden="true" style="position:absolute;left:{{ sign.x }}px;top:{{ sign.y }}px;transform:translate(-50%,-50%);color:#2A1520;font-size:23px;pointer-events:none">{{ sign.glyph }}</span>
@@ -74,14 +78,9 @@ a{color:#4B2D42}a:hover{color:#7E3D4B}
 </div>
 <sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
-<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:44px;top:292px;width:36px;height:36px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1px solid {{ planet.border }};border-radius:50%;background:{{ planet.bg }};color:{{ planet.fg }};cursor:pointer;pointer-events:auto">
-<span class="glyph" aria-hidden="true" style="display:block;font-size:20px;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }}">{{ planet.glyph }}</span>
+<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:63px;top:288px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:23px">{{ planet.glyph }}</span></span>
 </button>
-<span aria-hidden="true" style="position:absolute;left:94px;top:310px;transform:translate(-50%,-50%)">
-<span style="display:flex;align-items:center;gap:2px;padding:0 2px;background:#4B2D42;color:#F8E6EE;white-space:nowrap;font:10px 'Space Mono',monospace;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }}">
-{{ planet.degree }}<sc-if value="{{ planet.retro }}" hint-placeholder-val="{{ true }}"><span style="color:#F2DC8F">R</span></sc-if>
-</span>
-</span>
 </div>
 </sc-for>
 </div>
@@ -1330,7 +1329,8 @@ function makeAstro() {
     }
 
     const ordered = sorted.slice(start).concat(sorted.slice(0, start));
-    const spacing = 8.5;
+    // Un disco y un poco de aire entre cada planeta.
+    const spacing = 2 * Math.asin(23.5 / 225) * 180 / Math.PI;
     const blocks = [];
     // Unwrap at the largest gap, then pool neighbors until their angles have enough room.
     for (let i = 0; i < ordered.length; i += 1) {
@@ -1355,35 +1355,37 @@ function makeAstro() {
     return angles;
   }
 
+  // Los planetas son discos de color, como en Vínculos. Una línea fina une cada disco con su grado exacto,
+  // marcado con un punto en el círculo de los aspectos.
   wheelPositions(positions, active) {
     const astro = this.astro();
     const angles = this.fanAngles(positions);
-    let connectors = '';
+    let leaders = '';
+    let dots = '';
     const planets = positions.map(position => {
-      const { id, lon, deg, retro } = position;
+      const { id, lon, retro } = position;
       const { name, glyph } = this._bodies[id];
       const fanned = angles[id];
       const last = this._angles[id];
       const angle = last === undefined ? astro.norm(fanned) : last + astro.delta(fanned, last);
       this._angles[id] = angle;
       const picked = active === id;
-      const degree = deg + '°';
-
-      connectors += 'M' + this.svgPoint(this.point(lon, 273)) + 'L' +
-        this.svgPoint(this.point(angle, 248));
+      leaders += 'M' + this.svgPoint(this.point(fanned, 203.5)) + 'L' + this.svgPoint(this.point(lon, 169));
+      dots += this.dotPath(this.point(lon, 169), 3.6);
       return {
-        glyph, degree, retro,
+        glyph,
         arm: -angle, counter: angle,
         layer: picked ? 2 : 1,
         aria: name + ', ' + astro.fmt(lon).text + (retro ? ', retrógrado' : ''),
         pressed: String(picked),
-        bg: picked ? '#F2DC8F' : '#4B2D42',
-        fg: picked ? '#2A1520' : '#F8E6EE',
-        border: picked ? '#F2DC8F' : 'rgba(248,230,238,.7)',
         pick: () => this.setState({ sel: id })
       };
     });
-    return { planets, connectors };
+    return { planets, leaders, dots };
+  }
+
+  dotPath({ x, y }, r) {
+    return 'M' + (x - r).toFixed(2) + ' ' + y.toFixed(2) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
   }
 
   aspectPaths(aspects, positions, active) {
@@ -1392,8 +1394,8 @@ function makeAstro() {
     const endpoints = {};
     for (const { a, b, type } of aspects) {
       if (type === 'conjunction' || a === 'node' || b === 'node') continue;
-      if (!endpoints[a]) endpoints[a] = this.svgPoint(this.point(positions[a].lon, 206));
-      if (!endpoints[b]) endpoints[b] = this.svgPoint(this.point(positions[b].lon, 206));
+      if (!endpoints[a]) endpoints[a] = this.svgPoint(this.point(positions[a].lon, 169));
+      if (!endpoints[b]) endpoints[b] = this.svgPoint(this.point(positions[b].lon, 169));
       const paths = a === active || b === active ? lit : dim;
       paths[type] += 'M' + endpoints[a] + 'L' + endpoints[b];
     }

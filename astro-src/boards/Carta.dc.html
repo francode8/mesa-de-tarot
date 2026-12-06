@@ -17,6 +17,8 @@ a{color:#4B2D42}
 a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness(1.1)}
 .c-chip{transition:background-color .2s,color .2s}
 .c-planet:focus-visible{outline-color:#F2DC8F}
+.c-planet:hover .dot{outline:2px solid #F8E6EE;outline-offset:1px}
+.c-planet[aria-pressed="true"] .dot{box-shadow:0 0 0 2px #4B2D42,0 0 0 4px var(--ring)}
 :focus-visible{outline:2px solid #4B2D42;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
@@ -54,6 +56,14 @@ a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness
 </label>
 <p id="carta-hora-aviso" aria-live="polite" style="display:{{ timeNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ timeNotice.text }}</p>
 <label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">País</span>
+<select value="{{ country }}" onChange="{{ setCountry }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<label>
 <span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Ciudad</span>
 <select value="{{ cityId }}" onChange="{{ setCity }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
 <sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
@@ -85,15 +95,28 @@ No sé la hora
 <p id="carta-transito-aviso" aria-live="polite" style="display:{{ transitNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ transitNotice.text }}</p>
 </sc-if>
 <sc-if value="{{ isReturn }}" hint-placeholder-val="{{ true }}">
-<div role="group" aria-label="Año de la revolución solar" style="display:grid;grid-template-columns:30px 1fr 30px;align-items:center;min-height:28px;border-bottom:1.5px solid #4B2D42">
-<button type="button" class="c-chip" onClick="{{ prevYear }}" aria-label="Año anterior" disabled="{{ atFirstYear }}" style="display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ prevOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3L4.5 7l4 4"></path></svg></button>
+<div style="display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px">
+<div>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Año</span>
+<div role="group" aria-label="Año de la revolución solar" style="display:grid;grid-template-columns:20px 1fr 20px;align-items:center;height:24px;box-sizing:border-box;border-bottom:1.5px solid #4B2D42">
+<button type="button" class="c-chip" onClick="{{ prevYear }}" aria-label="Año anterior" disabled="{{ atFirstYear }}" style="display:grid;place-items:center;height:22px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ prevOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3L4.5 7l4 4"></path></svg></button>
 <output aria-live="polite" style="text-align:center;font:16px/1.1 'Inter Tight',system-ui,sans-serif">{{ year }}</output>
-<button type="button" class="c-chip" onClick="{{ nextYear }}" aria-label="Año siguiente" disabled="{{ atLastYear }}" style="display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ nextOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3l4 4-4 4"></path></svg></button>
+<button type="button" class="c-chip" onClick="{{ nextYear }}" aria-label="Año siguiente" disabled="{{ atLastYear }}" style="display:grid;place-items:center;height:22px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ nextOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3l4 4-4 4"></path></svg></button>
+</div>
+</div>
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">País</span>
+<select value="{{ returnCountry }}" onChange="{{ setReturnCountry }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
 </div>
 <label>
 <span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Ciudad de tu cumpleaños</span>
 <select value="{{ returnCityId }}" onChange="{{ setReturnCity }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
-<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<sc-for list="{{ returnCities }}" as="c" hint-placeholder-count="4">
 <option value="{{ c.id }}">{{ c.label }}</option>
 </sc-for>
 </select>
@@ -134,10 +157,11 @@ No sé la hora
 </section>
 <section aria-label="Rueda zodiacal" style="position:relative;width:540px;height:540px;justify-self:center;margin-top:37px;border-radius:50%;background:#4B2D42;color:#F8E6EE">
 <svg aria-hidden="true" width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0;pointer-events:none" fill="none">
-<circle cx="270" cy="270" r="108" stroke="#F8E6EE" stroke-opacity=".32" stroke-width="1"></circle>
-<path d="{{ wheel.tracks }}" stroke="#F8E6EE" stroke-opacity=".18" stroke-width="1"></path>
-<path d="{{ wheel.cusps }}" stroke="#F8E6EE" stroke-opacity=".7" stroke-width="1"></path>
-<path d="{{ wheel.axes }}" stroke="#F8E6EE" stroke-width="2"></path>
+<circle cx="270" cy="270" r="{{ wheel.guideR }}" stroke="#F8E6EE" stroke-opacity=".24" stroke-width="1"></circle>
+<circle cx="270" cy="270" r="{{ wheel.hubR }}" stroke="#F8E6EE" stroke-opacity=".3" stroke-width="1"></circle>
+<path d="{{ wheel.cusps }}" stroke="#F8E6EE" stroke-opacity=".22" stroke-width="1"></path>
+<path d="{{ wheel.axes }}" stroke="#F8E6EE" stroke-opacity=".55" stroke-width="1.6"></path>
+<path d="{{ wheel.leaders }}" stroke="#F8E6EE" stroke-opacity=".5" stroke-width=".9"></path>
 <path d="{{ wheel.lines.opposition.dim }}" stroke="#E5937F" stroke-width="2" opacity=".12"></path>
 <path d="{{ wheel.lines.square.dim }}" stroke="#E5937F" stroke-width="1.6" stroke-dasharray="6 5" opacity=".12"></path>
 <path d="{{ wheel.lines.trine.dim }}" stroke="#A9C8D8" stroke-width="1.6" opacity=".12"></path>
@@ -148,8 +172,8 @@ No sé la hora
 <path d="{{ wheel.lines.trine.high }}" stroke="#A9C8D8" stroke-width="1.6"></path>
 <path d="{{ wheel.lines.sextile.high }}" stroke="#C2D1A9" stroke-width="1.4" stroke-dasharray="4 4"></path>
 <path d="{{ wheel.lines.quincunx.high }}" stroke="#F1C6DA" stroke-width="1.2" stroke-dasharray="1 4"></path>
-<path d="{{ wheel.natalLeaders }}" stroke="#F8E6EE" stroke-opacity=".58" stroke-width="1"></path>
-<path d="{{ wheel.transitLeaders }}" stroke="#F8E6EE" stroke-opacity=".72" stroke-width="1"></path>
+<path d="{{ wheel.dots.natal }}" fill="#F8E6EE" opacity=".95"></path>
+<path d="{{ wheel.dots.transit }}" fill="#F2DC8F" opacity=".95"></path>
 </svg>
 <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;transform:rotate({{ wheel.rotation }}deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)">
 <svg width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0">
@@ -164,16 +188,15 @@ No sé la hora
 </sc-for>
 </div>
 <sc-for list="{{ wheel.houseNumbers }}" as="house" hint-placeholder-count="12">
-<span aria-hidden="true" style="position:absolute;left:{{ house.x }}px;top:{{ house.y }}px;translate:-50% -50%;pointer-events:none;font:11px/1 'Space Mono',monospace">{{ house.label }}</span>
+<span aria-hidden="true" style="position:absolute;left:{{ house.x }}px;top:{{ house.y }}px;translate:-50% -50%;pointer-events:none;opacity:.62;font:11px/1 'Space Mono',monospace">{{ house.label }}</span>
 </sc-for>
 <sc-for list="{{ wheel.axisLabels }}" as="axis" hint-placeholder-count="2">
-<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}px;top:{{ axis.y }}px;translate:-50% -50%;pointer-events:none;padding:3px;background:#4B2D42;font:10px/1 'Space Mono',monospace;letter-spacing:.14em">{{ axis.label }}</span>
+<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}px;top:{{ axis.y }}px;translate:-50% -50%;pointer-events:none;font:10px/1 'Space Mono',monospace;letter-spacing:.08em">{{ axis.label }}</span>
 </sc-for>
 <sc-for list="{{ wheel.planets }}" as="p" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;z-index:{{ p.stack }};pointer-events:none;transform:rotate({{ p.arm }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
-<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;width:{{ p.size }}px;height:{{ p.size }}px;box-sizing:border-box;padding:0;border:1.5px solid {{ p.rim }};border-radius:50%;background:{{ p.bg }};color:{{ p.fg }};pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s">
-<span class="glyph" aria-hidden="true" style="display:grid;place-items:center;width:100%;height:100%;font-size:{{ p.fontSize }}px">{{ p.glyph }}</span>
-<span aria-hidden="true" style="position:absolute;left:50%;top:100%;margin-top:1px;padding:1px 2px;background:#4B2D42;transform:translateX(-50%);color:{{ p.annotColor }};font:10px/1 'Space Mono',monospace;white-space:nowrap;pointer-events:none">{{ p.degree }}{{ p.retro }}</span>
+<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:{{ p.bg }};color:#2A1520;--ring:{{ p.bg }};transition:box-shadow .2s"><span class="glyph" style="font-size:21px">{{ p.glyph }}</span></span>
 </button>
 </div>
 </sc-for>
@@ -1202,9 +1225,17 @@ function makeAstro() {
       sextile: 'M7 2v10M2.7 4.5l8.6 5M2.7 9.5l8.6-5',
       quincunx: 'M2 9h10M3.2 5.3L7 9l3.8-3.7M7 9v2.5'
     };
-    this._cityOptions = this.astro().cities.map(city => ({
-      ...city, label: city.name + ', ' + city.country
-    }));
+    const cities = this.astro().cities;
+    this._cityOptions = cities.map(city => ({ ...city, label: city.name + ', ' + city.country }));
+    // La ciudad se elige en dos pasos: primero el país y después la ciudad, los dos en orden alfabético.
+    const byCountry = new Map();
+    for (const city of cities) byCountry.set(city.country, (byCountry.get(city.country) || []).concat(city));
+    const alphabetical = (a, b) => a.localeCompare(b, 'es');
+    this._countryOptions = [...byCountry.keys()].sort(alphabetical).map(country => ({ id: country, label: country }));
+    this._cityChoices = new Map([...byCountry].map(([country, list]) => [country,
+      list.map(city => ({ id: city.id, label: city.name })).sort((a, b) => alphabetical(a.label, b.label))]));
+    // Al cambiar de país queda elegida su ciudad principal: la primera de ese país en la lista del motor.
+    this._mainCity = new Map([...byCountry].map(([country, list]) => [country, list[0].id]));
     this._aspectTypes = Object.keys(this._aspectIcons).map(id => ({
       ...this.astro().ASPECTS.find(aspect => aspect.id === id),
       icon: this._aspectIcons[id]
@@ -1413,52 +1444,51 @@ function makeAstro() {
     return fanned;
   }
 
-  wheelTrack(track, asc, radius, transit, selected) {
-    const size = transit ? 28 : 36;
-    const separation = transit ? 10 : radius < 170 ? 15 : 13;
-    const fanned = this.fan(track, separation);
+  // Los planetas son discos de color, como en Vínculos: los natales en rosa claro y los tránsitos en amarillo.
+  // Una línea fina une cada disco con su grado exacto, marcado con un punto en el círculo de los aspectos.
+  wheelTrack(track, asc, radius, transit, selected, hub) {
+    const disc = 17.5;
+    const fanned = this.fan(track, 2 * Math.asin(20.5 / radius) * 180 / Math.PI);
+    const color = transit ? '#F2DC8F' : '#F8E6EE';
     let leaders = '';
+    let dots = '';
     const planets = track.map(body => {
       const angle = this.astro().norm(fanned.get(body.key) - asc);
-      const trueAngle = body.lon - asc;
+      const exact = body.lon - asc;
       const placed = this.continuous(this._armAngles.get(body.key), angle);
       this._armAngles.set(body.key, placed);
-      leaders += this.segment(this.point(angle, radius + size / 2 + 1), this.point(trueAngle, 229));
+      // Los tránsitos van por fuera: su línea sale del borde del zodíaco. La de los natales baja hasta el centro.
+      leaders += transit
+        ? this.radial(exact, 231.5, 238) + this.segment(this.point(exact, 231.5), this.point(angle, radius + disc + 1))
+        : this.segment(this.point(angle, radius - disc - 1), this.point(exact, hub));
+      dots += this.dotPath(this.point(exact, hub), 3.1);
       const on = selected === body.key;
-      const ink = transit ? '#F2DC8F' : '#F8E6EE';
       return {
         radius,
-        size,
-        fontSize: transit ? 17 : 20,
         arm: -placed,
         counter: placed,
         stack: on ? 3 : transit ? 2 : 1,
         glyph: body.glyph,
-        degree: body.position.deg + '°',
-        retro: body.retro ? ' R' : '',
-        rim: ink,
-        bg: on ? '#F2DC8F' : '#4B2D42',
-        fg: on ? '#2A1520' : ink,
-        annotColor: ink,
+        bg: color,
         aria: body.aria,
         pressed: String(on),
         pick: () => this.setState({ selected: body.key })
       };
     });
-    return { planets, leaders };
+    return { planets, leaders, dots };
   }
 
-  trackCircle(radius) {
-    const near = 270 - radius;
-    const far = 270 + radius;
-    return 'M' + near + ' 270A' + radius + ' ' + radius + ' 0 1 0 ' + far + ' 270A'
-      + radius + ' ' + radius + ' 0 1 0 ' + near + ' 270';
+  dotPath({ x, y }, r) {
+    return 'M' + (x - r).toFixed(2) + ' ' + y.toFixed(2) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
   }
 
   drawWheel(chart, showHouses, natal, transit, byKey, aspects, selected) {
     const asc = showHouses ? chart.angles.asc : 0;
     const rotation = this.continuous(this._wheelRotation, asc);
     this._wheelRotation = rotation;
+    // Las mismas proporciones que la rueda de Vínculos: con tránsitos hay dos pistas y el centro se achica.
+    const hasTransits = transit.length > 0;
+    const hub = hasTransits ? 127.5 : 147;
     let cusps = '';
     let axes = '';
     const axisLabels = [];
@@ -1468,14 +1498,14 @@ function makeAstro() {
       values.forEach((cusp, index) => {
         const angle = cusp - asc;
         const arc = this.astro().norm(values[(index + 1) % 12] - cusp);
-        cusps += this.radial(angle, 108, 238);
-        houseNumbers.push({ ...this.point(angle + arc / 2, 124), label: index + 1 });
+        cusps += this.radial(angle, hub, 238);
+        houseNumbers.push({ ...this.point(angle + arc / 2, hub + 10.5), label: index + 1 });
       });
       const { mc, dsc, ic } = chart.angles;
-      axes = [asc, dsc, mc, ic].map(angle => this.radial(angle - asc, 108, 238)).join('');
+      axes = [asc, dsc, mc, ic].map(angle => this.radial(angle - asc, hub, 238)).join('');
       axisLabels.push(
-        { ...this.point(0, 139), label: 'ASC' },
-        { ...this.point(mc - asc, 139), label: 'MC' }
+        { ...this.point(0, hub - 15), label: 'ASC' },
+        { ...this.point(mc - asc, hub - 15), label: 'MC' }
       );
     }
 
@@ -1487,23 +1517,23 @@ function makeAstro() {
       const a = byKey.get(aspect.aKey);
       const b = byKey.get(aspect.bKey);
       const emphasis = planetSelected && selected !== a.key && selected !== b.key ? 'dim' : 'high';
-      lines[aspect.type][emphasis] += this.segment(this.point(a.lon - asc, 108), this.point(b.lon - asc, 108));
+      lines[aspect.type][emphasis] += this.segment(this.point(a.lon - asc, hub), this.point(b.lon - asc, hub));
     }
-    const hasTransits = transit.length > 0;
-    const inner = this.wheelTrack(natal, asc, hasTransits ? 160 : 194, false, selected);
-    const outer = this.wheelTrack(transit, asc, 205, true, selected);
+    const inner = this.wheelTrack(natal, asc, hasTransits ? 166.5 : 196, false, selected, hub);
+    const outer = this.wheelTrack(transit, asc, 209, true, selected, hub);
     return {
       ...this.zodiac(),
       rotation,
       counterRotation: -rotation,
+      hubR: hub,
+      guideR: hasTransits ? 188 : 0,
       cusps,
       axes,
       axisLabels,
       houseNumbers,
       lines,
-      tracks: hasTransits ? this.trackCircle(160) + this.trackCircle(205) : '',
-      natalLeaders: inner.leaders,
-      transitLeaders: outer.leaders,
+      leaders: inner.leaders + outer.leaders,
+      dots: { natal: inner.dots, transit: outer.dots },
       planets: inner.planets.concat(outer.planets)
     };
   }
@@ -1812,7 +1842,11 @@ function makeAstro() {
       stepStyle,
       isTransit,
       isReturn,
-      cities: this._cityOptions,
+      country: city.country,
+      countries: this._countryOptions,
+      cities: this._cityChoices.get(city.country),
+      returnCountry: returnCity.country,
+      returnCities: this._cityChoices.get(returnCity.country),
       modes,
       chips,
       wheel: this.drawWheel(current, showHouses, natal, transit, byKey, aspects, selected),
@@ -1827,9 +1861,11 @@ function makeAstro() {
       setName: event => this.setBirth({ name: event.target.value }),
       setDate: event => this.setBirth({ dateStr: event.target.value }),
       setTime: event => this.setBirth({ timeStr: event.target.value }),
+      setCountry: event => this.setBirth({ cityId: this._mainCity.get(event.target.value) || st.cityId }),
       setCity: event => this.setBirth({ cityId: event.target.value }),
       setSystem: event => this.setBirth({ system: event.target.value }),
       setTransitDate: event => this.setState({ transitDateStr: event.target.value }),
+      setReturnCountry: event => this.setState({ returnCityId: this._mainCity.get(event.target.value) || returnCity.id }),
       setReturnCity: event => this.setState({ returnCityId: event.target.value }),
       prevYear: () => this.setState(state => ({ year: Math.max(1993, state.year - 1) })),
       nextYear: () => this.setState(state => ({ year: Math.min(2035, state.year + 1) })),

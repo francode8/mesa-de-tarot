@@ -102,6 +102,8 @@ function build(nodes, scopes, handlers, parent, inSvg) {
       else el.setAttribute(name, value);
     }
     build(n.c, scopes, handlers, el, svg && lower !== 'foreignobject');
+    // Un <select> nuevo (por ejemplo, el que aparece al cambiar de modo) muestra su valor y no la primera opción.
+    if (lower === 'select') syncSelect(el);
     parent.appendChild(el);
   }
 }

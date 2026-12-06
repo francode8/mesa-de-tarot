@@ -151,9 +151,17 @@ Cambiar quién va dentro
 <p id="{{ person.dateNoticeId }}" aria-live="polite" style="display:{{ person.dateNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.dateNotice.text }}</p>
 <p id="{{ person.timeNoticeId }}" aria-live="polite" style="display:{{ person.timeNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.timeNotice.text }}</p>
 <label>
+<span class="lbl">País</span>
+<select class="field" value="{{ person.country }}" onChange="{{ person.setCountry }}">
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<label>
 <span class="lbl">Ciudad</span>
 <select class="field" value="{{ person.cityId }}" onChange="{{ person.setCity }}">
-<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<sc-for list="{{ person.cities }}" as="c" hint-placeholder-count="4">
 <option value="{{ c.id }}">{{ c.label }}</option>
 </sc-for>
 </select>

@@ -23,6 +23,8 @@ a{color:#4B2D42}
 .p-chip[aria-pressed='true']{background:#4B2D42;color:#A9C8D8}
 :focus-visible{outline:2px solid #4B2D42;outline-offset:3px}
 .c-planet:focus-visible,.nav-dark:focus-visible{outline-color:#F2DC8F}
+.c-planet:hover .dot{outline:3.5px solid #F8E6EE;outline-offset:1.75px}
+.c-planet[aria-pressed="true"] .dot{box-shadow:0 0 0 3.5px #4B2D42,0 0 0 7px #F8E6EE}
 .nav-dark:focus-visible{outline-offset:-3px}
 .c-bars:focus-within{outline:2px solid #4B2D42;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -69,6 +71,7 @@ a{color:#4B2D42}
 <path fill="#A9C8D8" d="{{ wheel.water }}"></path>
 </g>
 <path fill="none" stroke="#F8E6EE" stroke-opacity=".45" stroke-width="1.5" d="{{ wheel.ticks }}"></path>
+<circle cx="310" cy="310" r="169" fill="none" stroke="#F8E6EE" stroke-opacity=".3" stroke-width="1.5"></circle>
 <g fill="none" opacity=".14">
 <path stroke="#E5937F" stroke-width="3" d="{{ dim.opposition }}"></path>
 <path stroke="#E5937F" stroke-width="2.6" stroke-dasharray="9 7" d="{{ dim.square }}"></path>
@@ -83,7 +86,8 @@ a{color:#4B2D42}
 <path stroke="#C2D1A9" stroke-width="2.2" stroke-dasharray="6 6" d="{{ lit.sextile }}"></path>
 <path stroke="#F1C6DA" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" d="{{ lit.quincunx }}"></path>
 </g>
-<path fill="none" stroke="#F8E6EE" stroke-width="1.5" stroke-opacity=".7" d="{{ connectors }}"></path>
+<path fill="none" stroke="#F8E6EE" stroke-opacity=".5" stroke-width="1.4" d="{{ leaders }}"></path>
+<path fill="#F8E6EE" opacity=".95" d="{{ dots }}"></path>
 </svg>
 <sc-for list="{{ signs }}" as="sign" hint-placeholder-count="12">
 <span class="glyph" aria-hidden="true" style="position:absolute;left:{{ sign.x }}px;top:{{ sign.y }}px;transform:translate(-50%,-50%);color:#2A1520;font-size:26px;pointer-events:none">{{ sign.glyph }}</span>
@@ -95,14 +99,9 @@ a{color:#4B2D42}
 </div>
 <sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
-<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:39px;top:287px;width:46px;height:46px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1.5px solid {{ planet.border }};border-radius:50%;background:{{ planet.bg }};color:{{ planet.fg }};cursor:pointer;pointer-events:auto">
-<span class="glyph" aria-hidden="true" style="display:block;font-size:28px;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }}">{{ planet.glyph }}</span>
+<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:59px;top:284px;width:52px;height:52px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:24px">{{ planet.glyph }}</span></span>
 </button>
-<span aria-hidden="true" style="position:absolute;left:106px;top:310px;transform:translate(-50%,-50%)">
-<span style="display:flex;align-items:center;gap:3px;padding:0 3px;background:#4B2D42;color:#F8E6EE;white-space:nowrap;font:15px 'Space Mono',monospace;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }}">
-{{ planet.degree }}<sc-if value="{{ planet.retro }}" hint-placeholder-val="{{ true }}"><span style="color:#F2DC8F">R</span></sc-if>
-</span>
-</span>
 </div>
 </sc-for>
 </div>
