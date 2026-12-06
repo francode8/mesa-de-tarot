@@ -6,8 +6,10 @@
 <title>Mesa de Tarot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono&family=Noto+Sans+Symbols:wght@400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/astro.css">
+<link rel="stylesheet" href="css/astro-boards.css">
 </head>
 <body data-view="mesa">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -42,6 +44,7 @@
 <div class="app">
   <div class="topbg" aria-hidden="true"></div>
   <button class="brand" data-view="mesa" aria-label="Mesa de Tarot, ir a la mesa"><svg class="ico mark"><use href="#i-mark"/></svg><span>Mesa de Tarot</span></button>
+  <nav class="worlds" aria-label="Mundos"><button type="button" data-view="mesa" aria-current="page">Tarot</button><button type="button" data-astro-open="hoy">Astrología</button></nav>
   <nav class="tabs" aria-label="Secciones">
     <button data-view="mesa" class="active" aria-current="page"><svg class="ico"><use href="#i-table"/></svg><span>Mesa</span></button>
     <button data-view="biblioteca"><svg class="ico"><use href="#i-library"/></svg><span>Biblioteca</span></button>
@@ -274,6 +277,11 @@
     </div>
   </div>
   </section>
+
+  <!-- ================= ASTROLOGÍA ================= -->
+  <section class="view" id="view-astro" aria-label="Astrología">
+    <div class="astro-stage" id="astroStage"></div>
+  </section>
   </main>
 </div>
 
@@ -283,5 +291,8 @@
 <script src="js/data-mayores.js"></script>
 <script src="js/data-menores.js"></script>
 <script src="js/app.js"></script>
+<script src="js/astro-engine.js"></script>
+<script src="js/astro-runtime.js"></script>
+<script src="js/astro-boards.js"></script>
 </body>
 </html>

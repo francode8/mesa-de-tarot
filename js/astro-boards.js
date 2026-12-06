@@ -1,0 +1,2401 @@
+/* Generado por astro-src/build.js a partir de las pantallas del lienzo. No editar a mano. */
+window.ASTRO_BOARDS = {};
+ASTRO_BOARDS["hoy"] = (function () {
+class Component extends DCLogic {
+  static makeAstroEngine() { return makeAstro(); }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  constructor(props) {
+    super(props);
+    const astro = this.astro();
+    // En la app el cielo es el de ahora, en la zona horaria de quien la abre:
+    // la línea de tiempo va de 30 días atrás a 90 días adelante (2880 horas).
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Bogota';
+    const now = new Date();
+    const local = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone, year: 'numeric', month: 'numeric', day: 'numeric'
+    }).formatToParts(now).filter(part => part.type !== 'literal').map(part => [part.type, Number(part.value)]));
+    const day = offset => {
+      const date = new Date(Date.UTC(local.year, local.month - 1, local.day + offset));
+      return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate(), tz: timeZone };
+    };
+    this._hour = 3600000;
+    this._start = astro.localToUTC(day(-30));
+    this._end = astro.localToUTC(day(90));
+    this._today = this.hoursAt(now);
+    this._limit = this.hoursAt(this._end);
+    this._months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+    this._calendar = new Intl.DateTimeFormat('es', {
+      timeZone, weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    this._dateText = new Intl.DateTimeFormat('es', {
+      timeZone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    this._shortDate = new Intl.DateTimeFormat('es', { timeZone, month: 'numeric', day: 'numeric' });
+    this._bodies = Object.fromEntries(astro.BODIES.map(body => [body.id, body]));
+    this._aspectNames = Object.fromEntries(astro.ASPECTS.map(aspect => [aspect.id, aspect.name]));
+    this._aspectIcons = {
+      conjunction: 'M8.8 8.8 12 5.6M9.4 10a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+      sextile: 'M7 1.5v11M2.2 4.25l9.6 5.5m0-5.5-9.6 5.5',
+      square: 'M2.6 2.6h8.8v8.8H2.6Z',
+      trine: 'M7 2l5 9H2Z',
+      quincunx: 'M2 7h10M7 7V3M7 7l-4 4m4-4 4 4',
+      opposition: 'M5.2 9 9 5.2M5.6 10.4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6.8-6.8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'
+    };
+    this._planetFunction = {
+      sun: 'tu identidad y lo que te da energía',
+      moon: 'tus emociones y lo que necesitas para sentirte a salvo',
+      mercury: 'tu forma de pensar y de comunicar',
+      venus: 'cómo amas, qué disfrutas y qué valoras',
+      mars: 'cómo deseas, actúas y te defiendes',
+      jupiter: 'dónde creces y confías',
+      saturn: 'dónde maduras a fuerza de esfuerzo y límites',
+      uranus: 'dónde buscas libertad y cambios bruscos',
+      neptune: 'dónde sueñas, te inspiras o te confundes',
+      pluto: 'dónde vives transformaciones profundas',
+      node: 'hacia dónde te empuja el crecimiento'
+    };
+    this._signStyle = [
+      'de forma directa, impulsiva y valiente',
+      'con calma, constancia y sensualidad',
+      'con curiosidad, rapidez y ganas de conversar',
+      'con sensibilidad, memoria y ganas de cuidar',
+      'con calidez, orgullo y ganas de brillar',
+      'con detalle, método y espíritu de servicio',
+      'buscando equilibrio, belleza y acuerdos',
+      'con intensidad, profundidad y control',
+      'con entusiasmo, humor y sed de sentido',
+      'con ambición, paciencia y responsabilidad',
+      'con originalidad, distancia y sentido de grupo',
+      'con empatía, imaginación y entrega'
+    ];
+    this._geometry = this.wheelGeometry(astro.SIGNS);
+    this._angles = {};
+    this._timer = null;
+    this.state = { t: this._today, sel: 'sun', playing: false, speed: 24 };
+  }
+
+  hoursAt(date) {
+    return (date - this._start) / this._hour;
+  }
+
+  dateAt(t) {
+    return new Date(this._start.getTime() + t * this._hour);
+  }
+
+  timeline() {
+    if (this._timeline) return this._timeline;
+
+    const astro = this.astro();
+    const days = this._limit / 24;
+    const dayLeft = day => day * 100 / days;
+    const phaseMarkers = {};
+    const laneEnds = [-Infinity, -Infinity, -Infinity];
+    const marks = [];
+    const events = astro.findEvents(this._start, this._end).map(event => {
+      const t = this.hoursAt(event.date);
+      const day = Math.min(days - 1, Math.floor(t / 24));
+      const parts = this._shortDate.formatToParts(event.date);
+      const dayNumber = parts.find(part => part.type === 'day').value;
+      const monthNumber = parts.find(part => part.type === 'month').value;
+      const shortDate = dayNumber + ' ' + this._months[Number(monthNumber) - 1].toLowerCase();
+      const { type, text } = event;
+
+      if (type === 'newmoon' || type === 'fullmoon') {
+        phaseMarkers[day] = type;
+      }
+
+      if (type === 'ingress' || type === 'station' || type === 'eclipse') {
+        const center = day + .5;
+        // At 10.2 px per day, 2.4 days of clearance keeps 23 px buttons apart.
+        const lane = laneEnds.findIndex(end => center - end >= 2.4);
+        laneEnds[lane] = center;
+        marks.push({
+          t, glyph: this._bodies[event.body].glyph,
+          detail: event.dir || astro.SIGNS[event.sign].glyph,
+          markClass: event.dir ? '' : 'glyph',
+          left: dayLeft(center), top: lane * 14,
+          bg: type === 'eclipse' ? '#E5937F' : 'transparent',
+          title: shortDate + ' · ' + text
+        });
+      }
+      return { t, text, shortDate };
+    });
+
+    const months = [];
+    const bars = Array.from({ length: days }, (_, day) => {
+      const noon = this.dateAt(day * 24 + 12);
+      const parts = this._shortDate.formatToParts(noon);
+      if (parts.find(part => part.type === 'day').value === '1') {
+        const monthNumber = Number(parts.find(part => part.type === 'month').value);
+        months.push({ left: dayLeft(day), label: this._months[monthNumber - 1] });
+      }
+      const full = phaseMarkers[day] === 'fullmoon';
+      return {
+        height: (6 + 64 * astro.moonPhase(noon).illum).toFixed(2),
+        hasMarker: Boolean(phaseMarkers[day]),
+        radius: full ? '50%' : '0',
+        color: full ? '#F8E6EE' : '#E5937F'
+      };
+    });
+
+    this._timeline = { events, marks, months, dayGroups: [bars.slice(0, 60), bars.slice(60)] };
+    return this._timeline;
+  }
+
+  relativeDate(t) {
+    const difference = t - this._today;
+    if (difference === 0) return 'Hoy';
+    const hours = Math.abs(difference);
+    let duration;
+    if (hours >= 24) {
+      const days = Math.floor(hours / 24);
+      duration = days + (days === 1 ? ' día' : ' días');
+    } else if (hours >= 1) {
+      const wholeHours = Math.floor(hours);
+      duration = wholeHours + (wholeHours === 1 ? ' hora' : ' horas');
+    } else {
+      const minutes = Math.max(1, Math.floor(hours * 60));
+      duration = minutes + (minutes === 1 ? ' minuto' : ' minutos');
+    }
+    return (difference > 0 ? 'Dentro de ' : 'Hace ') + duration;
+  }
+
+  dateValues(instant, t) {
+    const parts = Object.fromEntries(this._calendar.formatToParts(instant).map(part => [part.type, part.value]));
+    return {
+      headline: parts.day + ' ' + this._months[Number(parts.month) - 1],
+      weekday: parts.weekday,
+      year: parts.year,
+      clock: parts.hour + ':' + parts.minute,
+      relative: this.relativeDate(t),
+      accessible: this._dateText.format(instant),
+      iso: instant.toISOString()
+    };
+  }
+
+  setTime(t) {
+    if (Number.isFinite(t)) this.setState({ t: Math.max(0, Math.min(this._limit, t)) });
+  }
+
+  togglePlay() {
+    if (this._timer !== null) {
+      this.clearPlayback();
+      this.setState({ playing: false });
+      return;
+    }
+    this.setState({ playing: true });
+    this._timer = setInterval(() => {
+      this.setState(({ t, speed }) => {
+        const next = t + speed;
+        return { t: next > this._limit ? 0 : next };
+      });
+    }, 90);
+  }
+
+  clearPlayback() {
+    if (this._timer !== null) {
+      clearInterval(this._timer);
+      this._timer = null;
+    }
+  }
+
+  componentDidMount() {
+    this.timeline();
+    this.forceUpdate();
+  }
+
+  componentWillUnmount() {
+    this.clearPlayback();
+  }
+
+  point(angle, radius) {
+    const a = angle * Math.PI / 180;
+    return { x: 310 - radius * Math.cos(a), y: 310 + radius * Math.sin(a) };
+  }
+
+  svgPoint({ x, y }) {
+    return x.toFixed(2) + ' ' + y.toFixed(2);
+  }
+
+  wheelGeometry(signs) {
+    const sectors = { fuego: '', tierra: '', aire: '', agua: '' };
+    const labels = signs.map(sign => {
+      const start = sign.i * 30;
+      const end = start + 30;
+      sectors[sign.element] += 'M' + this.svgPoint(this.point(start, 309.5)) +
+        'A309.5 309.5 0 0 0 ' + this.svgPoint(this.point(end, 309.5)) +
+        'L' + this.svgPoint(this.point(end, 273)) +
+        'A273 273 0 0 1 ' + this.svgPoint(this.point(start, 273)) + 'Z';
+      return { ...this.point(start + 15, 291), glyph: sign.glyph };
+    });
+    let ticks = '';
+    for (let a = 0; a < 360; a += 5) {
+      ticks += 'M' + this.svgPoint(this.point(a, 273)) + 'L' +
+        this.svgPoint(this.point(a, a % 10 === 0 ? 265 : 269));
+    }
+    return {
+      wheel: { fire: sectors.fuego, earth: sectors.tierra, air: sectors.aire, water: sectors.agua, ticks },
+      signs: labels
+    };
+  }
+
+  fanAngles(positions) {
+    const sorted = positions.slice().sort((a, b) => a.lon - b.lon);
+    let gap = 0;
+    let start = 0;
+    for (let i = 0; i < sorted.length; i += 1) {
+      const next = (i + 1) % sorted.length;
+      const separation = sorted[next].lon - sorted[i].lon + (next === 0 ? 360 : 0);
+      if (separation > gap) {
+        gap = separation;
+        start = next;
+      }
+    }
+
+    const ordered = sorted.slice(start).concat(sorted.slice(0, start));
+    const spacing = 8.5;
+    const blocks = [];
+    // Unwrap at the largest gap, then pool neighbors until their angles have enough room.
+    for (let i = 0; i < ordered.length; i += 1) {
+      const offset = i + start >= ordered.length ? 360 : 0;
+      blocks.push({ first: i, count: 1, mean: ordered[i].lon + offset - i * spacing });
+      while (blocks.length > 1) {
+        const left = blocks[blocks.length - 2];
+        const right = blocks[blocks.length - 1];
+        if (left.mean <= right.mean) break;
+        left.mean = (left.mean * left.count + right.mean * right.count) / (left.count + right.count);
+        left.count += right.count;
+        blocks.pop();
+      }
+    }
+
+    const angles = {};
+    for (const { first, count, mean } of blocks) {
+      for (let i = first; i < first + count; i += 1) {
+        angles[ordered[i].id] = mean + i * spacing;
+      }
+    }
+    return angles;
+  }
+
+  wheelPositions(positions, active) {
+    const astro = this.astro();
+    const angles = this.fanAngles(positions);
+    let connectors = '';
+    const planets = positions.map(position => {
+      const { id, lon, deg, retro } = position;
+      const { name, glyph } = this._bodies[id];
+      const fanned = angles[id];
+      const last = this._angles[id];
+      const angle = last === undefined ? astro.norm(fanned) : last + astro.delta(fanned, last);
+      this._angles[id] = angle;
+      const picked = active === id;
+      const degree = deg + '°';
+
+      connectors += 'M' + this.svgPoint(this.point(lon, 273)) + 'L' +
+        this.svgPoint(this.point(angle, 248));
+      return {
+        glyph, degree, retro,
+        arm: -angle, counter: angle,
+        layer: picked ? 2 : 1,
+        aria: name + ', ' + astro.fmt(lon).text + (retro ? ', retrógrado' : ''),
+        pressed: String(picked),
+        bg: picked ? '#F2DC8F' : '#4B2D42',
+        fg: picked ? '#2A1520' : '#F8E6EE',
+        border: picked ? '#F2DC8F' : 'rgba(248,230,238,.7)',
+        pick: () => this.setState({ sel: id })
+      };
+    });
+    return { planets, connectors };
+  }
+
+  aspectPaths(aspects, positions, active) {
+    const dim = { opposition: '', square: '', trine: '', sextile: '', quincunx: '' };
+    const lit = { ...dim };
+    const endpoints = {};
+    for (const { a, b, type } of aspects) {
+      if (type === 'conjunction' || a === 'node' || b === 'node') continue;
+      if (!endpoints[a]) endpoints[a] = this.svgPoint(this.point(positions[a].lon, 206));
+      if (!endpoints[b]) endpoints[b] = this.svgPoint(this.point(positions[b].lon, 206));
+      const paths = a === active || b === active ? lit : dim;
+      paths[type] += 'M' + endpoints[a] + 'L' + endpoints[b];
+    }
+    return { dim, lit };
+  }
+
+  selectValues(position, aspects) {
+    const { id, lon, sign, retro } = position;
+    const astro = this.astro();
+    const body = this._bodies[id];
+    const signName = astro.SIGNS[sign].name;
+    const selected = {
+      glyph: body.glyph, retro,
+      title: body.name + ' en ' + signName,
+      degree: astro.fmt(lon).short,
+      interpretation: this.Art(body.name) + ' habla de ' + this._planetFunction[id] +
+        '. En ' + signName + ' se expresa ' + this._signStyle[sign] + '.'
+    };
+    const selectedAspects = aspects.filter(({ a, b }) => a === id || b === id).slice(0, 4)
+      .map(({ a, b, type, orb }) => {
+        const other = a === id ? b : a;
+        const minutes = Math.round(orb * 60);
+        return {
+          icon: this._aspectIcons[type],
+          label: this._aspectNames[type] + ' con ' + this.art(this._bodies[other].name),
+          orb: Math.floor(minutes / 60) + '°' + String(minutes % 60).padStart(2, '0') + '′',
+          pick: () => this.setState({ sel: other })
+        };
+      });
+    return { selected, selectedAspects, withoutAspects: selectedAspects.length === 0 };
+  }
+
+  moonValues(instant) {
+    const { elong, illum, name, waxing } = this.astro().moonPhase(instant);
+    const cos = Math.cos(elong * Math.PI / 180);
+    const light = '#F8E6EE';
+    const dark = '#2A1520';
+    const prefix = name.startsWith('Cuarto ') ? 'Luna en ' : 'Luna ';
+    const caption = name.startsWith('Luna ') ? name : prefix + name.toLowerCase();
+    return {
+      left: waxing ? dark : light,
+      right: waxing ? light : dark,
+      ellipse: cos < 0 ? light : dark,
+      width: 90 * Math.abs(cos),
+      caption: caption + ' · ' + Math.round(100 * illum) + ' %'
+    };
+  }
+
+  renderVals() {
+    const { t, sel, playing, speed } = this.state;
+    const instant = this.dateAt(t);
+    const astro = this.astro();
+    const { events, marks, months, dayGroups } = this._timeline || {
+      events: [], marks: [], months: [], dayGroups: []
+    };
+    const positions = astro.positions(instant);
+    const bodies = Object.values(positions);
+    const aspects = astro.aspects(bodies);
+    const pickEvent = event => ({ ...event, pick: () => this.setTime(event.t) });
+    const upcoming = events.filter(event => event.t > t).slice(0, 4).map(pickEvent);
+    const scrub = event => this.setTime(Number(event.target.value));
+
+    return {
+      ...this._geometry,
+      ...this.wheelPositions(bodies, sel),
+      ...this.aspectPaths(aspects, positions, sel),
+      ...this.selectValues(positions[sel], aspects),
+      date: this.dateValues(instant, t),
+      moon: this.moonValues(instant),
+      motion: playing ? '0.12s linear' : '0.6s cubic-bezier(.2,.8,.2,1)',
+      previousDay: () => this.setTime(this.state.t - 24),
+      resetDate: () => this.setTime(this._today),
+      nextDay: () => this.setTime(this.state.t + 24),
+      togglePlay: () => this.togglePlay(),
+      play: {
+        label: playing ? 'Pausar' : 'Reproducir',
+        pressed: String(playing),
+        icon: playing ? 'M4.5 3v8M9.5 3v8' : 'M4 2.5 11 7l-7 4.5Z'
+      },
+      speeds: [[1, '1 h'], [6, '6 h'], [24, '1 día']].map(([hours, label]) => ({
+        label,
+        className: speed === hours ? '' : 'c-chip',
+        pressed: String(speed === hours),
+        bg: speed === hours ? '#4B2D42' : 'transparent',
+        fg: speed === hours ? '#A9C8D8' : '#4B2D42',
+        pick: () => this.setState({ speed: hours })
+      })),
+      upcoming, withoutUpcoming: Boolean(this._timeline) && upcoming.length === 0,
+      marks: marks.map(pickEvent),
+      months, dayGroups,
+      todayLeft: this._today * 100 / this._limit,
+      cursorLeft: t * 100 / this._limit,
+      rangeValue: Math.round(t),
+      scrub
+    };
+  }
+}
+return Object.assign({"id":"hoy","bg":"#A9C8D8","ink":"#4B2D42","layouts":[{"w":1280,"h":960,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#A9C8D8}\na{color:#4B2D42}\na:hover{color:#7E3D4B}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.c-chip,.c-row{transition:background-color .2s,color .2s}\n.c-chip:hover,.c-row:hover{background-color:rgba(75,45,66,.12)!important}\n.c-play:hover{background-color:#7E3D4B!important}\n.c-mark:hover,.c-mark:focus-visible{background-color:#F8E6EE!important}\n:focus-visible{outline:2px solid #4B2D42;outline-offset:3px}\n.c-planet:focus-visible{outline-color:#F8E6EE}\n.c-bars:focus-within{outline:2px solid #4B2D42;outline-offset:3px}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;height:960px;overflow:hidden;background:#A9C8D8;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;box-sizing:border-box;height:64px;margin:0 28px;display:flex;align-items:center;gap:24px;border-bottom:1px solid rgba(75,45,66,.35)"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:10px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","26"],["height","26"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","cielo-marca"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#cielo-marca)"],["fill","#4B2D42"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Mundos"],["style","display:flex;font:11px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["class","c-chip"],["href","#tarot"],["style","display:inline-flex;align-items:center;min-height:36px;box-sizing:border-box;padding:0 14px;border:1.5px solid #4B2D42;color:#4B2D42;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:36px;box-sizing:border-box;padding:0 14px;border:1.5px solid #4B2D42;border-left:0;background:#4B2D42;color:#A9C8D8;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones"],["style","display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:#4B2D42;color:#A9C8D8;text-decoration:none"]],"c":["Hoy"]},"\n",{"e":"a","a":[["class","c-chip"],["href","#astrologia-carta"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Carta natal"]},"\n",{"e":"a","a":[["class","c-chip"],["href","#astrologia-vinculos"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Vínculos"]},"\n",{"e":"a","a":[["class","c-chip"],["href","#astrologia-biblioteca"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Biblioteca"]},"\n",{"e":"a","a":[["class","c-chip"],["href","#astrologia-aprender"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Aprender"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;margin:0 28px"]],"c":["\n",{"e":"h1","a":[["class","vh"]],"c":["Hoy: el cielo"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:140px 660px 400px;column-gap:12px;height:662px"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:flex;align-items:center;justify-content:center;min-width:0"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:230px;line-height:.78;color:#4B2D42;white-space:nowrap"]],"c":["CIELO"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Rueda del cielo"],["style","display:grid;place-items:center"]],"c":["\n",{"e":"div","a":[["style","position:relative;width:620px;height:620px;border-radius:50%;background:#4B2D42"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","620"],["height","620"],["viewBox","0 0 620 620"],["style","position:absolute;inset:0;pointer-events:none"]],"c":["\n",{"e":"g","a":[["stroke","#4B2D42"],["stroke-width","1"]],"c":["\n",{"e":"path","a":[["fill","#E5937F"],["d",{"w":"wheel.fire"}]],"c":[]},"\n",{"e":"path","a":[["fill","#C2D1A9"],["d",{"w":"wheel.earth"}]],"c":[]},"\n",{"e":"path","a":[["fill","#F2DC8F"],["d",{"w":"wheel.air"}]],"c":[]},"\n",{"e":"path","a":[["fill","#A9C8D8"],["d",{"w":"wheel.water"}]],"c":[]},"\n"]},"\n",{"e":"path","a":[["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1"],["d",{"w":"wheel.ticks"}]],"c":[]},"\n",{"e":"g","a":[["fill","none"],["opacity",".12"]],"c":["\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","2"],["d",{"w":"dim.opposition"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"],["d",{"w":"dim.square"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#A9C8D8"],["stroke-width","1.6"],["d",{"w":"dim.trine"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"],["d",{"w":"dim.sextile"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["stroke-linecap","round"],["d",{"w":"dim.quincunx"}]],"c":[]},"\n"]},"\n",{"e":"g","a":[["fill","none"]],"c":["\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","2"],["d",{"w":"lit.opposition"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"],["d",{"w":"lit.square"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#A9C8D8"],["stroke-width","1.6"],["d",{"w":"lit.trine"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"],["d",{"w":"lit.sextile"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["stroke-linecap","round"],["d",{"w":"lit.quincunx"}]],"c":[]},"\n"]},"\n",{"e":"path","a":[["fill","none"],["stroke","#F8E6EE"],["stroke-width","1"],["stroke-opacity",".7"],["d",{"w":"connectors"}]],"c":[]},"\n"]},"\n",{"for":"signs","as":"sign","c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["position:absolute;left:","sign.x","px;top:","sign.y","px;transform:translate(-50%,-50%);color:#2A1520;font-size:23px;pointer-events:none"]}]],"c":[{"t":["","sign.glyph",""]}]},"\n"]},"\n",{"e":"div","a":[["style","position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);pointer-events:none"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","position:absolute;inset:0;overflow:hidden;border-radius:50%;outline:1px solid rgba(248,230,238,.3)"]],"c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:0;top:0;width:45px;height:90px;background:","moon.left",""]}]],"c":[]},"\n",{"e":"span","a":[["style",{"p":["position:absolute;right:0;top:0;width:45px;height:90px;background:","moon.right",""]}]],"c":[]},"\n",{"e":"span","a":[["style",{"p":["position:absolute;left:50%;top:0;width:","moon.width","px;height:90px;transform:translateX(-50%);border-radius:50%;background:","moon.ellipse",""]}]],"c":[]},"\n"]},"\n",{"e":"p","a":[["style","position:absolute;top:100%;left:50%;transform:translateX(-50%);margin:8px 0 0;padding:3px 6px;background:#4B2D42;color:#F8E6EE;white-space:nowrap;text-align:center;font:10px 'Space Mono',monospace;letter-spacing:.03em"]],"c":[{"t":["","moon.caption",""]}]},"\n"]},"\n",{"for":"planets","as":"planet","c":["\n",{"e":"div","a":[["style",{"p":["position:absolute;inset:0;pointer-events:none;z-index:","planet.layer",";transform:rotate(","planet.arm","deg);transition:transform ","motion",""]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-planet"],["aria-label",{"w":"planet.aria"}],["aria-pressed",{"w":"planet.pressed"}],["onClick",{"on":"click","w":"planet.pick"}],["style",{"p":["position:absolute;left:44px;top:292px;width:36px;height:36px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1px solid ","planet.border",";border-radius:50%;background:","planet.bg",";color:","planet.fg",";cursor:pointer;pointer-events:auto"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["display:block;font-size:20px;transform:rotate(","planet.counter","deg);transition:transform ","motion",""]}]],"c":[{"t":["","planet.glyph",""]}]},"\n"]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;left:94px;top:310px;transform:translate(-50%,-50%)"]],"c":["\n",{"e":"span","a":[["style",{"p":["display:flex;align-items:center;gap:2px;padding:0 2px;background:#4B2D42;color:#F8E6EE;white-space:nowrap;font:10px 'Space Mono',monospace;transform:rotate(","planet.counter","deg);transition:transform ","motion",""]}]],"c":[{"t":["\n","planet.degree",""]},{"if":"planet.retro","c":[{"e":"span","a":[["style","color:#F2DC8F"]],"c":["R"]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Fecha y lectura del cielo"],["style","display:flex;flex-direction:column;min-width:0;padding:27px 0 20px"]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:flex-end;gap:15px"]],"c":["\n",{"e":"time","a":[["datetime",{"w":"date.iso"}],["style","white-space:nowrap;font:900 128px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.035em"]],"c":[{"t":["","date.headline",""]}]},"\n",{"e":"div","a":[["style","display:grid;gap:3px;min-width:0;padding:0 0 3px;font:12px/1.4 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","date.weekday",""]}]},"\n",{"e":"span","a":[],"c":[{"t":["","date.year",""]}]},"\n",{"e":"span","a":[],"c":[{"t":["","date.clock"," hora local"]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:11px 0 15px;font-size:18px;line-height:1.2"]],"c":[{"t":["","date.relative",""]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Controles de fecha"],["style","display:flex;flex-wrap:wrap;align-items:center;gap:5px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"previousDay"}],["style","height:40px;padding:0 7px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:11px 'Space Mono',monospace"]],"c":["−1 día"]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"resetDate"}],["style","height:40px;padding:0 7px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:11px 'Space Mono',monospace"]],"c":["Hoy"]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"nextDay"}],["style","height:40px;padding:0 7px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:11px 'Space Mono',monospace"]],"c":["+1 día"]},"\n",{"e":"button","a":[["type","button"],["class","c-play"],["onClick",{"on":"click","w":"togglePlay"}],["aria-pressed",{"w":"play.pressed"}],["style","display:inline-flex;align-items:center;justify-content:center;gap:6px;width:102px;height:40px;padding:0 7px;border:1.5px solid #4B2D42;background:#4B2D42;color:#A9C8D8;cursor:pointer;font:600 13px 'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"play.icon"}]],"c":[]}]},{"t":["\n","play.label","\n"]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Velocidad"],["style","display:flex;gap:3px"]],"c":["\n",{"for":"speeds","as":"speed","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"speed.className"}],["onClick",{"on":"click","w":"speed.pick"}],["aria-pressed",{"w":"speed.pressed"}],["style",{"p":["height:40px;padding:0 6px;border:1.5px solid #4B2D42;background:","speed.bg",";color:","speed.fg",";cursor:pointer;white-space:nowrap;font:11px 'Space Mono',monospace"]}]],"c":[{"t":["","speed.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Astro seleccionado"],["aria-live","polite"],["style","margin-top:21px;padding-top:14px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;gap:13px;min-height:56px"]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:56px"]],"c":[{"t":["","selected.glyph",""]}]},"\n",{"e":"div","a":[["style","display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px"]],"c":["\n",{"e":"h2","a":[["style","margin:0;font-size:30px;font-weight:400;line-height:.95;letter-spacing:-.045em"]],"c":[{"t":["","selected.title",""]}]},"\n",{"e":"span","a":[["style","white-space:nowrap;font:11px 'Space Mono',monospace;letter-spacing:.05em"]],"c":[{"t":["","selected.degree",""]}]},"\n",{"if":"selected.retro","c":["\n",{"e":"span","a":[["aria-label","Retrógrado"],["style","align-self:center;padding:2px 5px;background:#E5937F;color:#2A1520;font:11px 'Space Mono',monospace"]],"c":["R"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:8px 0 10px;font-size:16px;line-height:1.3;max-width:395px"]],"c":[{"t":["","selected.interpretation",""]},{"if":"selected.retro","c":[" Va retrógrado: buen momento para revisar más que para empezar."]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Aspectos"],["style","display:grid"]],"c":["\n",{"for":"selectedAspects","as":"aspect","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"aspect.pick"}],["style","display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:9px;min-height:23px;padding:0 0 0 2px;border:0;background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 14px 'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"aspect.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","aspect.label",""]}]},{"e":"span","a":[["style","font:11px 'Space Mono',monospace"]],"c":[{"t":["","aspect.orb",""]}]},"\n"]},"\n"]},"\n",{"if":"withoutAspects","c":[{"e":"p","a":[["style","margin:0;font-size:14px;line-height:23px"]],"c":["Sin aspectos exactos hoy."]}]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Lo que viene"],["style","margin-top:auto;padding-top:10px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h2","a":[["style","margin:0 0 6px;font-size:23px;font-weight:400;line-height:.95;letter-spacing:-.04em"]],"c":["Lo que viene"]},"\n",{"e":"div","a":[["style","display:grid;min-height:104px"]],"c":["\n",{"for":"upcoming","as":"event","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"event.pick"}],["style","display:grid;grid-template-columns:57px 1fr 14px;align-items:center;gap:6px;min-height:26px;padding:0;border:0;border-bottom:1px solid rgba(75,45,66,.3);background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 14px 'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"span","a":[["style","font:11px 'Space Mono',monospace;letter-spacing:.04em"]],"c":[{"t":["","event.shortDate",""]}]},{"e":"span","a":[],"c":[{"t":["","event.text",""]}]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 7h9M7.5 3.5 11 7l-3.5 3.5"]],"c":[]}]},"\n"]},"\n"]},"\n",{"if":"withoutUpcoming","c":[{"e":"p","a":[["style","margin:2px 0 0;font-size:14px"]],"c":["Sin más eventos en esta línea de tiempo."]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","cielo-fases"],["style","box-sizing:border-box;height:190px;margin-top:22px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;height:34px"]],"c":["\n",{"e":"h2","a":[["id","cielo-fases"],["style","margin:0;font-size:18px;font-weight:500;line-height:1;letter-spacing:-.02em"]],"c":["Fases de la Luna"]},"\n",{"e":"span","a":[["style","font:11px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","date.accessible",""]}]},"\n"]},"\n",{"e":"div","a":[["aria-label","Eventos del cielo"],["style","position:relative;height:44px"]],"c":["\n",{"for":"marks","as":"event","c":["\n",{"e":"button","a":[["type","button"],["class","c-mark"],["onClick",{"on":"click","w":"event.pick"}],["title",{"w":"event.title"}],["aria-label",{"w":"event.title"}],["style",{"p":["position:absolute;left:","event.left","%;top:","event.top","px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:1px;width:23px;height:14px;padding:0;border:0;background:","event.bg",";color:#2A1520;cursor:pointer;font:10px/1 'Space Mono',monospace"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"]],"c":[{"t":["","event.glyph",""]}]},{"e":"span","a":[["class",{"w":"event.markClass"}],["aria-hidden","true"]],"c":[{"t":["","event.detail",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["class","c-bars"],["style","position:relative;height:84px"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","position:absolute;inset:0;display:flex;align-items:stretch;pointer-events:none"]],"c":["\n",{"for":"dayGroups","as":"days","c":["\n",{"for":"days","as":"day","c":["\n",{"e":"div","a":[["style","position:relative;flex:1 1 0;min-width:0"]],"c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:50%;bottom:13px;width:64%;height:","day.height","px;transform:translateX(-50%);background:#4B2D42"]}]],"c":[]},"\n",{"if":"day.hasMarker","c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:50%;bottom:2px;width:7px;height:7px;transform:translateX(-50%);border-radius:","day.radius",";background:","day.color",";outline:1px solid #4B2D42"]}]],"c":[]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","todayLeft","%;top:0;bottom:0;border-left:1px solid #4B2D42;pointer-events:none"]}]],"c":["\n",{"e":"span","a":[["style","position:absolute;top:1px;left:5px;padding:0 3px;background:#A9C8D8;color:#4B2D42;font:10px 'Space Mono',monospace;letter-spacing:.14em"]],"c":["HOY"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","cursorLeft","%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#E5937F;pointer-events:none;transition:left ","motion",""]}]],"c":["\n",{"e":"span","a":[["style","position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #E5937F"]],"c":[]},"\n"]},"\n",{"e":"input","a":[["id","cielo-fecha"],["type","range"],["min","0"],["max","2880"],["step","1"],["value",{"w":"rangeValue"}],["aria-label","Fecha"],["aria-valuetext",{"w":"date.accessible"}],["onInput",{"on":"input","w":"scrub"}],["onChange",{"on":"change","w":"scrub"}],["style","position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;opacity:0;cursor:ew-resize"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","position:relative;height:24px;border-top:1px solid rgba(75,45,66,.5);font:11px 'Space Mono',monospace;letter-spacing:.14em"]],"c":["\n",{"for":"months","as":"month","c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:","month.left","%;top:0;padding:4px 0 0 5px;border-left:1px solid #4B2D42"]}]],"c":[{"t":["","month.label",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]}]},{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#A9C8D8}\na{color:#4B2D42}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.c-chip,.c-row,.p-chip{transition:background-color .2s,color .2s}\n.c-chip:hover,.c-row:hover{background-color:rgba(75,45,66,.12)!important}\n.c-play:hover{background-color:#7E3D4B!important}\n.p-chip{background:transparent;color:#4B2D42}\n.p-chip[aria-pressed='true']{background:#4B2D42;color:#A9C8D8}\n:focus-visible{outline:2px solid #4B2D42;outline-offset:3px}\n.c-planet:focus-visible,.nav-dark:focus-visible{outline-color:#F2DC8F}\n.nav-dark:focus-visible{outline-offset:-3px}\n.c-bars:focus-within{outline:2px solid #4B2D42;outline-offset:3px}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;min-height:844px;overflow:clip;display:flex;flex-direction:column;background:#A9C8D8;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;flex:0 0 52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 18px"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:8px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","cielo-m-marca"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#cielo-m-marca)"],["fill","#4B2D42"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;height:44px;box-sizing:border-box;border:1.5px solid #4B2D42;font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","c-chip"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px 0;padding:0 8px;color:#4B2D42;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["class","nav-dark"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px -1.5px -1.5px 0;padding:0 8px;background:#4B2D42;color:#A9C8D8;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;flex:1 0 auto;padding:6px 18px 30px"]],"c":["\n",{"e":"h1","a":[["class","vh"]],"c":["Hoy: el cielo"]},"\n",{"e":"section","a":[["aria-label","Fecha"]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:flex-end;justify-content:space-between;gap:10px"]],"c":["\n",{"e":"time","a":[["datetime",{"w":"date.iso"}],["style","white-space:nowrap;font:900 92px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.035em"]],"c":[{"t":["","date.headline",""]}]},"\n",{"e":"div","a":[["style","display:grid;gap:3px;padding-bottom:2px;text-align:right;font:10px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","date.weekday",""]}]},"\n",{"e":"span","a":[],"c":[{"t":["","date.year",""]}]},"\n",{"e":"span","a":[],"c":[{"t":["","date.clock"," hora local"]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:12px 0 0;font-size:17px;line-height:1.25"]],"c":[{"t":["","date.relative",""]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Controles de fecha"],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"previousDay"}],["style","height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace"]],"c":["−1 día"]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"resetDate"}],["style","height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace"]],"c":["Hoy"]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"nextDay"}],["style","height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace"]],"c":["+1 día"]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr);gap:6px;margin-top:6px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-play"],["onClick",{"on":"click","w":"togglePlay"}],["aria-pressed",{"w":"play.pressed"}],["style","display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 8px;border:1.5px solid #4B2D42;background:#4B2D42;color:#A9C8D8;cursor:pointer;font:600 14px 'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"play.icon"}]],"c":[]}]},{"t":["\n","play.label","\n"]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Velocidad"],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px"]],"c":["\n",{"for":"speeds","as":"speed","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"speed.className"}],["onClick",{"on":"click","w":"speed.pick"}],["aria-pressed",{"w":"speed.pressed"}],["style",{"p":["height:44px;padding:0 4px;border:1.5px solid #4B2D42;background:","speed.bg",";color:","speed.fg",";cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace"]}]],"c":[{"t":["","speed.label",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Rueda del cielo"],["style","position:relative;width:354px;height:354px;margin-top:22px"]],"c":["\n",{"e":"div","a":[["style","position:absolute;left:0;top:0;width:620px;height:620px;border-radius:50%;background:#4B2D42;transform:scale(.571);transform-origin:0 0"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","620"],["height","620"],["viewBox","0 0 620 620"],["style","position:absolute;inset:0;pointer-events:none"]],"c":["\n",{"e":"g","a":[["stroke","#4B2D42"],["stroke-width","1.5"]],"c":["\n",{"e":"path","a":[["fill","#E5937F"],["d",{"w":"wheel.fire"}]],"c":[]},"\n",{"e":"path","a":[["fill","#C2D1A9"],["d",{"w":"wheel.earth"}]],"c":[]},"\n",{"e":"path","a":[["fill","#F2DC8F"],["d",{"w":"wheel.air"}]],"c":[]},"\n",{"e":"path","a":[["fill","#A9C8D8"],["d",{"w":"wheel.water"}]],"c":[]},"\n"]},"\n",{"e":"path","a":[["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1.5"],["d",{"w":"wheel.ticks"}]],"c":[]},"\n",{"e":"g","a":[["fill","none"],["opacity",".14"]],"c":["\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","3"],["d",{"w":"dim.opposition"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","2.6"],["stroke-dasharray","9 7"],["d",{"w":"dim.square"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#A9C8D8"],["stroke-width","2.6"],["d",{"w":"dim.trine"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#C2D1A9"],["stroke-width","2.2"],["stroke-dasharray","6 6"],["d",{"w":"dim.sextile"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#F1C6DA"],["stroke-width","2"],["stroke-dasharray","1.5 6"],["stroke-linecap","round"],["d",{"w":"dim.quincunx"}]],"c":[]},"\n"]},"\n",{"e":"g","a":[["fill","none"]],"c":["\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","3"],["d",{"w":"lit.opposition"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#E5937F"],["stroke-width","2.6"],["stroke-dasharray","9 7"],["d",{"w":"lit.square"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#A9C8D8"],["stroke-width","2.6"],["d",{"w":"lit.trine"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#C2D1A9"],["stroke-width","2.2"],["stroke-dasharray","6 6"],["d",{"w":"lit.sextile"}]],"c":[]},"\n",{"e":"path","a":[["stroke","#F1C6DA"],["stroke-width","2"],["stroke-dasharray","1.5 6"],["stroke-linecap","round"],["d",{"w":"lit.quincunx"}]],"c":[]},"\n"]},"\n",{"e":"path","a":[["fill","none"],["stroke","#F8E6EE"],["stroke-width","1.5"],["stroke-opacity",".7"],["d",{"w":"connectors"}]],"c":[]},"\n"]},"\n",{"for":"signs","as":"sign","c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["position:absolute;left:","sign.x","px;top:","sign.y","px;transform:translate(-50%,-50%);color:#2A1520;font-size:26px;pointer-events:none"]}]],"c":[{"t":["","sign.glyph",""]}]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%);overflow:hidden;border-radius:50%;outline:1.5px solid rgba(248,230,238,.3);pointer-events:none"]],"c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:0;top:0;width:48px;height:96px;background:","moon.left",""]}]],"c":[]},"\n",{"e":"span","a":[["style",{"p":["position:absolute;right:0;top:0;width:48px;height:96px;background:","moon.right",""]}]],"c":[]},"\n",{"e":"span","a":[["style",{"p":["position:absolute;left:50%;top:0;width:calc(","moon.width","px * 96 / 90);height:96px;transform:translateX(-50%);border-radius:50%;background:","moon.ellipse",""]}]],"c":[]},"\n"]},"\n",{"for":"planets","as":"planet","c":["\n",{"e":"div","a":[["style",{"p":["position:absolute;inset:0;pointer-events:none;z-index:","planet.layer",";transform:rotate(","planet.arm","deg);transition:transform ","motion",""]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-planet"],["aria-label",{"w":"planet.aria"}],["aria-pressed",{"w":"planet.pressed"}],["onClick",{"on":"click","w":"planet.pick"}],["style",{"p":["position:absolute;left:39px;top:287px;width:46px;height:46px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1.5px solid ","planet.border",";border-radius:50%;background:","planet.bg",";color:","planet.fg",";cursor:pointer;pointer-events:auto"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["display:block;font-size:28px;transform:rotate(","planet.counter","deg);transition:transform ","motion",""]}]],"c":[{"t":["","planet.glyph",""]}]},"\n"]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;left:106px;top:310px;transform:translate(-50%,-50%)"]],"c":["\n",{"e":"span","a":[["style",{"p":["display:flex;align-items:center;gap:3px;padding:0 3px;background:#4B2D42;color:#F8E6EE;white-space:nowrap;font:15px 'Space Mono',monospace;transform:rotate(","planet.counter","deg);transition:transform ","motion",""]}]],"c":[{"t":["\n","planet.degree",""]},{"if":"planet.retro","c":[{"e":"span","a":[["style","color:#F2DC8F"]],"c":["R"]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:12px 0 0;text-align:center;font:11px 'Space Mono',monospace;letter-spacing:.06em"]],"c":[{"t":["","moon.caption",""]}]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin-top:14px;border:1.5px solid #4B2D42"]],"c":["\n",{"for":"planets","as":"planet","c":["\n",{"e":"button","a":[["type","button"],["class","p-chip"],["tabindex","-1"],["onClick",{"on":"click","w":"planet.pick"}],["aria-pressed",{"w":"planet.pressed"}],["style","display:grid;place-items:center;height:44px;padding:0;border:0;cursor:pointer"]],"c":[{"e":"span","a":[["class","glyph"],["style","font-size:19px"]],"c":[{"t":["","planet.glyph",""]}]}]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Astro seleccionado"],["aria-live","polite"],["style","margin-top:20px;padding-top:14px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;gap:12px;min-height:50px"]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:48px"]],"c":[{"t":["","selected.glyph",""]}]},"\n",{"e":"div","a":[["style","display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px"]],"c":["\n",{"e":"h2","a":[["style","margin:0;font-size:28px;font-weight:400;line-height:.95;letter-spacing:-.045em"]],"c":[{"t":["","selected.title",""]}]},"\n",{"e":"span","a":[["style","white-space:nowrap;font:11px 'Space Mono',monospace;letter-spacing:.05em"]],"c":[{"t":["","selected.degree",""]}]},"\n",{"if":"selected.retro","c":["\n",{"e":"span","a":[["aria-label","Retrógrado"],["style","align-self:center;padding:2px 5px;background:#E5937F;color:#2A1520;font:11px 'Space Mono',monospace"]],"c":["R"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:10px 0 10px;font-size:16px;line-height:1.35"]],"c":[{"t":["","selected.interpretation",""]},{"if":"selected.retro","c":[" Va retrógrado: buen momento para revisar más que para empezar."]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Aspectos"],["style","display:grid;border-top:1px solid rgba(75,45,66,.3)"]],"c":["\n",{"for":"selectedAspects","as":"aspect","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"aspect.pick"}],["style","display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;min-height:44px;padding:0 2px;border:0;border-bottom:1px solid rgba(75,45,66,.3);background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 15px/1.25 'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"aspect.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","aspect.label",""]}]},{"e":"span","a":[["style","font:11px 'Space Mono',monospace"]],"c":[{"t":["","aspect.orb",""]}]},"\n"]},"\n"]},"\n",{"if":"withoutAspects","c":[{"e":"p","a":[["style","margin:0;padding:12px 0;font-size:15px"]],"c":["Sin aspectos exactos hoy."]}]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","cielo-m-fases"],["style","margin-top:26px;padding-top:12px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h2","a":[["id","cielo-m-fases"],["style","margin:0;font-size:22px;font-weight:400;line-height:1;letter-spacing:-.04em"]],"c":["Fases de la Luna"]},"\n",{"e":"p","a":[["style","margin:6px 0 14px;font:11px/1.35 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase"]],"c":[{"t":["","date.accessible",""]}]},"\n",{"e":"div","a":[["class","c-bars"],["style","position:relative;height:84px"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","position:absolute;inset:0;display:flex;align-items:stretch;pointer-events:none"]],"c":["\n",{"for":"dayGroups","as":"days","c":["\n",{"for":"days","as":"day","c":["\n",{"e":"div","a":[["style","position:relative;flex:1 1 0;min-width:0"]],"c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:50%;bottom:13px;width:70%;height:","day.height","px;transform:translateX(-50%);background:#4B2D42"]}]],"c":[]},"\n",{"if":"day.hasMarker","c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:50%;bottom:2px;width:7px;height:7px;transform:translateX(-50%);border-radius:","day.radius",";background:","day.color",";outline:1px solid #4B2D42"]}]],"c":[]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","todayLeft","%;top:0;bottom:0;border-left:1px solid #4B2D42;pointer-events:none"]}]],"c":["\n",{"e":"span","a":[["style","position:absolute;top:1px;left:4px;padding:0 3px;background:#A9C8D8;color:#4B2D42;font:10px 'Space Mono',monospace;letter-spacing:.14em"]],"c":["HOY"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","cursorLeft","%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#E5937F;pointer-events:none;transition:left ","motion",""]}]],"c":["\n",{"e":"span","a":[["style","position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #E5937F"]],"c":[]},"\n"]},"\n",{"e":"input","a":[["id","cielo-m-fecha"],["type","range"],["min","0"],["max","2880"],["step","1"],["value",{"w":"rangeValue"}],["aria-label","Fecha"],["aria-valuetext",{"w":"date.accessible"}],["onInput",{"on":"input","w":"scrub"}],["onChange",{"on":"change","w":"scrub"}],["style","position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;opacity:0;cursor:ew-resize"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","position:relative;height:24px;border-top:1px solid rgba(75,45,66,.5);font:11px 'Space Mono',monospace;letter-spacing:.14em"]],"c":["\n",{"for":"months","as":"month","c":["\n",{"e":"span","a":[["style",{"p":["position:absolute;left:","month.left","%;top:0;height:20px;border-left:1px solid #4B2D42"]}]],"c":[]},"\n",{"e":"span","a":[["style",{"p":["position:absolute;left:","month.left","%;top:0;padding:4px 5px 0;transform:translateX(calc(-100% * clamp(0, (","month.left"," - 86) / 4, 1)))"]}]],"c":[{"t":["","month.label",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font-size:13px;line-height:1.3"]],"c":["Desliza sobre las barras para moverte por los días."]},"\n"]},"\n",{"e":"section","a":[["aria-label","Lo que viene"],["style","margin-top:26px;padding-top:12px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h2","a":[["style","margin:0 0 8px;font-size:22px;font-weight:400;line-height:1;letter-spacing:-.04em"]],"c":["Lo que viene"]},"\n",{"e":"div","a":[["style","display:grid;border-top:1px solid rgba(75,45,66,.3)"]],"c":["\n",{"for":"upcoming","as":"event","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"event.pick"}],["style","display:grid;grid-template-columns:58px 1fr 14px;align-items:center;gap:8px;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(75,45,66,.3);background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 15px/1.25 'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"span","a":[["style","font:11px 'Space Mono',monospace;letter-spacing:.04em"]],"c":[{"t":["","event.shortDate",""]}]},{"e":"span","a":[],"c":[{"t":["","event.text",""]}]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 7h9M7.5 3.5 11 7l-3.5 3.5"]],"c":[]}]},"\n"]},"\n"]},"\n",{"if":"withoutUpcoming","c":[{"e":"p","a":[["style","margin:0;padding:12px 0;font-size:15px"]],"c":["Sin más eventos en esta línea de tiempo."]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones"],["style","position:sticky;bottom:0;z-index:40;flex:0 0 64px;box-sizing:border-box;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#4B2D42;font-size:12px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:#A9C8D8;color:#4B2D42;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 16h18M5.5 13a5.5 5.5 0 0 1 11 0M11 2v2.5M3 5l2 2m14-2-2 2M6 19h10"]],"c":[]}]},"Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","11"],["cy","11"],["r","8.5"]],"c":[]},{"e":"path","a":[["d","M11 2.5v5m0 7v5m-8.5-8.5h5m7 0h5"]],"c":[]}]},"Carta"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","8"],["cy","11"],["r","5.8"]],"c":[]},{"e":"circle","a":[["cx","14"],["cy","11"],["r","5.8"]],"c":[]}]},"Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"]],"c":[]}]},"Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"]],"c":[]}]},"Aprender"]},"\n"]},"\n"]}]}]}, {
+  Logic: Component
+});
+})();
+
+ASTRO_BOARDS["carta"] = (function () {
+class Component extends DCLogic {
+  static makeAstroEngine() { return makeAstro(); }
+
+  constructor(props) {
+    super(props);
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    this.state = {
+      name: 'Martina',
+      dateStr: '1992-03-14',
+      timeStr: '08:30',
+      cityId: 'rosario-ar',
+      system: 'placidus',
+      noTime: false,
+      mode: 'natal',
+      transitDateStr: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()),
+      year: now.getFullYear(),
+      returnCityId: '',
+      selected: 'natal:sun',
+      aspectsOff: { quincunx: true }
+    };
+    this._localCharts = {};
+    this._armAngles = new Map();
+    this._signStyles = [
+      'de forma directa, impulsiva y valiente',
+      'con calma, constancia y sensualidad',
+      'con curiosidad, rapidez y ganas de conversar',
+      'con sensibilidad, memoria y ganas de cuidar',
+      'con calidez, orgullo y ganas de brillar',
+      'con detalle, método y espíritu de servicio',
+      'buscando equilibrio, belleza y acuerdos',
+      'con intensidad, profundidad y control',
+      'con entusiasmo, humor y sed de sentido',
+      'con ambición, paciencia y responsabilidad',
+      'con originalidad, distancia y sentido de grupo',
+      'con empatía, imaginación y entrega'
+    ];
+    this._bodyFunctions = {
+      sun: 'tu identidad y lo que te da energía',
+      moon: 'tus emociones y lo que necesitas para sentirte a salvo',
+      mercury: 'tu forma de pensar y de comunicar',
+      venus: 'cómo amas, qué disfrutas y qué valoras',
+      mars: 'cómo deseas, actúas y te defiendes',
+      jupiter: 'dónde creces y confías',
+      saturn: 'dónde maduras a fuerza de esfuerzo y límites',
+      uranus: 'dónde buscas libertad y cambios bruscos',
+      neptune: 'dónde sueñas, te inspiras o te confundes',
+      pluto: 'dónde vives transformaciones profundas',
+      node: 'hacia dónde te empuja el crecimiento'
+    };
+    this._houseAreas = [
+      'la identidad y el cuerpo',
+      'el dinero y lo que valoras',
+      'la comunicación y el entorno cercano',
+      'el hogar y las raíces',
+      'la creatividad y el placer',
+      'la rutina y la salud',
+      'la pareja y los socios',
+      'la intimidad y las crisis',
+      'los viajes y las creencias',
+      'la vocación y la imagen pública',
+      'las amistades y los proyectos',
+      'lo oculto y el descanso'
+    ];
+    this._elements = [
+      { id: 'fuego', name: 'Fuego', phrase: 'el fuego', color: '#E5937F', icon: 'M6 1.5L11 10.5H1Z' },
+      { id: 'tierra', name: 'Tierra', phrase: 'la tierra', color: '#C2D1A9', icon: 'M1 1.5h10L6 10.5ZM3.2 5h5.6' },
+      { id: 'aire', name: 'Aire', phrase: 'el aire', color: '#F2DC8F', icon: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
+      { id: 'agua', name: 'Agua', phrase: 'el agua', color: '#A9C8D8', icon: 'M1 1.5h10L6 10.5Z' }
+    ];
+    this._modalities = [
+      { id: 'cardinal', name: 'Cardinal', phrase: 'lo cardinal' },
+      { id: 'fija', name: 'Fija', phrase: 'lo fijo' },
+      { id: 'mutable', name: 'Mutable', phrase: 'lo mutable' }
+    ];
+    this._aspectIcons = {
+      conjunction: 'M8.6 5.8a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0ZM7.7 8.1l3.8 3.7',
+      opposition: 'M5.1 7a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0ZM12.5 7a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0ZM5.1 7h3.8',
+      square: 'M3 3h8v8H3Z',
+      trine: 'M7 2.5l5 8.8H2Z',
+      sextile: 'M7 2v10M2.7 4.5l8.6 5M2.7 9.5l8.6-5',
+      quincunx: 'M2 9h10M3.2 5.3L7 9l3.8-3.7M7 9v2.5'
+    };
+    this._cityOptions = this.astro().cities.map(city => ({
+      ...city, label: city.name + ', ' + city.country
+    }));
+    this._aspectTypes = Object.keys(this._aspectIcons).map(id => ({
+      ...this.astro().ASPECTS.find(aspect => aspect.id === id),
+      icon: this._aspectIcons[id]
+    }));
+    this._typeById = new Map(this._aspectTypes.map(type => [type.id, type]));
+  }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  dateParts(value) {
+    const match = /^(\d{4,6})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const [, y, m, d] = match.map(Number);
+    const probe = new Date(0);
+    probe.setUTCFullYear(y, m - 1, d);
+    return y > 0 && probe.getUTCFullYear() === y && probe.getUTCMonth() + 1 === m && probe.getUTCDate() === d
+      ? { y, m, d }
+      : null;
+  }
+
+  timeParts(value) {
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+    return match ? { hh: Number(match[1]), mi: Number(match[2]) } : null;
+  }
+
+  localChart(slot, date, time, city, system) {
+    const saved = this._localCharts[slot];
+    if (!date || !time) return saved.result;
+    const key = [date.y, date.m, date.d, time.hh, time.mi, city.id, system].join('/');
+    if (saved && saved.key === key) return saved.result;
+
+    let result;
+    try {
+      const chart = this.astro().chart({ ...date, ...time, tz: city.tz, lat: city.lat, lon: city.lon, system });
+      result = { chart, error: '' };
+    } catch (error) {
+      if (!saved) throw error;
+      result = { chart: saved.result.chart, error: 'Elige una fecha que se pueda calcular.' };
+    }
+    this._localCharts[slot] = { key, result };
+    return result;
+  }
+
+  returnChart(sunLon, year, city, system) {
+    const astro = this.astro();
+    const momentKey = sunLon + '/' + year;
+    if (!this._returnMoment || this._returnMoment.key !== momentKey) {
+      this._returnMoment = { key: momentKey, date: astro.solarReturn(sunLon, year) };
+    }
+    const date = this._returnMoment.date;
+    if (!Number.isFinite(date.getTime())) return null;
+
+    const key = [momentKey, city.id, system].join('/');
+    if (this._solarChart && this._solarChart.key === key) return this._solarChart.chart;
+
+    const positions = astro.positions(date);
+    const angles = astro.angles(date, city.lat, city.lon);
+    const houses = astro.houses(date, city.lat, city.lon, system);
+    const list = Object.values(positions);
+    const houseOfBody = Object.fromEntries(list.map(body => [body.id, astro.houseOf(body.lon, houses.cusps)]));
+    const chart = { date, positions, angles, houses, houseOfBody, aspects: astro.aspects(list) };
+    this._solarChart = { key, chart };
+    return chart;
+  }
+
+  crossAspects(transit, natal) {
+    const saved = this._crossAspects;
+    if (saved && saved.transit === transit && saved.natal === natal) return saved.aspects;
+    const aspects = this.astro().aspects(
+      Object.values(transit.positions), Object.values(natal.positions), { orbScale: .4 }
+    );
+    this._crossAspects = { transit, natal, aspects };
+    return aspects;
+  }
+
+  point(angle, radius) {
+    const radians = angle * Math.PI / 180;
+    return {
+      x: Number((270 - radius * Math.cos(radians)).toFixed(2)),
+      y: Number((270 + radius * Math.sin(radians)).toFixed(2))
+    };
+  }
+
+  segment(start, end) {
+    return 'M' + start.x + ' ' + start.y + 'L' + end.x + ' ' + end.y;
+  }
+
+  radial(angle, inner, outer) {
+    return this.segment(this.point(angle, inner), this.point(angle, outer));
+  }
+
+  sector(start, end) {
+    const outer = 269.5;
+    const inner = 238;
+    const a = this.point(start, outer);
+    const b = this.point(end, outer);
+    const c = this.point(end, inner);
+    const d = this.point(start, inner);
+    return 'M' + a.x + ' ' + a.y + 'A' + outer + ' ' + outer + ' 0 0 0 ' + b.x + ' ' + b.y
+      + 'L' + c.x + ' ' + c.y + 'A' + inner + ' ' + inner + ' 0 0 1 ' + d.x + ' ' + d.y + 'Z';
+  }
+
+  zodiac() {
+    if (this._zodiac) return this._zodiac;
+    const ring = { fuego: '', tierra: '', aire: '', agua: '', ticks: '' };
+    const signs = this.astro().SIGNS.map(sign => {
+      const start = sign.i * 30;
+      ring[sign.element] += this.sector(start, start + 30);
+      return { ...this.point(start + 15, 253.5), glyph: sign.glyph };
+    });
+    for (let angle = 0; angle < 360; angle += 5) {
+      ring.ticks += this.radial(angle, angle % 10 === 0 ? 230 : 233, 237);
+    }
+    this._zodiac = { ring, signs };
+    return this._zodiac;
+  }
+
+  continuous(previous, angle) {
+    return previous === undefined ? angle : previous + this.astro().delta(angle, previous);
+  }
+
+  fan(track, separation) {
+    if (!track.length) return new Map();
+    const ordered = track.slice().sort((a, b) => a.lon - b.lon);
+    let widest = -1;
+    let first = 0;
+    // Open the circle at its widest gap so clusters can span 0° Aries.
+    ordered.forEach((body, i) => {
+      const next = ordered[(i + 1) % ordered.length];
+      const gap = next.lon - body.lon + (i === ordered.length - 1 ? 360 : 0);
+      if (gap > widest) {
+        widest = gap;
+        first = (i + 1) % ordered.length;
+      }
+    });
+
+    const groups = [];
+    for (let offset = 0; offset < ordered.length; offset += 1) {
+      const index = first + offset;
+      const body = ordered[index % ordered.length];
+      const angle = body.lon + (index >= ordered.length ? 360 : 0);
+      let group = { bodies: [body], sum: angle };
+      while (groups.length) {
+        const left = groups[groups.length - 1];
+        const leftEdge = left.sum / left.bodies.length + (left.bodies.length - 1) * separation / 2;
+        const rightEdge = group.sum / group.bodies.length - (group.bodies.length - 1) * separation / 2;
+        if (rightEdge - leftEdge >= separation) break;
+        groups.pop();
+        group = { bodies: left.bodies.concat(group.bodies), sum: left.sum + group.sum };
+      }
+      groups.push(group);
+    }
+
+    const fanned = new Map();
+    for (const group of groups) {
+      const center = group.sum / group.bodies.length;
+      group.bodies.forEach((body, i) => {
+        fanned.set(body.key, center + (i - (group.bodies.length - 1) / 2) * separation);
+      });
+    }
+    return fanned;
+  }
+
+  wheelTrack(track, asc, radius, transit, selected) {
+    const size = transit ? 28 : 36;
+    const separation = transit ? 10 : radius < 170 ? 15 : 13;
+    const fanned = this.fan(track, separation);
+    let leaders = '';
+    const planets = track.map(body => {
+      const angle = this.astro().norm(fanned.get(body.key) - asc);
+      const trueAngle = body.lon - asc;
+      const placed = this.continuous(this._armAngles.get(body.key), angle);
+      this._armAngles.set(body.key, placed);
+      leaders += this.segment(this.point(angle, radius + size / 2 + 1), this.point(trueAngle, 229));
+      const on = selected === body.key;
+      const ink = transit ? '#F2DC8F' : '#F8E6EE';
+      return {
+        radius,
+        size,
+        fontSize: transit ? 17 : 20,
+        arm: -placed,
+        counter: placed,
+        stack: on ? 3 : transit ? 2 : 1,
+        glyph: body.glyph,
+        degree: body.position.deg + '°',
+        retro: body.retro ? ' R' : '',
+        rim: ink,
+        bg: on ? '#F2DC8F' : '#4B2D42',
+        fg: on ? '#2A1520' : ink,
+        annotColor: ink,
+        aria: body.aria,
+        pressed: String(on),
+        pick: () => this.setState({ selected: body.key })
+      };
+    });
+    return { planets, leaders };
+  }
+
+  trackCircle(radius) {
+    const near = 270 - radius;
+    const far = 270 + radius;
+    return 'M' + near + ' 270A' + radius + ' ' + radius + ' 0 1 0 ' + far + ' 270A'
+      + radius + ' ' + radius + ' 0 1 0 ' + near + ' 270';
+  }
+
+  drawWheel(chart, showHouses, natal, transit, byKey, aspects, selected) {
+    const asc = showHouses ? chart.angles.asc : 0;
+    const rotation = this.continuous(this._wheelRotation, asc);
+    this._wheelRotation = rotation;
+    let cusps = '';
+    let axes = '';
+    const axisLabels = [];
+    const houseNumbers = [];
+    if (showHouses) {
+      const values = chart.houses.cusps;
+      values.forEach((cusp, index) => {
+        const angle = cusp - asc;
+        const arc = this.astro().norm(values[(index + 1) % 12] - cusp);
+        cusps += this.radial(angle, 108, 238);
+        houseNumbers.push({ ...this.point(angle + arc / 2, 124), label: index + 1 });
+      });
+      const { mc, dsc, ic } = chart.angles;
+      axes = [asc, dsc, mc, ic].map(angle => this.radial(angle - asc, 108, 238)).join('');
+      axisLabels.push(
+        { ...this.point(0, 139), label: 'ASC' },
+        { ...this.point(mc - asc, 139), label: 'MC' }
+      );
+    }
+
+    const lines = Object.fromEntries(this._aspectTypes.map(type => [type.id, { dim: '', high: '' }]));
+    const selectedBody = byKey.get(selected);
+    const planetSelected = selectedBody && selectedBody.track !== 'angle';
+    for (const aspect of aspects) {
+      if (aspect.type === 'conjunction') continue;
+      const a = byKey.get(aspect.aKey);
+      const b = byKey.get(aspect.bKey);
+      const emphasis = planetSelected && selected !== a.key && selected !== b.key ? 'dim' : 'high';
+      lines[aspect.type][emphasis] += this.segment(this.point(a.lon - asc, 108), this.point(b.lon - asc, 108));
+    }
+    const hasTransits = transit.length > 0;
+    const inner = this.wheelTrack(natal, asc, hasTransits ? 160 : 194, false, selected);
+    const outer = this.wheelTrack(transit, asc, 205, true, selected);
+    return {
+      ...this.zodiac(),
+      rotation,
+      counterRotation: -rotation,
+      cusps,
+      axes,
+      axisLabels,
+      houseNumbers,
+      lines,
+      tracks: hasTransits ? this.trackCircle(160) + this.trackCircle(205) : '',
+      natalLeaders: inner.leaders,
+      transitLeaders: outer.leaders,
+      planets: inner.planets.concat(outer.planets)
+    };
+  }
+
+  bodyRecord(body, lon, house, retro, track) {
+    const position = this.astro().fmt(lon);
+    const houseLabel = house ? 'Casa ' + house : '';
+    return {
+      ...body,
+      lon,
+      house,
+      houseLabel,
+      retro,
+      track,
+      position,
+      key: track + ':' + body.id,
+      aria: body.name + (track === 'transit' ? ' en tránsito' : '') + ', ' + position.text
+        + (houseLabel ? ', ' + houseLabel.toLowerCase() : '') + (retro ? ', retrógrado' : '')
+    };
+  }
+
+  bodies(chart, reference, showHouses, track) {
+    const astro = this.astro();
+    return astro.BODIES.map(body => {
+      const { lon, retro } = chart.positions[body.id];
+      const house = !showHouses ? null : chart === reference
+        ? chart.houseOfBody[body.id]
+        : astro.houseOf(lon, reference.houses.cusps);
+      return this.bodyRecord(body, lon, house, retro, track);
+    });
+  }
+
+  angles(chart, showHouses) {
+    if (!showHouses) return [];
+    return [
+      { id: 'asc', name: 'Ascendente', short: 'ASC', glyph: '' },
+      { id: 'mc', name: 'Medio Cielo', short: 'MC', glyph: '' }
+    ].map(angle => {
+      const lon = chart.angles[angle.id];
+      const house = this.astro().houseOf(lon, chart.houses.cusps);
+      return this.bodyRecord(angle, lon, house, false, 'angle');
+    });
+  }
+
+  cards(natal, angles, selected, isReturn) {
+    const cards = [];
+    if (isReturn) {
+      cards.push({ body: natal[0], label: angles.length && natal[0].house ? 'Sol en casa ' + natal[0].house : 'Sol del año' });
+      if (angles.length) cards.push({ body: angles[0], label: 'Asc. del año' });
+      cards.push({ body: natal[1], label: 'Luna del año' });
+    } else {
+      cards.push({ body: natal[0], label: 'Sol' }, { body: natal[1], label: 'Luna' });
+      if (angles.length) cards.push({ body: angles[0], label: 'Ascendente' });
+    }
+    return cards.map(({ body, label, includeHouse }) => {
+      const sign = this.astro().SIGNS[body.position.sign];
+      const on = selected === body.key || (body.id === 'asc' && selected === null);
+      const key = body.id === 'asc' ? null : body.key;
+      return {
+        label,
+        aria: (body.id === 'asc' ? 'Leer el Ascendente. ' : '') + body.aria,
+        glyph: sign.glyph,
+        sign: sign.name,
+        degree: body.position.short,
+        house: '',
+        bg: this._elements.find(element => element.id === sign.element).color,
+        border: '1.5px solid ' + (on ? '#4B2D42' : 'rgba(75,45,66,.38)'),
+        pressed: String(on),
+        pick: () => this.setState({ selected: key })
+      };
+    });
+  }
+
+  orbText(orb) {
+    const minutes = Math.round(orb * 60);
+    return Math.floor(minutes / 60) + '°' + String(minutes % 60).padStart(2, '0') + '′';
+  }
+
+  reading(body, aspects, byKey) {
+    const style = this._signStyles[body.position.sign];
+    const sign = body.position.signName;
+    if (body.track === 'angle') {
+      const asc = body.id === 'asc';
+      const subject = asc ? 'El Ascendente' : 'El Medio Cielo';
+      const meaning = asc ? 'cómo empiezas las cosas y cómo te presentas al mundo'
+        : 'tu vocación y cómo te muestras en lo público';
+      return {
+        title: body.name + ' en ' + sign,
+        text: subject + ' habla de ' + meaning + '. En ' + sign + ' se expresa ' + style + '.',
+        aspects: [],
+        transitDisplay: 'none',
+        emptyDisplay: 'none',
+        emptyText: ''
+      };
+    }
+
+    const details = aspects
+      .filter(aspect => aspect.aKey === body.key || aspect.bKey === body.key)
+      .slice(0, 5)
+      .map(aspect => {
+        const other = byKey.get(aspect.aKey === body.key ? aspect.bKey : aspect.aKey);
+        const type = this._typeById.get(aspect.type);
+        return {
+          name: type.name + ' con ' + (body.track === 'transit' ? 'tu ' + other.name : this.art(other.name)),
+          icon: type.icon,
+          orb: this.orbText(aspect.orb),
+          motion: aspect.applying ? 'se acerca' : 'se separa',
+          pick: () => this.setState({ selected: other.key })
+        };
+      });
+    return {
+      title: body.name + ' en ' + sign + (body.house ? ', casa ' + body.house : ''),
+      text: this.Art(body.name) + ' habla de ' + this._bodyFunctions[body.id] + '. En ' + sign + ' se expresa ' + style
+        + (body.house ? ', y lo vives sobre todo en ' + this._houseAreas[body.house - 1] : '') + '.',
+      aspects: details,
+      transitDisplay: body.track === 'transit' ? 'block' : 'none',
+      emptyDisplay: details.length ? 'none' : 'block',
+      emptyText: body.track === 'transit' ? 'Ahora no toca ningún punto de tu carta.'
+        : this.state.mode === 'transit' ? 'Ningún tránsito toca tu ' + body.name + ' ahora.'
+        : 'No forma aspectos mayores en esta carta.'
+    };
+  }
+
+  activeTransits(aspects, byKey) {
+    return aspects.slice(0, 5).map(aspect => {
+      const transit = byKey.get(aspect.aKey);
+      const natal = byKey.get(aspect.bKey);
+      const type = this._typeById.get(aspect.type);
+      const orb = this.orbText(aspect.orb);
+      return {
+        transit: transit.name,
+        natal: natal.name,
+        icon: type.icon,
+        orb,
+        aria: transit.name + ' en ' + type.name.toLowerCase() + ' con tu ' + natal.name + ', ' + orb,
+        pick: () => this.setState({ selected: transit.key })
+      };
+    });
+  }
+
+  returnSummary(chart, city, year, showHouses) {
+    if (!chart) return {
+      start: 'Se muestra tu carta natal.',
+      details: 'none',
+      asc: '',
+      sun: ''
+    };
+    const digits = { timeZone: city.tz, day: 'numeric', month: 'numeric', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('es-AR', digits).formatToParts(chart.date).map(part => [part.type, part.value])
+    );
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const localDate = parts.day + ' ' + months[Number(parts.month) - 1] + ' ' + parts.year;
+    const asc = this.astro().fmt(chart.angles.asc);
+    const house = chart.houseOfBody.sun;
+    return {
+      start: 'Tu revolución ' + year + ' empieza el ' + localDate + ' a las ' + parts.hour + ':'
+        + parts.minute + ' en ' + city.name + '.',
+      details: showHouses ? 'block' : 'none',
+      asc: 'El Ascendente del año está en ' + asc.signName + '. Te presentas ' + this._signStyles[asc.sign] + '.',
+      sun: 'El Sol en casa ' + house + ' pone el foco en ' + this._houseAreas[house - 1] + '.'
+    };
+  }
+
+  strip(bodies, selected) {
+    return bodies.map((body, index) => {
+      const angle = body.track === 'angle';
+      const on = selected === body.key;
+      return {
+        mark: angle ? body.short : body.glyph,
+        markClass: angle ? '' : 'glyph',
+        markSize: angle ? '14px' : '24px',
+        name: body.id === 'node' ? 'Nodo' : body.name,
+        degree: body.position.short,
+        sign: body.position.glyph,
+        house: body.houseLabel,
+        retro: body.retro ? 'R' : '',
+        rule: index === bodies.length - 1 ? '0' : '1px solid rgba(75,45,66,.38)',
+        aria: body.aria,
+        bg: on ? '#4B2D42' : 'transparent',
+        fg: on ? '#F1C6DA' : '#4B2D42',
+        pressed: String(on),
+        pick: () => this.setState({ selected: body.key })
+      };
+    });
+  }
+
+  balance(natal) {
+    const signs = natal.slice(0, 10).map(body => this.astro().SIGNS[body.position.sign]);
+    const levels = (rows, field) => rows.map(row => {
+      const count = signs.filter(sign => sign[field] === row.id).length;
+      return { ...row, count, scale: count / 10 };
+    });
+    const elements = levels(this._elements, 'element');
+    const modalities = levels(this._modalities, 'modality');
+    const leaders = rows => {
+      const max = Math.max(...rows.map(row => row.count));
+      return rows.filter(row => row.count === max).map(row => row.phrase);
+    };
+    const combine = phrases => phrases.length === 1 ? phrases[0]
+      : phrases.slice(0, -1).join(', ') + ' y ' + phrases[phrases.length - 1];
+    const elementLeaders = leaders(elements);
+    const modalityLeaders = leaders(modalities);
+    const balanceText = elementLeaders.length === 1 && modalityLeaders.length === 1
+      ? 'Domina ' + elementLeaders[0] + ' y ' + modalityLeaders[0] + '.'
+      : (elementLeaders.length > 1 ? 'Predominan ' : 'Predomina ') + combine(elementLeaders) + '. '
+        + (modalityLeaders.length > 1 ? 'Destacan ' : 'Destaca ') + combine(modalityLeaders) + '.';
+    return { elements, modalities, balanceText };
+  }
+
+  chip(on) {
+    return { pressed: String(on), bg: on ? '#4B2D42' : 'transparent', fg: on ? '#F1C6DA' : '#4B2D42' };
+  }
+
+  notice(text) {
+    return { text, display: text ? 'block' : 'none' };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const fallbackCity = this._cityOptions.find(option => option.id === 'rosario-ar') || this._cityOptions[0];
+    const city = this._cityOptions.find(option => option.id === st.cityId) || fallbackCity;
+    const returnCity = this._cityOptions.find(option => option.id === (st.returnCityId || st.cityId)) || city;
+    const date = this.dateParts(st.dateStr);
+    const time = st.noTime ? { hh: 12, mi: 0 } : this.timeParts(st.timeStr);
+    const birth = this.localChart('birth', date, time, city, st.system);
+    const isTransit = st.mode === 'transit';
+    const isReturn = st.mode === 'return';
+    const transitDate = this.dateParts(st.transitDateStr);
+    const transitResult = isTransit
+      ? this.localChart('transit', transitDate, { hh: 12, mi: 0 }, this._cityOptions[0], 'placidus')
+      : null;
+    const solar = isReturn
+      ? this.returnChart(birth.chart.positions.sun.lon, st.year, returnCity, st.system)
+      : null;
+    const current = solar || birth.chart;
+    const showHouses = !st.noTime;
+    const natal = this.bodies(current, current, showHouses, 'natal');
+    const transit = isTransit ? this.bodies(transitResult.chart, current, showHouses, 'transit') : [];
+    const angles = this.angles(current, showHouses);
+    const stripBodies = natal.concat(angles);
+    const byKey = new Map(stripBodies.concat(transit).map(body => [body.key, body]));
+    const source = isTransit ? this.crossAspects(transitResult.chart, current) : current.aspects;
+    const counts = {};
+    const aspects = [];
+    for (const aspect of source) {
+      counts[aspect.type] = (counts[aspect.type] || 0) + 1;
+      if (!st.aspectsOff[aspect.type]) {
+        aspects.push({ ...aspect, aKey: (isTransit ? 'transit:' : 'natal:') + aspect.a, bKey: 'natal:' + aspect.b });
+      }
+    }
+    const selected = st.selected === null && showHouses ? null : byKey.has(st.selected) ? st.selected : 'natal:sun';
+    const selectedBody = byKey.get(selected === null ? 'angle:asc' : selected);
+    const dateError = !date ? 'Escribe una fecha completa' : time ? birth.error : '';
+    const timeError = !time ? 'Escribe una hora completa' : '';
+    const transitError = !transitDate ? 'Escribe una fecha completa' : isTransit ? transitResult.error : '';
+    const fieldStyle = "display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;";
+    const labelStyle = "display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;";
+    const noticeStyle = 'margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;';
+    const stepStyle = "display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;";
+    const modes = [['natal', 'Natal'], ['transit', 'Tránsitos'], ['return', 'Revolución solar']].map(([id, label]) => ({
+      ...this.chip(id === st.mode), label,
+      pick: () => this.setState(state => ({
+        mode: id,
+        selected: id !== 'transit' && state.selected && state.selected.startsWith('transit:')
+          ? state.selected.replace('transit:', 'natal:') : state.selected
+      }))
+    }));
+    const chips = this._aspectTypes.map(type => ({
+      ...this.chip(!st.aspectsOff[type.id]), name: type.name, icon: type.icon, count: counts[type.id] || 0,
+      pick: () => this.setState(state => ({
+        aspectsOff: { ...state.aspectsOff, [type.id]: !state.aspectsOff[type.id] }
+      }))
+    }));
+    return {
+      ...this.balance(natal),
+      titleName: st.name.trim() ? ' de ' + st.name.trim() : '',
+      name: st.name,
+      dateStr: st.dateStr,
+      timeStr: st.timeStr,
+      cityId: st.cityId,
+      system: st.system,
+      noTime: st.noTime,
+      transitDateStr: st.transitDateStr,
+      year: st.year,
+      returnCityId: returnCity.id,
+      dateNotice: this.notice(dateError),
+      timeNotice: this.notice(timeError),
+      transitNotice: this.notice(transitError),
+      returnNotice: this.notice(isReturn && !solar ? 'No hay un retorno solar exacto en ese año.' : ''),
+      dateInvalid: String(Boolean(dateError)),
+      timeInvalid: String(Boolean(timeError)),
+      transitInvalid: String(Boolean(transitError)),
+      timePressed: String(st.noTime),
+      timeNoteDisplay: st.noTime ? 'block' : 'none',
+      timeMark: st.noTime ? '#4B2D42' : 'transparent',
+      timeCheck: st.noTime ? '1' : '0',
+      atFirstYear: st.year === 1993,
+      atLastYear: st.year === 2035,
+      prevOpacity: st.year === 1993 ? '.45' : '1',
+      nextOpacity: st.year === 2035 ? '.45' : '1',
+      fieldStyle,
+      labelStyle,
+      noticeStyle,
+      stepStyle,
+      isTransit,
+      isReturn,
+      cities: this._cityOptions,
+      modes,
+      chips,
+      wheel: this.drawWheel(current, showHouses, natal, transit, byKey, aspects, selected),
+      cards: this.cards(natal, angles, selected, isReturn && Boolean(solar)),
+      cardsLabel: isReturn && solar ? 'Sol, Ascendente y Luna de la revolución' : 'Sol, Luna y Ascendente natal',
+      reading: this.reading(selectedBody, aspects, byKey),
+      activeTransits: isTransit ? this.activeTransits(aspects, byKey) : [],
+      transitsEmptyDisplay: aspects.length ? 'none' : 'block',
+      returnSummary: this.returnSummary(solar, returnCity, st.year, showHouses),
+      strip: this.strip(stripBodies, selected),
+      stripCount: stripBodies.length,
+      setName: event => this.setState({ name: event.target.value }),
+      setDate: event => this.setState({ dateStr: event.target.value }),
+      setTime: event => this.setState({ timeStr: event.target.value }),
+      setCity: event => this.setState({ cityId: event.target.value }),
+      setSystem: event => this.setState({ system: event.target.value }),
+      setTransitDate: event => this.setState({ transitDateStr: event.target.value }),
+      setReturnCity: event => this.setState({ returnCityId: event.target.value }),
+      prevYear: () => this.setState(state => ({ year: Math.max(1993, state.year - 1) })),
+      nextYear: () => this.setState(state => ({ year: Math.min(2035, state.year + 1) })),
+      toggleTime: () => this.setState(state => ({
+        noTime: !state.noTime,
+        selected: state.selected === null || state.selected.startsWith('angle:') ? 'natal:sun' : state.selected
+      }))
+    };
+  }
+}
+return Object.assign({"id":"carta","bg":"#F1C6DA","ink":"#4B2D42","layouts":[{"w":1280,"h":1000,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#F1C6DA}\na{color:#4B2D42}\na:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness(1.1)}\n.c-chip{transition:background-color .2s,color .2s}\n.c-planet:focus-visible{outline-color:#F2DC8F}\n:focus-visible{outline:2px solid #4B2D42;outline-offset:3px}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;height:1000px;overflow:hidden;display:grid;grid-template-rows:64px 104px 702px 130px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;display:flex;align-items:center;gap:24px;padding:10px 28px;box-sizing:border-box;border-bottom:1px solid rgba(75,45,66,.38)"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:10px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","26"],["height","26"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","carta-mark"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#carta-mark)"],["fill","#4B2D42"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #4B2D42;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #4B2D42;border-left:0;background:#4B2D42;color:#F1C6DA;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones de astrología"],["style","display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#4B2D42;color:#F1C6DA;text-decoration:none"]],"c":["Carta natal"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none"]],"c":["Aprender"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #4B2D42"]],"c":["\n",{"e":"h1","a":[["style","margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em"]],"c":[{"t":["Carta natal","titleName",""]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Modo de la carta"],["style","display:flex;flex:none;gap:6px"]],"c":["\n",{"for":"modes","as":"mode","c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"mode.pick"}],["aria-pressed",{"w":"mode.pressed"}],["style",{"p":["min-height:38px;padding:0 13px;border:1.5px solid #4B2D42;background:","mode.bg",";color:","mode.fg",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"t":["","mode.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["aria-label","Carta astrológica"],["style","position:relative;display:grid;grid-template-columns:110px 230px 560px 300px;column-gap:16px;padding:14px 16px 0;box-sizing:border-box"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:flex;align-items:flex-start;justify-content:center;height:540px;margin-top:37px;overflow:hidden"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);align-self:center;font-family:'Big Shoulders Display',sans-serif;font-size:190px;font-weight:900;line-height:.78;letter-spacing:-.035em;color:#4B2D42;white-space:nowrap"]],"c":["CARTA"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Datos de la carta y balance"],["style","display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Nombre"]},"\n",{"e":"input","a":[["type","text"],["value",{"w":"name"}],["onChange",{"on":"change","w":"setName"}],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":[]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Fecha"]},"\n",{"e":"input","a":[["type","date"],["value",{"w":"dateStr"}],["onChange",{"on":"change","w":"setDate"}],["aria-invalid",{"w":"dateInvalid"}],["aria-describedby","carta-fecha-aviso"],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":[]},"\n"]},"\n",{"e":"p","a":[["id","carta-fecha-aviso"],["aria-live","polite"],["style",{"p":["display:","dateNotice.display",";margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;"]}]],"c":[{"t":["","dateNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Hora"]},"\n",{"e":"input","a":[["type","time"],["value",{"w":"timeStr"}],["onChange",{"on":"change","w":"setTime"}],["disabled",{"w":"noTime"}],["aria-invalid",{"w":"timeInvalid"}],["aria-describedby","carta-hora-aviso carta-sin-hora"],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":[]},"\n"]},"\n",{"e":"p","a":[["id","carta-hora-aviso"],["aria-live","polite"],["style",{"p":["display:","timeNotice.display",";margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;"]}]],"c":[{"t":["","timeNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Ciudad"]},"\n",{"e":"select","a":[["value",{"w":"cityId"}],["onChange",{"on":"change","w":"setCity"}],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Casas"]},"\n",{"e":"select","a":[["value",{"w":"system"}],["onChange",{"on":"change","w":"setSystem"}],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":["\n",{"e":"option","a":[["value","placidus"]],"c":["Placidus"]},"\n",{"e":"option","a":[["value","whole"]],"c":["Signos enteros"]},"\n",{"e":"option","a":[["value","equal"]],"c":["Casas iguales"]},"\n",{"e":"option","a":[["value","porphyry"]],"c":["Porfirio"]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"toggleTime"}],["aria-pressed",{"w":"timePressed"}],["style","display:flex;align-items:center;align-self:flex-start;gap:8px;min-height:26px;padding:0;border:0;background:transparent;color:#4B2D42;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:15px;height:15px;box-sizing:border-box;border:1.5px solid #4B2D42;background:","timeMark",";color:#F1C6DA"]}]],"c":["\n",{"e":"svg","a":[["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["opacity:","timeCheck",""]}]],"c":[{"e":"path","a":[["d","M2.4 6l2.2 2.2 4.8-4.8"]],"c":[]}]},"\n"]},"\nNo sé la hora\n"]},"\n",{"e":"p","a":[["id","carta-sin-hora"],["style",{"p":["display:","timeNoteDisplay",";margin:0;font-size:13px;line-height:1.2"]}]],"c":["Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados."]},"\n",{"if":"isTransit","c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Fecha del tránsito"]},"\n",{"e":"input","a":[["type","date"],["value",{"w":"transitDateStr"}],["onChange",{"on":"change","w":"setTransitDate"}],["aria-invalid",{"w":"transitInvalid"}],["aria-describedby","carta-transito-aviso"],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":[]},"\n"]},"\n",{"e":"p","a":[["id","carta-transito-aviso"],["aria-live","polite"],["style",{"p":["display:","transitNotice.display",";margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;"]}]],"c":[{"t":["","transitNotice.text",""]}]},"\n"]},"\n",{"if":"isReturn","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Año de la revolución solar"],["style","display:grid;grid-template-columns:30px 1fr 30px;align-items:center;min-height:28px;border-bottom:1.5px solid #4B2D42"]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"prevYear"}],["aria-label","Año anterior"],["disabled",{"w":"atFirstYear"}],["style",{"p":["display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:","prevOpacity",""]}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M8.5 3L4.5 7l4 4"]],"c":[]}]}]},"\n",{"e":"output","a":[["aria-live","polite"],["style","text-align:center;font:16px/1.1 'Inter Tight',system-ui,sans-serif"]],"c":[{"t":["","year",""]}]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"nextYear"}],["aria-label","Año siguiente"],["disabled",{"w":"atLastYear"}],["style",{"p":["display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:","nextOpacity",""]}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M5.5 3l4 4-4 4"]],"c":[]}]}]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;"]],"c":["Ciudad de tu cumpleaños"]},"\n",{"e":"select","a":[["value",{"w":"returnCityId"}],["onChange",{"on":"change","w":"setReturnCity"}],["style","display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;"]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"p","a":[["aria-live","polite"],["style",{"p":["display:","returnNotice.display",";margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;"]}]],"c":[{"t":["","returnNotice.text",""]}]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-labelledby","carta-aspectos"],["style","margin-top:3px;padding-top:9px;border-top:1px solid rgba(75,45,66,.38)"]],"c":["\n",{"e":"h2","a":[["id","carta-aspectos"],["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px"]],"c":["Aspectos"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:1fr 1fr;gap:4px"]],"c":["\n",{"for":"chips","as":"chip","c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"chip.pick"}],["aria-pressed",{"w":"chip.pressed"}],["style",{"p":["display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:4px;min-height:24px;box-sizing:border-box;padding:0 5px;border:1.5px solid #4B2D42;background:","chip.bg",";color:","chip.fg",";font:600 13px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"chip.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","chip.name",""]}]},{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","chip.count",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-label","Balance de los diez planetas"],["style","padding-top:7px;border-top:1px solid rgba(75,45,66,.38)"]],"c":["\n",{"e":"h2","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px"]],"c":["Elementos"]},"\n",{"for":"elements","as":"item","c":["\n",{"e":"div","a":[["style","display:grid;grid-template-columns:12px 44px 1fr 18px;align-items:center;gap:6px;min-height:15px;font-size:13px"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"item.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","item.name",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","display:block;height:14px;background:rgba(75,45,66,.1)"]],"c":[{"e":"span","a":[["style",{"p":["display:block;height:100%;box-sizing:border-box;border:1px solid #4B2D42;background:","item.color",";transform:scaleX(","item.scale",");transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]}]},"\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;text-align:right"]],"c":[{"t":["","item.count",""]}]},"\n"]},"\n"]},"\n",{"e":"h2","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:7px 0 4px"]],"c":["Modalidades"]},"\n",{"for":"modalities","as":"item","c":["\n",{"e":"div","a":[["style","display:grid;grid-template-columns:62px 1fr 18px;align-items:center;gap:6px;min-height:15px;font-size:13px"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","item.name",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","display:block;height:14px;background:rgba(75,45,66,.1)"]],"c":[{"e":"span","a":[["style",{"p":["display:block;height:100%;background:#4B2D42;transform:scaleX(","item.scale",");transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]}]},"\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;text-align:right"]],"c":[{"t":["","item.count",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:6px 0 0;font-size:14px;line-height:1.2;font-weight:600"]],"c":[{"t":["","balanceText",""]}]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Rueda zodiacal"],["style","position:relative;width:540px;height:540px;justify-self:center;margin-top:37px;border-radius:50%;background:#4B2D42;color:#F8E6EE"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","540"],["height","540"],["viewBox","0 0 540 540"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","270"],["cy","270"],["r","108"],["stroke","#F8E6EE"],["stroke-opacity",".32"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.tracks"}],["stroke","#F8E6EE"],["stroke-opacity",".18"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.cusps"}],["stroke","#F8E6EE"],["stroke-opacity",".7"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.axes"}],["stroke","#F8E6EE"],["stroke-width","2"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.opposition.dim"}],["stroke","#E5937F"],["stroke-width","2"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.square.dim"}],["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.trine.dim"}],["stroke","#A9C8D8"],["stroke-width","1.6"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.sextile.dim"}],["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.quincunx.dim"}],["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.opposition.high"}],["stroke","#E5937F"],["stroke-width","2"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.square.high"}],["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.trine.high"}],["stroke","#A9C8D8"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.sextile.high"}],["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.quincunx.high"}],["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.natalLeaders"}],["stroke","#F8E6EE"],["stroke-opacity",".58"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.transitLeaders"}],["stroke","#F8E6EE"],["stroke-opacity",".72"],["stroke-width","1"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","wheel.rotation","deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["width","540"],["height","540"],["viewBox","0 0 540 540"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"wheel.ring.fuego"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.tierra"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.aire"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.agua"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.ticks"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","1"],["opacity",".45"]],"c":[]},"\n"]},"\n",{"for":"wheel.signs","as":"sign","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","sign.x","px;top:","sign.y","px;width:30px;height:30px;display:grid;place-items:center;color:#2A1520;font-size:24px;translate:-50% -50%;transform:rotate(","wheel.counterRotation","deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)"]}]],"c":[{"t":["","sign.glyph",""]}]},"\n"]},"\n"]},"\n",{"for":"wheel.houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","px;top:","house.y","px;translate:-50% -50%;pointer-events:none;font:11px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"wheel.axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","px;top:","axis.y","px;translate:-50% -50%;pointer-events:none;padding:3px;background:#4B2D42;font:10px/1 'Space Mono',monospace;letter-spacing:.14em"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"wheel.planets","as":"p","c":["\n",{"e":"div","a":[["style",{"p":["position:absolute;inset:0;z-index:","p.stack",";pointer-events:none;transform:rotate(","p.arm","deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-planet"],["onClick",{"on":"click","w":"p.pick"}],["aria-label",{"w":"p.aria"}],["aria-pressed",{"w":"p.pressed"}],["style",{"p":["position:absolute;left:270px;top:50%;width:","p.size","px;height:","p.size","px;box-sizing:border-box;padding:0;border:1.5px solid ","p.rim",";border-radius:50%;background:","p.bg",";color:","p.fg",";pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - ","p.radius","px),-50%) rotate(","p.counter","deg);transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:100%;height:100%;font-size:","p.fontSize","px"]}]],"c":[{"t":["","p.glyph",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:50%;top:100%;margin-top:1px;padding:1px 2px;background:#4B2D42;transform:translateX(-50%);color:","p.annotColor",";font:10px/1 'Space Mono',monospace;white-space:nowrap;pointer-events:none"]}]],"c":[{"t":["","p.degree","","p.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"aside","a":[["aria-label","Lectura de la carta"],["style","min-width:0;padding-right:4px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label",{"w":"cardsLabel"}],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"]],"c":["\n",{"for":"cards","as":"card","c":["\n",{"e":"button","a":[["type","button"],["class","c-card"],["onClick",{"on":"click","w":"card.pick"}],["aria-label",{"w":"card.aria"}],["aria-pressed",{"w":"card.pressed"}],["style",{"p":["display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;aspect-ratio:1;box-sizing:border-box;padding:5px 2px;border:","card.border",";background:","card.bg",";color:#2A1520;cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["style","font:10px/1.2 'Space Mono',monospace;text-transform:uppercase;white-space:nowrap"]],"c":[{"t":["","card.label",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:34px"]],"c":[{"t":["","card.glyph",""]}]},"\n",{"e":"span","a":[["style","font:600 17px/1.1 'Inter Tight',system-ui,sans-serif"]],"c":[{"t":["","card.sign",""]}]},"\n",{"e":"span","a":[["style","font:11px/1.1 'Space Mono',monospace"]],"c":[{"t":["","card.degree","","card.house",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-live","polite"],["style","margin-top:17px;padding-top:13px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"p","a":[["style",{"p":["display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;display:","reading.transitDisplay",";margin:0 0 5px"]}]],"c":["En tránsito"]},"\n",{"e":"h2","a":[["style","margin:0;font-size:26px;line-height:1.05;font-weight:400;letter-spacing:-.035em"]],"c":[{"t":["","reading.title",""]}]},"\n",{"e":"p","a":[["style","margin:7px 0 0;font-size:16px;line-height:1.29"]],"c":[{"t":["","reading.text",""]}]},"\n",{"e":"div","a":[["style","margin-top:8px"]],"c":["\n",{"for":"reading.aspects","as":"a","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"a.pick"}],["style","display:grid;grid-template-columns:14px 1fr auto 57px;gap:7px;align-items:center;width:100%;min-height:30px;padding:3px 0;border:0;border-bottom:1px solid rgba(75,45,66,.38);background:transparent;color:#4B2D42;text-align:left;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"a.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","a.name",""]}]},{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","a.orb",""]}]},{"e":"span","a":[["style","font-size:12px;text-align:right"]],"c":[{"t":["","a.motion",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style",{"p":["display:","reading.emptyDisplay",";margin:0;font-size:14px"]}]],"c":[{"t":["","reading.emptyText",""]}]},"\n"]},"\n"]},"\n",{"if":"isTransit","c":["\n",{"e":"section","a":[["aria-label","Tránsitos activos"],["style","margin-top:17px;padding-top:10px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h3","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px"]],"c":["Tránsitos activos"]},"\n",{"for":"activeTransits","as":"a","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"a.pick"}],["aria-label",{"w":"a.aria"}],["style","display:grid;grid-template-columns:auto 14px 1fr auto;align-items:center;gap:7px;width:100%;min-height:29px;padding:3px 0;border:0;border-bottom:1px solid rgba(75,45,66,.38);background:transparent;color:#4B2D42;text-align:left;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","a.transit",""]}]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"a.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["tu ","a.natal",""]}]},{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace"]],"c":[{"t":["· ","a.orb",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style",{"p":["display:","transitsEmptyDisplay",";margin:0;font-size:14px"]}]],"c":["Sin tránsitos en los aspectos activados."]},"\n"]},"\n"]},"\n",{"if":"isReturn","c":["\n",{"e":"section","a":[["aria-label","Revolución solar"],["style","margin-top:17px;padding-top:10px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h3","a":[["style","display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 7px"]],"c":["Revolución solar"]},"\n",{"e":"p","a":[["style","margin:0;font-size:17px;line-height:1.2;font-weight:600"]],"c":[{"t":["","returnSummary.start",""]}]},"\n",{"e":"p","a":[["style",{"p":["display:","returnSummary.details",";margin:7px 0 0;font-size:15px;line-height:1.25"]}]],"c":[{"t":["","returnSummary.asc",""]}]},"\n",{"e":"p","a":[["style",{"p":["display:","returnSummary.details",";margin:7px 0 0;font-size:15px;line-height:1.25"]}]],"c":[{"t":["","returnSummary.sun",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"footer","a":[["aria-label","Posiciones de los cuerpos y los ángulos"],["style",{"p":["position:relative;display:grid;grid-template-columns:repeat(","stripCount",",minmax(0,1fr));height:110px;box-sizing:border-box;margin:6px 28px 0;border-top:1.5px solid #4B2D42;border-bottom:1.5px solid #4B2D42"]}]],"c":["\n",{"for":"strip","as":"cell","c":["\n",{"e":"button","a":[["type","button"],["class","c-cell"],["onClick",{"on":"click","w":"cell.pick"}],["aria-label",{"w":"cell.aria"}],["aria-pressed",{"w":"cell.pressed"}],["style",{"p":["position:relative;display:grid;grid-template-rows:24px 15px 15px 14px;align-content:center;justify-items:center;gap:3px;min-width:0;padding:5px 2px;border:0;border-right:","cell.rule",";background:","cell.bg",";color:","cell.fg",";cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["class",{"w":"cell.markClass"}],["style",{"p":["display:grid;place-items:center;align-self:center;font-size:","cell.markSize",""]}]],"c":[{"t":["","cell.mark",""]}]},"\n",{"e":"span","a":[["style","font:600 13px/1.1 'Inter Tight',system-ui,sans-serif;white-space:nowrap"]],"c":[{"t":["","cell.name",""]}]},"\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;white-space:nowrap"]],"c":[{"t":["","cell.degree"," "]},{"e":"span","a":[["class","glyph"],["style","font-size:13px"]],"c":[{"t":["","cell.sign",""]}]}]},"\n",{"e":"span","a":[["style","font:10px/1 'Space Mono',monospace"]],"c":[{"t":["","cell.house",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;top:10px;right:8px;font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","cell.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]}]},{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#F1C6DA}\na{color:#4B2D42}\n.c-chip,.c-row,.c-cell,.c-card,.c-sum{transition:background-color .2s,color .2s}\n.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness(1.1)}\n.c-sum{list-style:none}\n.c-sum::-webkit-details-marker{display:none}\n.c-sum:hover{background-color:rgba(75,45,66,.08)}\n.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\ndetails[open] .chev{transform:rotate(180deg)}\n.field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif}\n.field:disabled{opacity:.45}\n.lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}\n.c-planet:focus-visible,.nav-dark:focus-visible{outline-color:#F2DC8F}\n.nav-dark:focus-visible{outline-offset:-3px}\n:focus-visible{outline:2px solid #4B2D42;outline-offset:3px}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;min-height:844px;overflow:clip;display:flex;flex-direction:column;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;flex:0 0 52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 18px"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:8px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","carta-m-mark"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#carta-m-mark)"],["fill","#4B2D42"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;height:44px;box-sizing:border-box;border:1.5px solid #4B2D42;font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","c-chip"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px 0;padding:0 8px;color:#4B2D42;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["class","nav-dark"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px -1.5px -1.5px 0;padding:0 8px;background:#4B2D42;color:#F1C6DA;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["aria-label","Carta astrológica"],["style","position:relative;flex:1 0 auto;padding:8px 18px 30px"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:38px;line-height:1;font-weight:400;letter-spacing:-.05em"]],"c":[{"t":["Carta natal","titleName",""]}]},"\n",{"e":"div","a":[["role","group"],["aria-label","Modo de la carta"],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px"]],"c":["\n",{"for":"modes","as":"mode","c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"mode.pick"}],["aria-pressed",{"w":"mode.pressed"}],["style",{"p":["min-height:46px;padding:2px 4px;border:1.5px solid #4B2D42;background:","mode.bg",";color:","mode.fg",";font:10px/1.3 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"t":["","mode.label",""]}]},"\n"]},"\n"]},"\n",{"if":"isTransit","c":["\n",{"e":"label","a":[["style","display:block;margin-top:14px"]],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Fecha del tránsito"]},"\n",{"e":"input","a":[["type","date"],["class","field"],["value",{"w":"transitDateStr"}],["onChange",{"on":"change","w":"setTransitDate"}],["aria-invalid",{"w":"transitInvalid"}],["aria-describedby","carta-m-transito-aviso"]],"c":[]},"\n"]},"\n",{"e":"p","a":[["id","carta-m-transito-aviso"],["aria-live","polite"],["style",{"p":["display:","transitNotice.display",";margin:6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2"]}]],"c":[{"t":["","transitNotice.text",""]}]},"\n"]},"\n",{"if":"isReturn","c":["\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-top:14px"]],"c":["\n",{"e":"div","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Año"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Año de la revolución solar"],["style","display:grid;grid-template-columns:40px 1fr 40px;align-items:center;height:40px;border-bottom:1.5px solid #4B2D42"]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"prevYear"}],["aria-label","Año anterior"],["disabled",{"w":"atFirstYear"}],["style",{"p":["display:grid;place-items:center;height:40px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:","prevOpacity",""]}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M8.5 3L4.5 7l4 4"]],"c":[]}]}]},"\n",{"e":"output","a":[["aria-live","polite"],["style","text-align:center;font:16px/1.1 'Inter Tight',system-ui,sans-serif"]],"c":[{"t":["","year",""]}]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"nextYear"}],["aria-label","Año siguiente"],["disabled",{"w":"atLastYear"}],["style",{"p":["display:grid;place-items:center;height:40px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:","nextOpacity",""]}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M5.5 3l4 4-4 4"]],"c":[]}]}]},"\n"]},"\n"]},"\n",{"e":"label","a":[["style","display:block"]],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Ciudad del cumpleaños"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"returnCityId"}],["onChange",{"on":"change","w":"setReturnCity"}]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"p","a":[["aria-live","polite"],["style",{"p":["display:","returnNotice.display",";margin:6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2"]}]],"c":[{"t":["","returnNotice.text",""]}]},"\n"]},"\n",{"e":"details","a":[["style","margin-top:14px;border-top:1.5px solid #4B2D42;border-bottom:1.5px solid #4B2D42"]],"c":["\n",{"e":"summary","a":[["class","c-sum"],["style","display:flex;align-items:center;gap:10px;min-height:50px;padding:0 2px;cursor:pointer"]],"c":["\n",{"e":"span","a":[["style","font-size:16px;font-weight:600"]],"c":["Datos de nacimiento"]},"\n",{"e":"span","a":[["style","margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:11px 'Space Mono',monospace;letter-spacing:.06em"]],"c":[{"t":["","name",""]}]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;gap:14px;padding:4px 2px 18px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Nombre"]},"\n",{"e":"input","a":[["type","text"],["class","field"],["value",{"w":"name"}],["onChange",{"on":"change","w":"setName"}]],"c":[]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Fecha"]},"\n",{"e":"input","a":[["type","date"],["class","field"],["value",{"w":"dateStr"}],["onChange",{"on":"change","w":"setDate"}],["aria-invalid",{"w":"dateInvalid"}],["aria-describedby","carta-m-fecha-aviso"]],"c":[]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Hora"]},"\n",{"e":"input","a":[["type","time"],["class","field"],["value",{"w":"timeStr"}],["onChange",{"on":"change","w":"setTime"}],["disabled",{"w":"noTime"}],["aria-invalid",{"w":"timeInvalid"}],["aria-describedby","carta-m-hora-aviso carta-m-sin-hora"]],"c":[]},"\n"]},"\n"]},"\n",{"e":"p","a":[["id","carta-m-fecha-aviso"],["aria-live","polite"],["style",{"p":["display:","dateNotice.display",";margin:-6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2"]}]],"c":[{"t":["","dateNotice.text",""]}]},"\n",{"e":"p","a":[["id","carta-m-hora-aviso"],["aria-live","polite"],["style",{"p":["display:","timeNotice.display",";margin:-6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2"]}]],"c":[{"t":["","timeNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Ciudad"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"cityId"}],["onChange",{"on":"change","w":"setCity"}]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Casas"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"system"}],["onChange",{"on":"change","w":"setSystem"}]],"c":["\n",{"e":"option","a":[["value","placidus"]],"c":["Placidus"]},"\n",{"e":"option","a":[["value","whole"]],"c":["Signos enteros"]},"\n",{"e":"option","a":[["value","equal"]],"c":["Casas iguales"]},"\n",{"e":"option","a":[["value","porphyry"]],"c":["Porfirio"]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"toggleTime"}],["aria-pressed",{"w":"timePressed"}],["style","display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#4B2D42;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #4B2D42;background:","timeMark",";color:#F1C6DA"]}]],"c":["\n",{"e":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["opacity:","timeCheck",""]}]],"c":[{"e":"path","a":[["d","M2.4 6l2.2 2.2 4.8-4.8"]],"c":[]}]},"\n"]},"\nNo sé la hora\n"]},"\n",{"e":"p","a":[["id","carta-m-sin-hora"],["style",{"p":["display:","timeNoteDisplay",";margin:-8px 0 0;font-size:14px;line-height:1.25"]}]],"c":["Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados."]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Rueda zodiacal"],["style","position:relative;width:354px;height:354px;margin-top:22px"]],"c":["\n",{"e":"div","a":[["style","position:absolute;left:0;top:0;width:540px;height:540px;border-radius:50%;background:#4B2D42;color:#F8E6EE;transform:scale(.6556);transform-origin:0 0"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","540"],["height","540"],["viewBox","0 0 540 540"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","270"],["cy","270"],["r","108"],["stroke","#F8E6EE"],["stroke-opacity",".32"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.tracks"}],["stroke","#F8E6EE"],["stroke-opacity",".18"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.cusps"}],["stroke","#F8E6EE"],["stroke-opacity",".7"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.axes"}],["stroke","#F8E6EE"],["stroke-width","2.8"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.opposition.dim"}],["stroke","#E5937F"],["stroke-width","2.8"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.square.dim"}],["stroke","#E5937F"],["stroke-width","2.2"],["stroke-dasharray","6 5"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.trine.dim"}],["stroke","#A9C8D8"],["stroke-width","2.2"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.sextile.dim"}],["stroke","#C2D1A9"],["stroke-width","2"],["stroke-dasharray","4 4"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.quincunx.dim"}],["stroke","#F1C6DA"],["stroke-width","1.7"],["stroke-dasharray","1 4"],["opacity",".12"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.opposition.high"}],["stroke","#E5937F"],["stroke-width","2.8"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.square.high"}],["stroke","#E5937F"],["stroke-width","2.2"],["stroke-dasharray","6 5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.trine.high"}],["stroke","#A9C8D8"],["stroke-width","2.2"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.sextile.high"}],["stroke","#C2D1A9"],["stroke-width","2"],["stroke-dasharray","4 4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.lines.quincunx.high"}],["stroke","#F1C6DA"],["stroke-width","1.7"],["stroke-dasharray","1 4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.natalLeaders"}],["stroke","#F8E6EE"],["stroke-opacity",".58"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.transitLeaders"}],["stroke","#F8E6EE"],["stroke-opacity",".72"],["stroke-width","1.4"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","wheel.rotation","deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["width","540"],["height","540"],["viewBox","0 0 540 540"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"wheel.ring.fuego"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.tierra"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.aire"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.agua"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width","1.4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ring.ticks"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","1.4"],["opacity",".45"]],"c":[]},"\n"]},"\n",{"for":"wheel.signs","as":"sign","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","sign.x","px;top:","sign.y","px;width:30px;height:30px;display:grid;place-items:center;color:#2A1520;font-size:27px;translate:-50% -50%;transform:rotate(","wheel.counterRotation","deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)"]}]],"c":[{"t":["","sign.glyph",""]}]},"\n"]},"\n"]},"\n",{"for":"wheel.houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","px;top:","house.y","px;translate:-50% -50%;pointer-events:none;font:15px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"wheel.axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","px;top:","axis.y","px;translate:-50% -50%;pointer-events:none;padding:3px 4px;background:#4B2D42;font:14px/1 'Space Mono',monospace;letter-spacing:.1em"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"wheel.planets","as":"p","c":["\n",{"e":"div","a":[["style",{"p":["position:absolute;inset:0;z-index:","p.stack",";pointer-events:none;transform:rotate(","p.arm","deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","c-planet"],["onClick",{"on":"click","w":"p.pick"}],["aria-label",{"w":"p.aria"}],["aria-pressed",{"w":"p.pressed"}],["style",{"p":["position:absolute;left:270px;top:50%;width:calc(","p.size","px * 1.12);height:calc(","p.size","px * 1.12);box-sizing:border-box;padding:0;border:1.5px solid ","p.rim",";border-radius:50%;background:","p.bg",";color:","p.fg",";pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - ","p.radius","px),-50%) rotate(","p.counter","deg);transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:100%;height:100%;font-size:calc(","p.fontSize","px * 1.15)"]}]],"c":[{"t":["","p.glyph",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:50%;top:100%;margin-top:1px;padding:1px 2px;background:#4B2D42;transform:translateX(-50%);color:","p.annotColor",";font:14px/1 'Space Mono',monospace;white-space:nowrap;pointer-events:none"]}]],"c":[{"t":["","p.degree","","p.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Lectura de la carta"],["style","margin-top:20px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label",{"w":"cardsLabel"}],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"]],"c":["\n",{"for":"cards","as":"card","c":["\n",{"e":"button","a":[["type","button"],["class","c-card"],["onClick",{"on":"click","w":"card.pick"}],["aria-label",{"w":"card.aria"}],["aria-pressed",{"w":"card.pressed"}],["style",{"p":["display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;aspect-ratio:1;box-sizing:border-box;padding:6px 2px;border:","card.border",";background:","card.bg",";color:#2A1520;cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["style","font:10px/1.2 'Space Mono',monospace;text-transform:uppercase;white-space:nowrap"]],"c":[{"t":["","card.label",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:36px"]],"c":[{"t":["","card.glyph",""]}]},"\n",{"e":"span","a":[["style","font:600 17px/1.1 'Inter Tight',system-ui,sans-serif"]],"c":[{"t":["","card.sign",""]}]},"\n",{"e":"span","a":[["style","font:11px/1.1 'Space Mono',monospace"]],"c":[{"t":["","card.degree","","card.house",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-live","polite"],["style","margin-top:18px;padding-top:14px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"p","a":[["style",{"p":["display:","reading.transitDisplay",";margin:0 0 6px;font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]}]],"c":["En tránsito"]},"\n",{"e":"h2","a":[["style","margin:0;font-size:28px;line-height:1.05;font-weight:400;letter-spacing:-.035em"]],"c":[{"t":["","reading.title",""]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font-size:16px;line-height:1.35"]],"c":[{"t":["","reading.text",""]}]},"\n",{"e":"div","a":[["style","margin-top:10px;border-top:1px solid rgba(75,45,66,.38)"]],"c":["\n",{"for":"reading.aspects","as":"a","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"a.pick"}],["style","display:grid;grid-template-columns:14px 1fr auto auto;gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(75,45,66,.38);background:transparent;color:#4B2D42;text-align:left;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"a.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","a.name",""]}]},{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","a.orb",""]}]},{"e":"span","a":[["style","font-size:12px;text-align:right"]],"c":[{"t":["","a.motion",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style",{"p":["display:","reading.emptyDisplay",";margin:0;padding:12px 0;font-size:15px"]}]],"c":[{"t":["","reading.emptyText",""]}]},"\n"]},"\n"]},"\n",{"if":"isTransit","c":["\n",{"e":"section","a":[["aria-label","Tránsitos activos"],["style","margin-top:20px;padding-top:12px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h3","a":[["class","lbl"],["style","margin:0 0 6px"]],"c":["Tránsitos activos"]},"\n",{"for":"activeTransits","as":"a","c":["\n",{"e":"button","a":[["type","button"],["class","c-row"],["onClick",{"on":"click","w":"a.pick"}],["aria-label",{"w":"a.aria"}],["style","display:grid;grid-template-columns:auto 14px 1fr auto;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(75,45,66,.38);background:transparent;color:#4B2D42;text-align:left;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","a.transit",""]}]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"a.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["tu ","a.natal",""]}]},{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","a.orb",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style",{"p":["display:","transitsEmptyDisplay",";margin:0;padding:12px 0;font-size:15px"]}]],"c":["Sin tránsitos en los aspectos activados."]},"\n"]},"\n"]},"\n",{"if":"isReturn","c":["\n",{"e":"section","a":[["aria-label","Revolución solar"],["style","margin-top:20px;padding-top:12px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h3","a":[["class","lbl"],["style","margin:0 0 8px"]],"c":["Revolución solar"]},"\n",{"e":"p","a":[["style","margin:0;font-size:17px;line-height:1.25;font-weight:600"]],"c":[{"t":["","returnSummary.start",""]}]},"\n",{"e":"p","a":[["style",{"p":["display:","returnSummary.details",";margin:8px 0 0;font-size:16px;line-height:1.3"]}]],"c":[{"t":["","returnSummary.asc",""]}]},"\n",{"e":"p","a":[["style",{"p":["display:","returnSummary.details",";margin:8px 0 0;font-size:16px;line-height:1.3"]}]],"c":[{"t":["","returnSummary.sun",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","carta-m-pos"],["style","margin-top:26px"]],"c":["\n",{"e":"h2","a":[["id","carta-m-pos"],["class","lbl"],["style","margin:0 0 8px"]],"c":["Posiciones"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid #4B2D42;border-left:1px solid rgba(75,45,66,.38)"]],"c":["\n",{"for":"strip","as":"cell","c":["\n",{"e":"button","a":[["type","button"],["class","c-cell"],["onClick",{"on":"click","w":"cell.pick"}],["aria-label",{"w":"cell.aria"}],["aria-pressed",{"w":"cell.pressed"}],["style",{"p":["position:relative;display:grid;grid-template-rows:26px 15px 15px 13px;align-content:center;justify-items:center;gap:3px;min-width:0;min-height:92px;padding:8px 2px;border:0;border-right:1px solid rgba(75,45,66,.38);border-bottom:1px solid rgba(75,45,66,.38);background:","cell.bg",";color:","cell.fg",";cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["class",{"w":"cell.markClass"}],["style",{"p":["display:grid;place-items:center;align-self:center;font-size:","cell.markSize",""]}]],"c":[{"t":["","cell.mark",""]}]},"\n",{"e":"span","a":[["style","font:600 13px/1.1 'Inter Tight',system-ui,sans-serif;white-space:nowrap"]],"c":[{"t":["","cell.name",""]}]},"\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;white-space:nowrap"]],"c":[{"t":["","cell.degree"," "]},{"e":"span","a":[["class","glyph"],["style","font-size:13px"]],"c":[{"t":["","cell.sign",""]}]}]},"\n",{"e":"span","a":[["style","font:10px/1 'Space Mono',monospace"]],"c":[{"t":["","cell.house",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;top:7px;right:7px;font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","cell.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label","Aspectos y balance"],["style","margin-top:26px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-labelledby","carta-m-aspectos"]],"c":["\n",{"e":"h2","a":[["id","carta-m-aspectos"],["class","lbl"],["style","margin:0 0 8px"]],"c":["Aspectos que se ven en la rueda"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:1fr 1fr;gap:6px"]],"c":["\n",{"for":"chips","as":"chip","c":["\n",{"e":"button","a":[["type","button"],["class","c-chip"],["onClick",{"on":"click","w":"chip.pick"}],["aria-pressed",{"w":"chip.pressed"}],["style",{"p":["display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;padding:0 10px;border:1.5px solid #4B2D42;background:","chip.bg",";color:","chip.fg",";font:600 14px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"chip.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","chip.name",""]}]},{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace"]],"c":[{"t":["","chip.count",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-label","Balance de los diez planetas"],["style","margin-top:22px;padding-top:12px;border-top:1.5px solid #4B2D42"]],"c":["\n",{"e":"h2","a":[["class","lbl"],["style","margin:0 0 8px"]],"c":["Elementos"]},"\n",{"for":"elements","as":"item","c":["\n",{"e":"div","a":[["style","display:grid;grid-template-columns:14px 56px 1fr 22px;align-items:center;gap:8px;min-height:26px;font-size:15px"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","13"],["height","13"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"item.icon"}]],"c":[]}]},"\n",{"e":"span","a":[],"c":[{"t":["","item.name",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","display:block;height:16px;background:rgba(75,45,66,.1)"]],"c":[{"e":"span","a":[["style",{"p":["display:block;height:100%;box-sizing:border-box;border:1px solid #4B2D42;background:","item.color",";transform:scaleX(","item.scale",");transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]}]},"\n",{"e":"span","a":[["style","font:12px/1 'Space Mono',monospace;text-align:right"]],"c":[{"t":["","item.count",""]}]},"\n"]},"\n"]},"\n",{"e":"h2","a":[["class","lbl"],["style","margin:14px 0 8px"]],"c":["Modalidades"]},"\n",{"for":"modalities","as":"item","c":["\n",{"e":"div","a":[["style","display:grid;grid-template-columns:78px 1fr 22px;align-items:center;gap:8px;min-height:26px;font-size:15px"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","item.name",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","display:block;height:16px;background:rgba(75,45,66,.1)"]],"c":[{"e":"span","a":[["style",{"p":["display:block;height:100%;background:#4B2D42;transform:scaleX(","item.scale",");transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]}]},"\n",{"e":"span","a":[["style","font:12px/1 'Space Mono',monospace;text-align:right"]],"c":[{"t":["","item.count",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:12px 0 0;font-size:16px;line-height:1.3;font-weight:600"]],"c":[{"t":["","balanceText",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones"],["style","position:sticky;bottom:0;z-index:40;flex:0 0 64px;box-sizing:border-box;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#4B2D42;font-size:12px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 16h18M5.5 13a5.5 5.5 0 0 1 11 0M11 2v2.5M3 5l2 2m14-2-2 2M6 19h10"]],"c":[]}]},"Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["aria-current","page"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:#F1C6DA;color:#4B2D42;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","11"],["cy","11"],["r","8.5"]],"c":[]},{"e":"path","a":[["d","M11 2.5v5m0 7v5m-8.5-8.5h5m7 0h5"]],"c":[]}]},"Carta"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","8"],["cy","11"],["r","5.8"]],"c":[]},{"e":"circle","a":[["cx","14"],["cy","11"],["r","5.8"]],"c":[]}]},"Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"]],"c":[]}]},"Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"]],"c":[]}]},"Aprender"]},"\n"]},"\n"]}]}]}, {
+  Logic: Component
+});
+})();
+
+ASTRO_BOARDS["vinculos"] = (function () {
+class Component extends DCLogic {
+  static makeAstroEngine() { return makeAstro(); }
+
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'sin', swapped: false, page: 0, sel: 0 };
+    this._rotations = new Map();
+  }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  compositeHouses(chartA, chartB, angles) {
+    const astro = this.astro();
+    const date = astro.fromJD((chartA.jd + chartB.jd) / 2);
+    const day = astro.jd(date);
+    const radians = Math.PI / 180;
+    const obliquity = astro.obliquity(day) * radians;
+    const asc = angles.asc * radians;
+    const mc = angles.mc * radians;
+    // Solve for the latitude and sidereal time that yield the composite axes.
+    const ramc = Math.atan2(Math.sin(mc) * Math.cos(obliquity), Math.cos(mc));
+    const horizon = Math.cos(ramc) / Math.tan(asc);
+    const latitude = Math.atan(-(horizon + Math.sin(ramc) * Math.cos(obliquity)) / Math.sin(obliquity));
+    const longitude = astro.delta(ramc / radians, astro.gmst(day));
+    return astro.houses(date, latitude / radians, longitude, 'placidus');
+  }
+
+  data() {
+    if (this._data) return this._data;
+    const astro = this.astro();
+    const bodies = astro.BODIES.filter(body => body.id !== 'node');
+    const byId = Object.fromEntries(bodies.map(body => [body.id, body]));
+    const planetFunctions = {
+      sun: ['la identidad de %s', 'la identidad del vínculo'],
+      moon: ['las emociones de %s', 'la seguridad emocional'],
+      mercury: ['cómo se comunica %s', 'la forma de pensar y comunicarse'],
+      venus: ['cómo ama %s', 'el afecto y los valores compartidos'],
+      mars: ['cómo desea y actúa %s', 'el deseo y la iniciativa'],
+      jupiter: ['cómo crece %s', 'la confianza y el crecimiento'],
+      saturn: ['los límites de %s', 'los límites y la madurez'],
+      uranus: ['la libertad que busca %s', 'la libertad y el cambio'],
+      neptune: ['lo que inspira a %s', 'los sueños y la inspiración'],
+      pluto: ['lo que transforma a %s', 'los cambios profundos']
+    };
+    const aspectDrawings = {
+      conjunction: ['M9.5 4.5 13 1M10.5 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0', '☌', 'funden su energía'],
+      opposition: ['M5.4 8.6 8.6 5.4M6 10.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M13 3.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0', '☍', 'tiran hacia lados opuestos y piden equilibrio'],
+      square: ['M2.5 2.5h9v9h-9Z', '□', 'chocan y los obligan a moverse'],
+      trine: ['M7 2 12.5 11.5h-11Z', '△', 'fluyen juntos sin esfuerzo'],
+      sextile: ['M7 1.5v11M2.2 4.25l9.6 5.5m0-5.5-9.6 5.5', '⚹', 'se ayudan si se dan una oportunidad'],
+      quincunx: ['M1.5 10.5h11M3 3.5l4 7 4-7', '⚻', 'piden ajustes constantes']
+    };
+    const aspectTypes = Object.fromEntries(astro.ASPECTS.map(type => {
+      const [icon, glyph, verb] = aspectDrawings[type.id];
+      return [type.id, { name: type.name.toLowerCase(), icon, glyph: glyph + '\uFE0E', verb }];
+    }));
+    const elements = {
+      fuego: { label: 'Fuego', bg: '#E5937F', icon: 'M6 1.5L11 10.5H1Z' },
+      tierra: { label: 'Tierra', bg: '#C2D1A9', icon: 'M1 1.5h10L6 10.5ZM3.2 5h5.6' },
+      aire: { label: 'Aire', bg: '#F2DC8F', icon: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
+      agua: { label: 'Agua', bg: '#A9C8D8', icon: 'M1 1.5h10L6 10.5Z' }
+    };
+    const martina = { name: 'Martina', color: '#F8E6EE' };
+    const joaquin = { name: 'Joaquín', color: '#F2DC8F' };
+    const chartA = astro.chart({ ...astro.cities.find(city => city.id === 'rosario-ar'), y: 1992, m: 3, d: 14, hh: 8, mi: 30 });
+    const chartB = astro.chart({ ...astro.cities.find(city => city.id === 'montevideo-uy'), y: 1990, m: 9, d: 2, hh: 22, mi: 15 });
+    const listA = bodies.map(body => chartA.positions[body.id]);
+    const listB = bodies.map(body => chartB.positions[body.id]);
+    const personal = new Set(['sun', 'moon', 'mercury', 'venus', 'mars']);
+    const importance = aspect => Number(personal.has(aspect.a)) + Number(personal.has(aspect.b));
+    const synastry = astro.aspects(listA, listB, { orbScale: .8 })
+      .filter(aspect => aspect.type !== 'quincunx')
+      .sort((a, b) => importance(b) - importance(a) || a.orb - b.orb);
+    const sparks = new Set(['venus', 'mars']);
+    const sparkPartners = new Set(['sun', 'moon', 'venus', 'mars']);
+    const hasSpark = ({ a, b }) => (sparks.has(a) && sparkPartners.has(b)) || (sparks.has(b) && sparkPartners.has(a));
+    const scores = [
+      { label: 'Armonía', num: synastry.filter(aspect => aspect.type === 'trine' || aspect.type === 'sextile').length, bg: '#A9C8D8', ink: '#2A1520', icon: '' },
+      { label: 'Tensión', num: synastry.filter(aspect => aspect.type === 'square' || aspect.type === 'opposition').length, bg: '#4B2D42', ink: '#F8E6EE', icon: '' },
+      { label: 'Chispa', num: synastry.filter(hasSpark).length, bg: '#F1C6DA', ink: '#2A1520', icon: '' }
+    ];
+
+    const composite = astro.composite(chartA.positions, chartB.positions);
+    const compositeList = bodies.map(body => composite[body.id]);
+    const compositeAspects = astro.aspects(compositeList);
+    const compositeAngles = astro.compositeAngles(chartA.angles, chartB.angles);
+    const houses = this.compositeHouses(chartA, chartB, compositeAngles);
+    const balance = Object.entries(elements).map(([id, element]) => ({
+      ...element, ink: '#2A1520', num: compositeList.filter(body => astro.SIGNS[body.sign].element === id).length
+    }));
+
+    this._data = {
+      byId, planetFunctions, aspectTypes, elements, martina, joaquin, chartA, chartB, listA, listB,
+      synastry, scores, composite, compositeList, compositeAspects, compositeAngles, houses, balance
+    };
+    return this._data;
+  }
+
+  formatOrb(orb) {
+    const minutes = Math.round(orb * 60);
+    return Math.floor(minutes / 60) + '°' + String(minutes % 60).padStart(2, '0') + '′';
+  }
+
+  capitalize(text) {
+    return text[0].toUpperCase() + text.slice(1);
+  }
+
+  rows(synastry, data) {
+    const { byId, planetFunctions, aspectTypes, martina, joaquin } = data;
+    if (synastry) return data.synastry.map(aspect => {
+      const type = aspectTypes[aspect.type];
+      const leading = byId[aspect.a].name + ' de ' + martina.name;
+      const trailing = byId[aspect.b].name + ' de ' + joaquin.name;
+      const relation = this.Art(leading) + ' y ' + this.art(trailing) + ' en ' + type.name.toLowerCase();
+      const first = planetFunctions[aspect.a][0].replace('%s', martina.name);
+      const second = planetFunctions[aspect.b][0].replace('%s', joaquin.name);
+      const orb = this.formatOrb(aspect.orb);
+      return {
+        aspect, leading, middle: type.glyph, trailing, icon: type.icon, orb,
+        label: relation + ', orbe ' + orb,
+        detail: relation + '. ' + this.capitalize(first) + ' y ' + second + ' ' + type.verb + '.'
+      };
+    });
+
+    const astro = this.astro();
+    return data.compositeList.map(body => {
+      const leading = byId[body.id].name + (body.id === 'moon' ? ' compuesta' : ' compuesto') +
+        ' en ' + astro.SIGNS[body.sign].name + ', casa ' + astro.houseOf(body.lon, data.houses.cusps);
+      const aspect = data.compositeAspects.find(item => item.a === body.id || item.b === body.id);
+      const type = aspectTypes[aspect.type];
+      const other = aspect.a === body.id ? aspect.b : aspect.a;
+      const relation = this.Art(byId[body.id].name) + ' y ' + this.art(byId[other].name) + ' en ' + type.name.toLowerCase();
+      const orb = this.formatOrb(aspect.orb);
+      return {
+        body, aspect, leading, middle: '', trailing: '', icon: type.icon, orb,
+        label: leading + '. ' + relation + ', orbe ' + orb,
+        detail: relation + '. ' + this.capitalize(planetFunctions[body.id][1]) +
+          ' y ' + planetFunctions[other][1] + ' ' + type.verb + '.'
+      };
+    });
+  }
+
+  continuous(id, angle) {
+    const previous = this._rotations.get(id);
+    const value = previous === undefined ? angle : previous + this.astro().delta(angle, previous);
+    this._rotations.set(id, value);
+    return value;
+  }
+
+  point(angle, radius) {
+    const radians = angle * Math.PI / 180;
+    return { x: 165 - radius * Math.cos(radians), y: 165 + radius * Math.sin(radians) };
+  }
+
+  xy({ x, y }) {
+    return x.toFixed(2) + ' ' + y.toFixed(2);
+  }
+
+  placement(label, angle, radius) {
+    const point = this.point(angle, radius);
+    return { label, x: point.x / 3.3, y: point.y / 3.3 };
+  }
+
+  segment(angleA, radiusA, angleB, radiusB) {
+    return 'M' + this.xy(this.point(angleA, radiusA)) + 'L' + this.xy(this.point(angleB, radiusB));
+  }
+
+  zodiac(data) {
+    if (this._zodiac) return this._zodiac;
+    const signs = this.astro().SIGNS;
+    const ring = Object.fromEntries(Object.keys(data.elements).map(id => [id, '']));
+    for (const sign of signs) {
+      const start = sign.i * 30;
+      const end = start + 30;
+      ring[sign.element] += 'M' + this.xy(this.point(start, 165)) + 'A165 165 0 0 0 ' +
+        this.xy(this.point(end, 165)) + 'L' + this.xy(this.point(end, 145)) +
+        'A145 145 0 0 1 ' + this.xy(this.point(start, 145)) + 'Z';
+    }
+    this._zodiac = {
+      ringFuegoD: ring.fuego, ringTierraD: ring.tierra, ringAireD: ring.aire, ringAguaD: ring.agua,
+      signs: signs.map(sign => ({ ...this.placement(sign.name, sign.i * 30 + 15, 155), glyph: sign.glyph })),
+      ticksD: Array.from({ length: 72 }, (_, i) => this.segment(i * 5, i % 2 === 0 ? 137 : 141, i * 5, 145)).join('')
+    };
+    return this._zodiac;
+  }
+
+  fan(list, radius) {
+    const ordered = list.slice().sort((a, b) => a.lon - b.lon);
+    const norm = this.astro().norm;
+    let seam = 0;
+    let largestGap = -1;
+    for (let i = 0; i < ordered.length; i++) {
+      const gap = norm(ordered[(i + 1) % ordered.length].lon - ordered[i].lon);
+      if (gap > largestGap) {
+        largestGap = gap;
+        seam = (i + 1) % ordered.length;
+      }
+    }
+    const symbols = ordered.slice(seam).concat(ordered.slice(0, seam));
+    const start = symbols[0].lon;
+    const angles = symbols.map(body => start + norm(body.lon - start));
+    // Leave 32 screen pixels between centers on each track across the longitude seam.
+    const minGap = 2 * Math.asin(16 / (radius * 300 / 330)) * 180 / Math.PI;
+    for (let pass = 0; pass < 100; pass++) {
+      for (let i = 0; i < angles.length; i++) {
+        const next = (i + 1) % angles.length;
+        const gap = angles[next] - angles[i] + (next === 0 ? 360 : 0);
+        const shift = Math.max(0, (minGap - gap) / 2);
+        angles[i] -= shift;
+        angles[next] += shift;
+      }
+    }
+    return Object.fromEntries(symbols.map((body, i) => [body.id, angles[i]]));
+  }
+
+  // Aspectos por página: 3 en el móvil, 8 en el escritorio (la app pasa layout: 'desktop').
+  perPage() {
+    return this.props && this.props.layout === 'desktop' ? 8 : 3;
+  }
+
+  select(index) {
+    this.setState({ sel: index, page: Math.floor(index / this.perPage()) });
+  }
+
+  selection(index, rows, data) {
+    if (index < rows.length) return rows[index];
+    const offset = index - rows.length;
+    const side = offset < data.listA.length ? 'a' : 'b';
+    const person = side === 'a' ? data.martina : data.joaquin;
+    const body = side === 'a' ? data.listA[offset] : data.listB[offset - data.listA.length];
+    const label = data.byId[body.id].name + ' de ' + person.name;
+    return { planet: { side, id: body.id }, detail: label + ' en ' + this.astro().fmt(body.lon).text + '. Sin aspectos dentro del orbe de esta sinastría.' };
+  }
+
+  planetTrack(list, person, side, radius, ticksRadius, asc, selected, rows, data) {
+    const cacheKey = side + radius;
+    if (!this._fans) this._fans = {};
+    if (!this._fans[cacheKey]) this._fans[cacheKey] = this.fan(list, radius);
+    const angles = this._fans[cacheKey];
+    let leadersD = '';
+    const planets = list.map((body, bodyIndex) => {
+      const angle = angles[body.id] - asc;
+      const counter = this.continuous(side + body.id, angle);
+      const isComposite = side === 'composite';
+      const selectedPlanet = selected.planet;
+      const selectedHere = selectedPlanet ? selectedPlanet.side === side && selectedPlanet.id === body.id
+        : isComposite ? selected.body.id === body.id : selected.aspect[side] === body.id;
+      const color = isComposite ? '#F8E6EE' : person.color;
+      const selectedComposite = isComposite && selectedHere;
+      const activeBg = selectedComposite ? '#F2DC8F' : selectedHere ? '#2A1520' : '#4B2D42';
+      const border = selectedComposite ? '#F2DC8F' : side === 'b' || selectedHere ? color : 'rgba(248,230,238,.3)';
+      leadersD += this.segment(body.lon - asc, ticksRadius, angle, radius);
+      const label = data.byId[body.id].name + (person ? ' de ' + person.name : '') +
+        ', ' + this.astro().fmt(body.lon).text + (body.retro ? ', retrógrado' : '');
+      const pick = () => {
+        const index = isComposite
+          ? rows.findIndex(item => item.body.id === body.id)
+          : rows.findIndex(item => item.aspect[side] === body.id);
+        if (index >= 0) this.select(index);
+        else this.setState({ sel: rows.length + bodyIndex + (side === 'b' ? data.listA.length : 0) });
+      };
+      return {
+        id: side + body.id, glyph: data.byId[body.id].glyph, rot: -counter, counter,
+        left: (165 - radius) / 3.3, degree: body.deg + '°', retro: body.retro ? 'R' : '',
+        bg: activeBg, ink: selectedComposite ? '#2A1520' : color,
+        border, z: selectedHere ? 2 : 1, selected: String(selectedHere), label, pick
+      };
+    });
+    return { planets, leadersD };
+  }
+
+  wheel(synastry, swapped, selected, rows, data) {
+    const astro = this.astro();
+    const chart = swapped ? data.chartB : data.chartA;
+    const angles = synastry ? chart.angles : data.compositeAngles;
+    const cusps = (synastry ? chart.houses : data.houses).cusps;
+    const { asc, mc } = angles;
+    const ringRotation = this.continuous('zodiac', asc);
+    const inner = synastry ? 57 : 68;
+    const cuspSegments = cusps.map(lon => this.segment(lon - asc, inner, lon - asc, 145));
+    const axisLabels = [this.placement('ASC', 0, inner - 11), this.placement('MC', mc - asc, inner - 11)];
+    const houseNumbers = synastry ? [] : cusps.map((cusp, i) => {
+      const mid = cusp + astro.norm(cusps[(i + 1) % cusps.length] - cusp) / 2;
+      return this.placement(String(i + 1), mid - asc, 81);
+    });
+    const tracks = synastry ? [
+      this.planetTrack(data.listA, data.martina, 'a', swapped ? 118 : 76, swapped ? 144 : 100, asc, selected, rows, data),
+      this.planetTrack(data.listB, data.joaquin, 'b', swapped ? 76 : 118, swapped ? 100 : 144, asc, selected, rows, data)
+    ] : [this.planetTrack(data.compositeList, null, 'composite', 111, 144, asc, selected, rows, data)];
+    const lineTypes = ['opposition', 'square', 'trine', 'sextile', 'quincunx'];
+    const aspectDim = Object.fromEntries(lineTypes.map(type => [type, '']));
+    const aspectBright = Object.fromEntries(lineTypes.map(type => [type, '']));
+    const aspects = synastry ? data.synastry : data.compositeAspects;
+    const positionsA = synastry ? data.chartA.positions : data.composite;
+    const positionsB = synastry ? data.chartB.positions : data.composite;
+    for (const aspect of aspects) {
+      if (aspect.type === 'conjunction') continue;
+      const bright = synastry ? aspect === selected.aspect : aspect.a === selected.body.id || aspect.b === selected.body.id;
+      const paths = bright ? aspectBright : aspectDim;
+      paths[aspect.type] += this.segment(positionsA[aspect.a].lon, inner, positionsB[aspect.b].lon, inner);
+    }
+
+    return {
+      ...this.zodiac(data), ringRotation, ringCounter: -ringRotation, axisLabels, houseNumbers,
+      outerGuide: synastry ? 118 : 111, innerGuide: synastry ? 76 : 0,
+      cuspsD: cuspSegments.filter((_, i) => i % 3 !== 0).join(''),
+      axesD: cuspSegments.filter((_, i) => i % 3 === 0).join(''),
+      leadersD: tracks.map(track => track.leadersD).join(''),
+      planets: tracks.flatMap(track => track.planets), aspectDim, aspectBright,
+      dimOpacity: synastry ? .25 : .12
+    };
+  }
+
+  renderVals() {
+    const { mode, swapped, sel } = this.state;
+    const synastry = mode === 'sin';
+    const data = this.data();
+    if (!this._rows) this._rows = { sin: this.rows(true, data), comp: this.rows(false, data) };
+    const allRows = this._rows[mode];
+    const total = allRows.length;
+    const per = this.perPage();
+    const pages = Math.max(1, Math.ceil(total / per));
+    const page = sel < total ? Math.floor(sel / per) : Math.min(this.state.page, pages - 1);
+    const first = page * per;
+    const last = Math.min(first + per, total);
+    const prevDisabled = page === 0;
+    const nextDisabled = last === total;
+    const selected = this.selection(sel, allRows, data);
+    const rows = allRows.slice(first, last).map((row, i) => {
+      const index = first + i;
+      const active = index === sel;
+      return {
+        ...row, selected: String(active),
+        bg: active ? '#2A1520' : 'transparent', ink: active ? '#E5937F' : '#2A1520',
+        pick: () => this.select(index)
+      };
+    });
+    const people = swapped ? [data.joaquin, data.martina] : [data.martina, data.joaquin];
+    const legend = people.map((person, i) => ({ color: person.color, labelFull: person.name + (i === 0 ? ', dentro' : ', fuera') }));
+    return {
+      subtitle: synastry ? 'Sinastría / ' + total + ' aspectos' : 'Compuesta / casas Placidus',
+      showLegend: synastry, legend,
+      sinBg: synastry ? '#2A1520' : 'transparent', sinInk: synastry ? '#E5937F' : '#2A1520',
+      compBg: synastry ? 'transparent' : '#2A1520', compInk: synastry ? '#2A1520' : '#E5937F',
+      swapBg: synastry && swapped ? '#2A1520' : 'transparent', swapInk: synastry && swapped ? '#E5937F' : '#2A1520',
+      wheelLabel: synastry ? 'Rueda de sinastría. ' + legend.map(person => person.labelFull).join('. ') : 'Rueda de la carta compuesta',
+      scoresLabel: synastry ? 'Balance de aspectos' : 'Balance de elementos',
+      listLabel: synastry ? 'Aspectos de sinastría' : 'Posiciones de la carta compuesta',
+      sinPressed: String(synastry), compPressed: String(!synastry), swapPressed: String(synastry && swapped), swapDisabled: !synastry,
+      selectSin: () => { if (!synastry) this.setState({ mode: 'sin', page: 0, sel: 0 }); },
+      selectComp: () => { if (synastry) this.setState({ mode: 'comp', page: 0, sel: 0 }); },
+      swap: () => { if (synastry) this.setState(state => ({ swapped: !state.swapped })); },
+      prevDisabled, nextDisabled, pageLabel: (first + 1) + '–' + last + ' de ' + total,
+      prevPage: () => { if (!prevDisabled) this.select(first - per); },
+      nextPage: () => { if (!nextDisabled) this.select(last); },
+      scores: (synastry ? data.scores : data.balance).map(score => ({
+        ...score, showIcon: !synastry, border: !synastry && score.label === 'Fuego' ? '1px solid #2A1520' : '0'
+      })),
+      rows, explanation: selected.detail,
+      // En el escritorio, la primera frase va como título y el resto debajo.
+      detailTitle: selected.detail.split('. ')[0],
+      detailText: selected.detail.split('. ').slice(1).join('. '),
+      ...this.wheel(synastry, swapped, selected, allRows, data)
+    };
+  }
+}
+return Object.assign({"id":"vinculos","bg":"#E5937F","ink":"#2A1520","layouts":[{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#E5937F}\na{color:#2A1520}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.chip{transition:background-color .2s,color .2s}\n.chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}\n.chip:disabled{cursor:default;opacity:.5}\n:focus-visible{outline:2px solid #2A1520;outline-offset:2px}\n.dark-focus:focus-visible,[aria-pressed='true']:focus-visible{outline-color:#F2DC8F;outline-offset:-3px}\n.planet-arm:focus-within{z-index:30!important}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;flex:0 0 52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 18px"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:8px;min-height:44px;color:#2A1520;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","sin-marca"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#sin-marca)"],["fill","#2A1520"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;height:44px;box-sizing:border-box;border:1.5px solid #2A1520;font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","chip"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px 0;padding:0 8px;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["class","dark-focus"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px -1.5px -1.5px 0;padding:0 8px;background:#2A1520;color:#E5937F;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-rows:55px 44px 310px 64px 156px 44px minmax(0,1fr)"]],"c":["\n",{"e":"div","a":[["style","padding:3px 18px 0"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:34px;font-weight:400;line-height:.95;letter-spacing:-.05em"]],"c":["Martina y Joaquín"]},"\n",{"e":"p","a":[["style","margin:3px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","subtitle",""]}]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;gap:8px;margin:0 18px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Tipo de carta"],["style","display:flex;flex:1;min-width:0"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectSin"}],["aria-pressed",{"w":"sinPressed"}],["style",{"p":["flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;background:","sinBg",";color:","sinInk",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["Sinastría"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectComp"}],["aria-pressed",{"w":"compPressed"}],["style",{"p":["flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;border-left:0;background:","compBg",";color:","compInk",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["Compuesta"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"swap"}],["disabled",{"w":"swapDisabled"}],["aria-label","Cambiar quién va dentro"],["aria-pressed",{"w":"swapPressed"}],["style",{"p":["display:grid;place-items:center;flex:0 0 44px;box-sizing:border-box;width:44px;height:44px;padding:0;border:1.5px solid #2A1520;background:","swapBg",";color:","swapInk",";cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"]],"c":[]}]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:45px 300px 45px;align-items:center"]],"c":["\n",{"e":"div","a":[["style","display:flex;flex-direction:column;align-items:center;gap:18px"]],"c":["\n",{"if":"showLegend","c":["\n",{"for":"legend","as":"person","c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:5px;writing-mode:vertical-rl;transform:rotate(180deg);font:10px/1 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase"]],"c":[{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:block;width:8px;height:8px;box-sizing:border-box;border:1px solid #4B2D42;border-radius:50%;background:","person.color",""]}]],"c":[]},{"t":["","person.labelFull",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label",{"w":"wheelLabel"}],["style","position:relative;width:300px;height:300px;isolation:isolate;background:#4B2D42;border-radius:50%"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","300"],["height","300"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"ringFuegoD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringTierraD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAireD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAguaD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1"]],"c":[]},"\n"]},"\n",{"for":"signs","as":"s","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","s.x","%;top:","s.y","%;transform:translate(-50%,-50%) rotate(","ringCounter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:14px"]}]],"c":[{"t":["","s.glyph",""]}]},"\n"]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","300"],["height","300"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"outerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".16"],["stroke-width","1"]],"c":[]},"\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"innerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".26"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"cuspsD"}],["stroke","#F8E6EE"],["stroke-width","1"],["stroke-opacity",".46"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"axesD"}],["stroke","#F8E6EE"],["stroke-width","2"],["stroke-opacity",".76"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"leadersD"}],["stroke","#F8E6EE"],["stroke-opacity",".7"],["stroke-width","1"]],"c":[]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","300"],["height","300"],["viewBox","0 0 330 330"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}],["fill","none"]],"c":["\n",{"e":"path","a":[["d",{"w":"aspectDim.opposition"}],["stroke","#E5937F"],["stroke-width","2"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.square"}],["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.trine"}],["stroke","#A9C8D8"],["stroke-width","1.6"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.sextile"}],["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.quincunx"}],["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["stroke-linecap","round"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.opposition"}],["stroke","#E5937F"],["stroke-width","2"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.square"}],["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.trine"}],["stroke","#A9C8D8"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.sextile"}],["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.quincunx"}],["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["stroke-linecap","round"]],"c":[]},"\n"]},"\n",{"for":"axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","%;top:","axis.y","%;transform:translate(-50%,-50%);pointer-events:none;background:#4B2D42;color:#F8E6EE;padding:0 2px;font:10px/1 'Space Mono',monospace"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","%;top:","house.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:11px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"planets","as":"p","c":["\n",{"e":"div","a":[["class","planet-arm"],["style",{"p":["position:absolute;inset:0;pointer-events:none;z-index:","p.z",";transform:rotate(","p.rot","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","dark-focus"],["onClick",{"on":"click","w":"p.pick"}],["aria-label",{"w":"p.label"}],["aria-pressed",{"w":"p.selected"}],["style",{"p":["position:absolute;top:50%;left:0;display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(3px * ","p.left"," - 22px),-50%);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:relative;display:grid;place-items:center;width:30px;height:30px;box-sizing:border-box;border:1px solid ","p.border",";border-radius:50%;background:","p.bg",";color:","p.ink",";transform:rotate(","p.counter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["style","font-size:20px"]],"c":[{"t":["","p.glyph",""]}]},"\n",{"e":"span","a":[["style","position:absolute;left:50%;top:calc(100% - 1px);transform:translateX(-50%);pointer-events:none;padding:0 1px;white-space:nowrap;background:#4B2D42;color:#F8E6EE;font:8px/1 'Space Mono',monospace"]],"c":[{"t":["","p.degree","","p.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","display:grid;place-items:center;overflow:hidden;align-self:stretch"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:46px;line-height:.78;color:rgba(42,21,32,.23);white-space:nowrap"]],"c":["VÍNCULOS"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-label",{"w":"scoresLabel"}],["role","group"],["style","display:flex;gap:4px;margin:0 18px"]],"c":["\n",{"for":"scores","as":"score","c":["\n",{"e":"div","a":[["style",{"p":["display:flex;flex:1;min-width:0;box-sizing:border-box;flex-direction:column;justify-content:space-between;height:64px;padding:8px 9px 6px;border:","score.border",";background:","score.bg",";color:","score.ink",""]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:2px"]],"c":["\n",{"e":"span","a":[["style","font:10px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","score.label",""]}]},"\n",{"if":"score.showIcon","c":[{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"score.icon"}]],"c":[]}]}]},"\n"]},"\n",{"e":"span","a":[["style","font:900 40px/.8 'Big Shoulders Display',sans-serif"]],"c":[{"t":["","score.num",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label",{"w":"listLabel"}],["style","margin:0 18px"]],"c":["\n",{"for":"rows","as":"r","c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"r.pick"}],["aria-pressed",{"w":"r.selected"}],["aria-label",{"w":"r.label"}],["style",{"p":["display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;height:52px;box-sizing:border-box;padding:0 10px;border:0;border-bottom:1px solid rgba(42,21,32,.45);background:","r.bg",";color:","r.ink",";font:600 14px/1.2 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"r.icon"}]],"c":[]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:5px;min-width:0"]],"c":[{"e":"span","a":[],"c":[{"t":["","r.leading",""]}]},{"e":"span","a":[["aria-hidden","true"],["class","glyph"],["style","font-size:12px"]],"c":[{"t":["","r.middle",""]}]},{"e":"span","a":[],"c":[{"t":["","r.trailing",""]}]}]},"\n",{"e":"span","a":[["style","justify-self:end;font:11px/1 'Space Mono',monospace;white-space:nowrap"]],"c":[{"t":["","r.orb",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Páginas"],["style","display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 18px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"prevPage"}],["disabled",{"w":"prevDisabled"}],["aria-label","Página anterior"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 25px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["‹"]},"\n",{"e":"span","a":[["aria-live","polite"],["style","justify-self:center;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]],"c":[{"t":["","pageLabel",""]}]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"nextPage"}],["disabled",{"w":"nextDisabled"}],["aria-label","Página siguiente"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 25px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["›"]},"\n"]},"\n",{"e":"p","a":[["aria-live","polite"],["aria-atomic","true"],["style","align-self:start;box-sizing:border-box;margin:0 18px;padding:4px 0 0;color:#2A1520;font:500 13px/1.23 'Inter Tight',system-ui,sans-serif"]],"c":[{"t":["","explanation",""]}]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones"],["style","position:relative;flex:0 0 64px;box-sizing:border-box;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#4B2D42;font-size:12px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["class","dark-focus"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 16h18M5.5 13a5.5 5.5 0 0 1 11 0M11 2v2.5M3 5l2 2m14-2-2 2M6 19h10"]],"c":[]}]},"Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["class","dark-focus"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","11"],["cy","11"],["r","8.5"]],"c":[]},{"e":"path","a":[["d","M11 2.5v5m0 7v5m-8.5-8.5h5m7 0h5"]],"c":[]}]},"Carta"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["aria-current","page"],["class","dark-focus"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:rgba(169,200,216,.13);color:#A9C8D8;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","8"],["cy","11"],["r","5.8"]],"c":[]},{"e":"circle","a":[["cx","14"],["cy","11"],["r","5.8"]],"c":[]}]},"Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["class","dark-focus"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"]],"c":[]}]},"Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["class","dark-focus"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"]],"c":[]}]},"Aprender"]},"\n"]},"\n"]}]},{"w":1280,"h":880,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#E5937F}\na{color:#2A1520}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.chip{transition:background-color .2s,color .2s}\n.chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}\n.chip:disabled{cursor:default;opacity:.5}\n:focus-visible{outline:2px solid #2A1520;outline-offset:2px}\n.dark-focus:focus-visible,[aria-pressed='true']:focus-visible{outline-color:#F2DC8F;outline-offset:-3px}\n.planet-arm:focus-within{z-index:30!important}\n.planet-dot{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .2s}\n.planet-arm button:hover .planet-dot{box-shadow:0 0 0 2px #F8E6EE}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;height:880px;overflow:hidden;display:grid;grid-template-rows:64px 104px minmax(0,1fr);background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;display:flex;align-items:center;gap:24px;margin:0 28px;border-bottom:1px solid rgba(42,21,32,.35)"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:10px;min-height:44px;color:#2A1520;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","26"],["height","26"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","vin-d-marca"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#vin-d-marca)"],["fill","#2A1520"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","chip"],["style","display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #2A1520;color:#2A1520;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["class","dark-focus"],["style","display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #2A1520;border-left:0;background:#2A1520;color:#E5937F;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones de astrología"],["style","display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["class","chip"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#2A1520;text-decoration:none"]],"c":["Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["class","chip"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#2A1520;text-decoration:none"]],"c":["Carta natal"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["aria-current","page"],["class","dark-focus"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#2A1520;color:#E5937F;text-decoration:none"]],"c":["Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["class","chip"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#2A1520;text-decoration:none"]],"c":["Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["class","chip"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#2A1520;text-decoration:none"]],"c":["Aprender"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"div","a":[["style","min-width:0"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em;white-space:nowrap"]],"c":["Martina y Joaquín"]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","subtitle",""]}]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;flex:none;gap:6px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Tipo de carta"],["style","display:flex"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectSin"}],["aria-pressed",{"w":"sinPressed"}],["style",{"p":["min-height:38px;padding:0 14px;border:1.5px solid #2A1520;background:","sinBg",";color:","sinInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["Sinastría"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectComp"}],["aria-pressed",{"w":"compPressed"}],["style",{"p":["min-height:38px;padding:0 14px;border:1.5px solid #2A1520;border-left:0;background:","compBg",";color:","compInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["Compuesta"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"swap"}],["disabled",{"w":"swapDisabled"}],["aria-pressed",{"w":"swapPressed"}],["style",{"p":["display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1.5px solid #2A1520;background:","swapBg",";color:","swapInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","18"],["height","18"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"]],"c":[]}]},"\nCambiar quién va dentro\n"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;display:grid;grid-template-columns:120px 600px minmax(0,1fr);column-gap:30px;padding:24px 28px 0 10px;box-sizing:border-box;min-height:0"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:flex;align-items:center;justify-content:center;height:600px"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);font-family:'Big Shoulders Display',sans-serif;font-size:172px;font-weight:900;line-height:.78;letter-spacing:-.035em;color:#4B2D42;white-space:nowrap"]],"c":["VÍNCULOS"]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;flex-direction:column;align-items:center;gap:20px"]],"c":["\n",{"e":"section","a":[["aria-label",{"w":"wheelLabel"}],["style","position:relative;width:600px;height:600px;isolation:isolate;background:#4B2D42;border-radius:50%"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"ringFuegoD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringTierraD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAireD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAguaD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width",".6"]],"c":[]},"\n"]},"\n",{"for":"signs","as":"s","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","s.x","%;top:","s.y","%;transform:translate(-50%,-50%) rotate(","ringCounter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:24px"]}]],"c":[{"t":["","s.glyph",""]}]},"\n"]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"outerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".16"],["stroke-width",".6"]],"c":[]},"\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"innerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".26"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"cuspsD"}],["stroke","#F8E6EE"],["stroke-width",".6"],["stroke-opacity",".46"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"axesD"}],["stroke","#F8E6EE"],["stroke-width","1.2"],["stroke-opacity",".76"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"leadersD"}],["stroke","#F8E6EE"],["stroke-opacity",".7"],["stroke-width",".6"]],"c":[]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}],["fill","none"]],"c":["\n",{"e":"path","a":[["d",{"w":"aspectDim.opposition"}],["stroke","#E5937F"],["stroke-width","1.3"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.square"}],["stroke","#E5937F"],["stroke-width","1.05"],["stroke-dasharray","4 3.3"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.trine"}],["stroke","#A9C8D8"],["stroke-width","1.05"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.sextile"}],["stroke","#C2D1A9"],["stroke-width",".9"],["stroke-dasharray","2.6 2.6"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.quincunx"}],["stroke","#F1C6DA"],["stroke-width",".8"],["stroke-dasharray",".6 2.6"],["stroke-linecap","round"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.opposition"}],["stroke","#E5937F"],["stroke-width","1.3"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.square"}],["stroke","#E5937F"],["stroke-width","1.05"],["stroke-dasharray","4 3.3"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.trine"}],["stroke","#A9C8D8"],["stroke-width","1.05"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.sextile"}],["stroke","#C2D1A9"],["stroke-width",".9"],["stroke-dasharray","2.6 2.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.quincunx"}],["stroke","#F1C6DA"],["stroke-width",".8"],["stroke-dasharray",".6 2.6"],["stroke-linecap","round"]],"c":[]},"\n"]},"\n",{"for":"axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","%;top:","axis.y","%;transform:translate(-50%,-50%);pointer-events:none;padding:2px 3px;background:#4B2D42;color:#F8E6EE;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","%;top:","house.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:13px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"planets","as":"p","c":["\n",{"e":"div","a":[["class","planet-arm"],["style",{"p":["position:absolute;inset:0;pointer-events:none;z-index:","p.z",";transform:rotate(","p.rot","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","dark-focus"],["onClick",{"on":"click","w":"p.pick"}],["aria-label",{"w":"p.label"}],["aria-pressed",{"w":"p.selected"}],["style",{"p":["position:absolute;top:50%;left:0;display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(6px * ","p.left"," - 24px),-50%);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["class","planet-dot"],["style",{"p":["position:relative;display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1.5px solid ","p.border",";border-radius:50%;background:","p.bg",";color:","p.ink",";transform:rotate(","p.counter","deg)"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["style","font-size:24px"]],"c":[{"t":["","p.glyph",""]}]},"\n",{"e":"span","a":[["style","position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);pointer-events:none;padding:1px 2px;white-space:nowrap;background:#4B2D42;color:#F8E6EE;font:10px/1 'Space Mono',monospace"]],"c":[{"t":["","p.degree","","p.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showLegend","c":["\n",{"e":"div","a":[["style","display:flex;justify-content:center;gap:28px;font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"for":"legend","as":"person","c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:8px"]],"c":[{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:block;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #4B2D42;border-radius:50%;background:","person.color",""]}]],"c":[]},{"t":["","person.labelFull",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"aside","a":[["aria-label","Lectura del vínculo"],["style","min-width:0"]],"c":["\n",{"e":"div","a":[["aria-label",{"w":"scoresLabel"}],["role","group"],["style","display:flex;gap:6px"]],"c":["\n",{"for":"scores","as":"score","c":["\n",{"e":"div","a":[["style",{"p":["display:flex;flex:1;min-width:0;box-sizing:border-box;flex-direction:column;justify-content:space-between;height:96px;padding:12px 12px 10px;border:","score.border",";background:","score.bg",";color:","score.ink",""]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:4px"]],"c":["\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","score.label",""]}]},"\n",{"if":"score.showIcon","c":[{"e":"svg","a":[["aria-hidden","true"],["width","13"],["height","13"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"score.icon"}]],"c":[]}]}]},"\n"]},"\n",{"e":"span","a":[["style","font:900 60px/.8 'Big Shoulders Display',sans-serif"]],"c":[{"t":["","score.num",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-live","polite"],["aria-atomic","true"],["style","height:150px;box-sizing:border-box;margin-top:18px;padding-top:14px;border-top:1.5px solid #2A1520;overflow:hidden"]],"c":["\n",{"e":"h2","a":[["style","margin:0;font-size:26px;line-height:1.05;font-weight:400;letter-spacing:-.035em"]],"c":[{"t":["","detailTitle",""]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font-size:16px;line-height:1.3"]],"c":[{"t":["","detailText",""]}]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","vin-d-lista"],["style","margin-top:6px"]],"c":["\n",{"e":"h2","a":[["id","vin-d-lista"],["style","margin:0 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","listLabel",""]}]},"\n",{"e":"div","a":[["style","height:321px;box-sizing:border-box;border-top:1px solid rgba(42,21,32,.45)"]],"c":["\n",{"for":"rows","as":"r","c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"r.pick"}],["aria-pressed",{"w":"r.selected"}],["aria-label",{"w":"r.label"}],["style",{"p":["display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:40px;box-sizing:border-box;padding:0 10px;border:0;border-bottom:1px solid rgba(42,21,32,.45);background:","r.bg",";color:","r.ink",";font:500 15px/1.2 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"r.icon"}]],"c":[]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"]],"c":[{"e":"span","a":[],"c":[{"t":["","r.leading",""]}]},{"e":"span","a":[["aria-hidden","true"],["class","glyph"],["style","font-size:13px"]],"c":[{"t":["","r.middle",""]}]},{"e":"span","a":[],"c":[{"t":["","r.trailing",""]}]}]},"\n",{"e":"span","a":[["style","justify-self:end;font:11px/1 'Space Mono',monospace;white-space:nowrap"]],"c":[{"t":["","r.orb",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Páginas"],["style","display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:4px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"prevPage"}],["disabled",{"w":"prevDisabled"}],["aria-label","Página anterior"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 26px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["‹"]},"\n",{"e":"span","a":[["aria-live","polite"],["style","justify-self:center;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]],"c":[{"t":["","pageLabel",""]}]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"nextPage"}],["disabled",{"w":"nextDisabled"}],["aria-label","Página siguiente"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 26px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["›"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]}]}]}, {
+  Logic: Component
+});
+})();
+
+ASTRO_BOARDS["biblioteca"] = (function () {
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'signos',
+      sel: {
+        signos: 0,
+        planetas: 'sun',
+        casas: 1,
+        aspectos: 'trine',
+        elem: { kind: 'element', id: 'fuego' },
+        rueda: 0
+      }
+    };
+  }
+
+  static makeAstroEngine() { return makeAstro(); }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  today() {
+    if (!this._today) {
+      const astro = this.astro();
+      const date = new Date();
+      const positions = astro.positions(date);
+      this._today = { positions, aspects: astro.aspects(Object.values(positions)) };
+    }
+    return this._today;
+  }
+
+  select(tab, value) {
+    this.setState(state => ({ sel: { ...state.sel, [tab]: value } }));
+  }
+
+  openSign(index) {
+    this.setState(state => ({ tab: 'signos', sel: { ...state.sel, signos: index } }));
+  }
+
+  capitalize(value) {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  wordStyle(text) {
+    // Advances in em for the display capitals, with a separate cross-axis fit for the word column.
+    const widths = {
+      A: .43, C: .41, D: .45, E: .36, G: .44, I: .19, L: .34,
+      M: .57, N: .46, O: .45, P: .40, R: .43, S: .40, T: .38, U: .44
+    };
+    const advance = Array.from(text).reduce((sum, letter) => sum + widths[letter], 0);
+    const size = Math.round(944 / advance);
+    return { text, size, scale: Math.min(1, 163 / (size * .78)).toFixed(3) };
+  }
+
+  cards() {
+    const raw = {
+      aries: ['IV', 'El Emperador', 'img/m04.jpg'],
+      tauro: ['V', 'El Hierofante', 'img/m05.jpg'],
+      geminis: ['VI', 'Los Enamorados', 'img/m06.jpg'],
+      cancer: ['VII', 'El Carro', 'img/m07.jpg'],
+      leo: ['VIII', 'La Fuerza', 'img/m08.jpg'],
+      virgo: ['IX', 'El Ermitaño', 'img/m09.jpg'],
+      libra: ['XI', 'La Justicia', 'img/m11.jpg'],
+      escorpio: ['XIII', 'La Muerte', 'img/m13.jpg'],
+      sagitario: ['XIV', 'La Templanza', 'img/m14.jpg'],
+      capricornio: ['XV', 'El Diablo', 'img/m15.jpg'],
+      acuario: ['XVII', 'La Estrella', 'img/m17.jpg'],
+      piscis: ['XVIII', 'La Luna', 'img/m18.jpg'],
+      sun: ['XIX', 'El Sol', 'img/m19.jpg'],
+      moon: ['II', 'La Sacerdotisa', 'img/m02.jpg'],
+      mercury: ['I', 'El Mago', 'img/m01.jpg'],
+      venus: ['III', 'La Emperatriz', 'img/m03.jpg'],
+      mars: ['XVI', 'La Torre', 'img/m16.jpg'],
+      jupiter: ['X', 'La Rueda de la Fortuna', 'img/m10.jpg'],
+      saturn: ['XXI', 'El Mundo', 'img/m21.jpg'],
+      uranus: ['0', 'El Loco', 'img/m00.jpg'],
+      neptune: ['XII', 'El Colgado', 'img/m12.jpg'],
+      pluto: ['XX', 'El Juicio', 'img/m20.jpg']
+    };
+    return Object.fromEntries(Object.entries(raw).map(([id, [number, name, blob]]) =>
+      [id, { caption: number + ' · ' + name, img: '' + blob, label: 'Arcano mayor' }]
+    ));
+  }
+
+  elements() {
+    const notes = this.elementNotes();
+    return [
+      ['fuego', 'Fuego', '#E5937F', 'M6 1.5L11 10.5H1Z', 'el fuego'],
+      ['tierra', 'Tierra', '#C2D1A9', 'M1 1.5h10L6 10.5ZM3.2 5h5.6', 'la tierra'],
+      ['aire', 'Aire', '#F2DC8F', 'M6 1.5L11 10.5H1ZM2.8 7h6.4', 'el aire'],
+      ['agua', 'Agua', '#A9C8D8', 'M1 1.5h10L6 10.5Z', 'el agua']
+    ].map(([id, label, color, mark, withArticle]) => ({
+      id, label, color, mark, text: notes[id].text,
+      suitLine: 'En el tarot, ' + withArticle + ' es el palo de ' + notes[id].suit + '.'
+    }));
+  }
+
+  signCatalog(astro, elements, bodies, cards) {
+    const notes = this.signNotes();
+    return astro.SIGNS.map(sign => {
+      const element = elements.find(item => item.id === sign.element);
+      const ruler = bodies[sign.ruler];
+      const traditional = bodies[sign.rulerTrad];
+      const [light, shadow] = notes[sign.i];
+      return {
+        ...sign, light, shadow, color: element.color, mark: element.mark, card: cards[sign.id],
+        kind: element.label + ' · ' + sign.modality,
+        rulerName: ruler.name,
+        rulerGlyph: ruler.glyph,
+        hasTraditional: sign.rulerTrad !== sign.ruler,
+        traditionalName: traditional.name,
+        traditionalGlyph: traditional.glyph,
+        keywordLine: this.capitalize(sign.keywords.join(' · ')),
+        tags: [
+          { label: element.label, bg: element.color },
+          { label: sign.modality, bg: 'transparent' },
+          { label: sign.polarity, bg: 'transparent' }
+        ]
+      };
+    });
+  }
+
+  planetCatalog(astro, signs, positions, cards) {
+    const functions = this.planetFunctions();
+    return astro.BODIES.map(body => {
+      const current = positions[body.id];
+      const sign = signs[current.sign];
+      const isNode = body.id === 'node';
+      const modern = signs.filter(sign => sign.ruler === body.id).map(sign => sign.name);
+      const traditional = signs.filter(sign => sign.rulerTrad === body.id && sign.ruler !== body.id).map(sign => sign.name);
+      const extra = traditional.length ? ' (y ' + traditional.join(' y ') + ' en la tradición)' : '';
+      return {
+        ...body, sign: current.sign, retro: current.retro,
+        card: isNode ? { ...sign.card, label: 'Arcano de ' + sign.name } : cards[body.id],
+        position: current.deg + '° ' + sign.name,
+        motion: isNode ? 'Nodo medio' : (current.retro ? 'Retrógrado' : 'Directo'),
+        rules: modern.length ? 'Rige ' + modern.join(' y ') + extra : 'Punto orbital de la Luna',
+        functionLabel: this.capitalize(functions[body.id]) + '.'
+      };
+    });
+  }
+
+  aspectDiagram(angle, color, width, dash) {
+    const x1 = 9;
+    const y1 = 45;
+    const radians = angle * Math.PI / 180;
+    const x2 = Number((45 - 36 * Math.cos(radians)).toFixed(2));
+    const y2 = Number((45 + 36 * Math.sin(radians)).toFixed(2));
+    const path = angle === 0 ? 'M10.2 35.7A36 36 0 0 0 10.2 54.3'
+      : 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
+    return { x1, y1, x2, y2, color, width, dash, path };
+  }
+
+  aspectCatalog(astro, today, bodies) {
+    const notes = this.aspectNotes();
+    const lines = {
+      conjunction: ['#F8E6EE', 1.6, 'none', 'M10 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM9 5l3-3'],
+      sextile: ['#C2D1A9', 1.4, '4 4', 'M7 1.5v11M2.2 4.25l9.6 5.5M2.2 9.75l9.6-5.5'],
+      square: ['#E5937F', 1.6, '6 5', 'M2.5 2.5h9v9h-9Z'],
+      trine: ['#A9C8D8', 1.6, 'none', 'M7 2l5.2 9.5H1.8Z'],
+      quincunx: ['#F1C6DA', 1.2, '1 4', 'M2 8h10M4 4l3 4 3-4M7 8v4'],
+      opposition: ['#E5937F', 2, 'none', 'M5.5 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM12.5 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM5.5 7h3']
+    };
+    const natureColors = { armónico: '#C2D1A9', tenso: '#E5937F', neutro: 'transparent', ajuste: '#F1C6DA' };
+    const order = ['trine', 'conjunction', 'sextile', 'square', 'opposition', 'quincunx'];
+    return order.map(id => {
+      const aspect = astro.ASPECTS.find(item => item.id === id);
+      const [verb, example] = notes[id];
+      const [color, width, dash, icon] = lines[id];
+      const neutral = aspect.nature === 'neutro';
+      const matching = today.filter(hit => hit.type === id);
+      const pairs = matching.map(hit => ({
+        label: bodies[hit.a].name + ' · ' + bodies[hit.b].name + ' · '
+          + hit.orb.toFixed(1).replace('.', ',') + '° de orbe'
+      }));
+      const first = matching[0];
+      const related = first && [bodies[first.a], bodies[first.b]].find(body => body.id !== 'node');
+      return {
+        ...aspect, icon, example, pairs,
+        diagram: this.aspectDiagram(aspect.angle, color, width, dash),
+        measure: aspect.angle + '° · orbe ' + String(aspect.orb).replace('.', ',') + '°',
+        natureBg: natureColors[aspect.nature],
+        natureFg: neutral ? '#F8E6EE' : '#2A1520',
+        natureBorder: neutral ? '#F8E6EE' : 'transparent',
+        sentence: 'Dos planetas en ' + aspect.name.toLowerCase() + ' ' + verb + '.',
+        card: related && { ...related.card, label: 'Arcano de ' + related.name }
+      };
+    });
+  }
+
+  catalog() {
+    if (!this._catalog) {
+      const astro = this.astro();
+      const today = this.today();
+      const cards = this.cards();
+      const elements = this.elements();
+      const modalities = Object.entries(this.modalityNotes()).map(([id, text]) =>
+        ({ id, label: this.capitalize(id), text })
+      );
+      const bodyMetadata = Object.fromEntries(astro.BODIES.map(body => [body.id, body]));
+      const signs = this.signCatalog(astro, elements, bodyMetadata, cards);
+      const planets = this.planetCatalog(astro, signs, today.positions, cards);
+      const planetsById = Object.fromEntries(planets.map(body => [body.id, body]));
+      const houses = this.houseNotes().map(([area, keywords, reading], index) => ({
+        area, title: this.capitalize(area), keywords, reading, number: index + 1,
+        type: ['Angular', 'Sucedente', 'Cadente'][index % 3], sign: signs[index]
+      }));
+      this._catalog = {
+        signs, planets, planetsById, houses, elements, modalities,
+        aspects: this.aspectCatalog(astro, today.aspects, planetsById)
+      };
+    }
+    return this._catalog;
+  }
+
+  chip(on) {
+    return {
+      pressed: String(on),
+      bg: on ? '#A9C8D8' : 'transparent',
+      fg: on ? '#4B2D42' : '#F8E6EE'
+    };
+  }
+
+  tile(tab, value, color = 'light') {
+    const on = this.state.sel[tab] === value;
+    return {
+      className: on ? 'b-tile b-selected-' + color : 'b-tile',
+      pressed: String(on),
+      pick: () => this.select(tab, value)
+    };
+  }
+
+  matrix(data, selection) {
+    const selected = (kind, id) => selection.kind === kind && selection.id === id;
+    const header = (item, kind) => ({
+      ...item, ...this.chip(selected(kind, item.id)),
+      pick: () => this.select('elem', { kind, id: item.id })
+    });
+    const elementHeaders = data.elements.map(item => header(item, 'element'));
+    const matrixRows = data.modalities.map(modality => ({
+      ...header(modality, 'modality'),
+      cells: data.elements.map(element => {
+        const sign = data.signs.find(item => item.element === element.id && item.modality === modality.id);
+        const on = selected('element', element.id) || selected('modality', modality.id);
+        return {
+          ...sign, opacity: on ? 1 : .35, fg: on ? '#2A1520' : '#F8E6EE',
+          pick: () => this.openSign(sign.i)
+        };
+      })
+    }));
+    return { elementHeaders, matrixRows };
+  }
+
+  skyForSigns(signs, data, signPanel = false) {
+    const bodies = data.planets.filter(body => signs.some(sign => sign.i === body.sign)).map(body => ({
+      glyph: body.glyph,
+      label: body.name + ' · ' + body.position + (body.retro ? ' · retrógrado' : '')
+    }));
+    let label = 'Hoy, en estos signos';
+    if (signs.length === 1) {
+      const name = signs[0].name;
+      label = bodies.length ? (signPanel ? 'Hoy pasan por aquí:' : 'Hoy, en ' + name)
+        : 'Hoy no hay planetas en ' + name + '.';
+    }
+    return { label, bodies, hasBodies: bodies.length > 0, hasPairs: false };
+  }
+
+  detailFor(tab, sel, data) {
+    let detail;
+    switch (tab) {
+      case 'signos': {
+        const sign = data.signs[sel.signos];
+        detail = { key: sign.id, title: sign.name, glyph: sign.glyph, sign,
+          card: sign.card, sky: this.skyForSigns([sign], data, true) };
+        break;
+      }
+      case 'planetas': {
+        const planet = data.planetsById[sel.planetas];
+        detail = { key: planet.id, title: planet.name, glyph: planet.glyph, planet, card: planet.card };
+        break;
+      }
+      case 'casas': {
+        const house = data.houses[sel.casas - 1];
+        const sign = house.sign;
+        detail = { key: house.number, title: house.title, house, sign,
+          card: { ...sign.card, label: 'Arcano de ' + sign.name }, sky: this.skyForSigns([sign], data) };
+        break;
+      }
+      case 'aspectos': {
+        const aspect = data.aspects.find(item => item.id === sel.aspectos);
+        const sky = {
+          label: aspect.pairs.length ? 'Hoy, dentro del orbe' : 'Hoy no se forma este aspecto.',
+          hasBodies: false, hasPairs: aspect.pairs.length > 0, pairs: aspect.pairs
+        };
+        detail = { key: aspect.id, title: aspect.name, aspect, card: aspect.card, sky };
+        break;
+      }
+      case 'elem': {
+        const { kind, id } = sel.elem;
+        const isElement = kind === 'element';
+        const group = (isElement ? data.elements : data.modalities).find(item => item.id === id);
+        const signs = data.signs.filter(sign => sign[kind] === id);
+        const entries = signs.map(sign => ({ ...sign, pick: () => this.openSign(sign.i) }));
+        detail = { key: id, title: group.label, matrix: { ...group, hasSuit: isElement, signs: entries },
+          sky: this.skyForSigns(signs, data) };
+        break;
+      }
+      case 'rueda': {
+        const house = data.houses[sel.rueda];
+        const sign = house.sign;
+        const title = sign.name + ' · casa ' + house.number;
+        const topic = house.area.startsWith('el ') ? 'del ' + house.area.slice(3) : 'de ' + house.area;
+        const wheelSentence = sign.name + ' y la casa ' + house.number + ' hablan ' + topic
+          + ' (' + house.keywords + '). ' + this.Art(sign.rulerName) + ' rige ' + sign.name + '.';
+        detail = { key: house.number, title, glyph: sign.glyph, sign, wheelSentence,
+          card: { ...sign.card, label: 'Arcano de ' + sign.name }, sky: this.skyForSigns([sign], data) };
+        break;
+      }
+    }
+    return {
+      ...detail,
+      key: tab + '-' + detail.key,
+      showGlyph: Boolean(detail.glyph),
+      hasCard: Boolean(detail.card),
+      hasSky: Boolean(detail.sky),
+      announcement: detail.planet ? detail.title + '. Hoy, ' + detail.planet.position + '. ' + detail.planet.motion + '.'
+        : detail.house ? 'Casa ' + detail.house.number + '. ' + detail.title : detail.title
+    };
+  }
+
+  renderVals() {
+    const { tab, sel } = this.state;
+    const data = this.catalog();
+    const definitions = [
+      ['signos', 'Signos', 'SIGNOS'], ['planetas', 'Planetas', 'PLANETAS'],
+      ['casas', 'Casas', 'CASAS'], ['aspectos', 'Aspectos', 'ASPECTOS'],
+      ['elem', 'Elementos y modalidades', 'ELEMENTOS'], ['rueda', 'Rueda', 'RUEDA']
+    ];
+    const tabs = definitions.map(([id, label]) => ({
+      label, ...this.chip(id === tab), pick: () => this.setState({ tab: id })
+    }));
+    const word = this.wordStyle(definitions.find(([id]) => id === tab)[2]);
+    return {
+      tabs, word,
+      showSigns: tab === 'signos', showPlanets: tab === 'planetas', showHouses: tab === 'casas',
+      showAspects: tab === 'aspectos', showMatrix: tab === 'elem', showWheel: tab === 'rueda',
+      signTiles: data.signs.map(sign => ({ ...sign, ...this.tile('signos', sign.i, 'ink') })),
+      planetTiles: data.planets.map(planet => ({ ...planet, ...this.tile('planetas', planet.id) })),
+      houseTiles: data.houses.map(house => ({ ...house, ...this.tile('casas', house.number) })),
+      aspectTiles: data.aspects.map(aspect => ({ ...aspect, ...this.tile('aspectos', aspect.id) })),
+      ...this.matrix(data, sel.elem),
+      wheel: tab === 'rueda' ? this.referenceWheel(data.signs, sel.rueda, index => this.select('rueda', index)) : {},
+      detail: this.detailFor(tab, sel, data)
+    };
+  }
+  signNotes() {
+    return [
+      ['Te animas a dar el primer paso cuando algo te importa.', 'Con la prisa, puedes decidir antes de escuchar.'],
+      ['Creas estabilidad con los pequeños cuidados de cada día.', 'A veces sostienes una costumbre que ya dejó de darte calma.'],
+      ['Tus preguntas abren conversaciones que acercan a la gente.', 'Si saltas de tema muy pronto, puedes dejar a alguien con ganas de hablar.'],
+      ['Recuerdas los detalles que hacen que alguien se sienta en casa.', 'Cuando algo te hiere, puedes cerrarte antes de pedir apoyo.'],
+      ['Compartes tu entusiasmo y haces sitio para que otros brillen.', 'Si necesitas que te miren, te cuesta disfrutar lo que haces a solas.'],
+      ['Ves el detalle que facilita el día de alguien.', 'Puedes seguir corrigiéndote cuando ya es hora de descansar.'],
+      ['Escuchas a cada parte y encuentras un acuerdo que se puede cuidar.', 'Por evitar el roce, puedes dejar para después lo que tú quieres.'],
+      ['Te atreves a hablar de lo que duele y acompañas cambios difíciles.', 'Si te sientes vulnerable, puedes intentar controlarlo todo.'],
+      ['Tu curiosidad te lleva a lugares e ideas que te ensanchan la vida.', 'Puedes prometer más de lo que cabe en tu tiempo.'],
+      ['Le das tiempo a lo importante y cumples lo que prometes.', 'Puedes exigirte resultados incluso cuando necesitas una pausa.'],
+      ['Imaginas otras formas de hacer las cosas y reúnes a gente para probarlas.', 'Cuando te incomodas, puedes tomar distancia sin decir qué necesitas.'],
+      ['Captas lo que alguien siente y le haces sitio con ternura.', 'Puedes cargar con penas ajenas hasta que te cuesta reconocer las tuyas.']
+    ];
+  }
+
+  houseNotes() {
+    return [
+      ['la identidad y el cuerpo', 'cómo empiezas las cosas', 'Mira cómo se nota el planeta en tu cuerpo y en la manera de dar el primer paso.'],
+      ['el dinero y lo que valoras', 'recursos propios', 'Mira cómo el planeta influye en lo que guardas, gastas o eliges cuidar.'],
+      ['la comunicación y el entorno cercano', 'hermanos, vecinos, estudios básicos', 'Escucha cómo se expresa el planeta en tus conversaciones y en lo que aprendes a diario.'],
+      ['el hogar y las raíces', 'familia, lo íntimo', 'Busca al planeta en cómo creas hogar y en lo que guardas para tu intimidad.'],
+      ['la creatividad y el placer', 'romance, juego, hijos', 'Observa cómo aparece el planeta cuando juegas, creas o te enamoras.'],
+      ['la rutina y la salud', 'trabajo diario, hábitos', 'Fíjate en cómo el planeta toma forma en tu trabajo diario y en el cuidado del cuerpo.'],
+      ['la pareja y los socios', 'contratos, el otro', 'Mira qué papel toma el planeta cuando haces acuerdos y compartes decisiones.'],
+      ['la intimidad y las crisis', 'lo compartido, herencias', 'Observa cómo aparece el planeta al confiar en alguien o compartir recursos.'],
+      ['los viajes y las creencias', 'estudios superiores, filosofía', 'Busca al planeta en las preguntas que te llevan a estudiar, viajar o revisar tus creencias.'],
+      ['la vocación y la imagen pública', 'carrera, reputación', 'Mira cómo te ayuda el planeta a asumir responsabilidades y hacer visible tu trabajo.'],
+      ['las amistades y los proyectos', 'grupos, futuro', 'Fíjate en qué aporta el planeta a tus amistades y a los planes que haces en grupo.'],
+      ['lo oculto y el descanso', 'inconsciente, retiro', 'Atiende a cómo aparece el planeta en tus sueños y en tus ratos de soledad.']
+    ];
+  }
+
+  aspectNotes() {
+    return {
+      conjunction: ['funden su energía', 'El Sol en conjunción con Mercurio: tus ideas llevan tu sello personal.'],
+      opposition: ['tiran hacia lados opuestos y piden equilibrio', 'La Luna en oposición con Saturno: buscas tiempo para cuidarte entre tus compromisos.'],
+      square: ['chocan y te obligan a moverte', 'Marte en cuadratura con Mercurio: un impulso por responder te pide elegir bien las palabras.'],
+      trine: ['fluyen juntos sin esfuerzo', 'El Sol en trígono con la Luna: lo que quieres y lo que necesitas van juntos.'],
+      sextile: ['se ayudan si les das una oportunidad', 'Venus en sextil con Júpiter: una invitación tuya puede abrir una amistad.'],
+      quincunx: ['piden ajustes constantes', 'La Luna en quincuncio con Venus: vas ajustando cuánto espacio necesitas cuando compartes tu tiempo.']
+    };
+  }
+
+  elementNotes() {
+    return {
+      fuego: { text: 'El fuego te impulsa a actuar cuando algo te entusiasma. Lo reconoces en las ganas de empezar y en el valor de probar.', suit: 'Bastos' },
+      tierra: { text: 'La tierra te ayuda a darle forma a lo que imaginas. La reconoces en el cuidado de tu cuerpo, tus recursos y tus hábitos.', suit: 'Oros' },
+      aire: { text: 'El aire te lleva a preguntar, conversar y conectar ideas. Lo reconoces cuando escuchar otra mirada cambia la tuya.', suit: 'Espadas' },
+      agua: { text: 'El agua te acerca a lo que sientes y a lo que recuerdas. La reconoces cuando algo pequeño te toca o te despierta ganas de cuidar.', suit: 'Copas' }
+    };
+  }
+
+  modalityNotes() {
+    return {
+      cardinal: 'La modalidad cardinal abre camino y pone algo en marcha. La reconoces cuando tomas la iniciativa y das el primer paso.',
+      fija: 'La modalidad fija sostiene lo que ya tomó forma. La reconoces cuando cuidas un compromiso y le das tiempo para crecer.',
+      mutable: 'La modalidad mutable se adapta cuando cambian las circunstancias. La reconoces cuando ajustas el rumbo y aprovechas lo que aprendiste.'
+    };
+  }
+
+  planetFunctions() {
+    return {
+      sun: 'tu identidad y lo que te da energía',
+      moon: 'tus emociones y lo que necesitas para sentirte a salvo',
+      mercury: 'tu forma de pensar y de comunicar',
+      venus: 'cómo amas, qué disfrutas y qué valoras',
+      mars: 'cómo deseas, actúas y te defiendes',
+      jupiter: 'dónde creces y confías',
+      saturn: 'dónde maduras a fuerza de esfuerzo y límites',
+      uranus: 'dónde buscas libertad y cambios bruscos',
+      neptune: 'dónde sueñas, te inspiras o te confundes',
+      pluto: 'dónde vives transformaciones profundas',
+      node: 'hacia dónde te empuja el crecimiento'
+    };
+  }
+  wheelPoint(lon, radius) {
+    const angle = lon * Math.PI / 180;
+    return {
+      x: Number((300 - radius * Math.cos(angle)).toFixed(3)),
+      y: Number((300 + radius * Math.sin(angle)).toFixed(3))
+    };
+  }
+
+  wheelPathPoint(lon, radius) {
+    const { x, y } = this.wheelPoint(lon, radius);
+    return x + ' ' + y;
+  }
+
+  wheelSegment(start, inner, outer) {
+    const end = start + 30;
+    return 'M ' + this.wheelPathPoint(start, outer)
+      + ' A ' + outer + ' ' + outer + ' 0 0 0 ' + this.wheelPathPoint(end, outer)
+      + ' L ' + this.wheelPathPoint(end, inner)
+      + ' A ' + inner + ' ' + inner + ' 0 0 1 ' + this.wheelPathPoint(start, inner) + ' Z';
+  }
+
+  referenceWheel(signs, selected, pick) {
+    const byElement = { fuego: [], tierra: [], aire: [], agua: [] };
+    const marks = {
+      cardinal: 'M6 1L11 11H1Z',
+      fija: 'M2 2H10V10H2Z',
+      mutable: 'M6 2A4 4 0 1 0 6 10A4 4 0 1 0 6 2Z'
+    };
+    const ticks = [];
+    const cusps = [];
+    const axes = [];
+    for (let lon = 0; lon < 360; lon += 5) {
+      ticks.push('M ' + this.wheelPathPoint(lon, 262) + ' L ' + this.wheelPathPoint(lon, lon % 10 === 0 ? 252 : 257));
+    }
+    const sectors = signs.map((sign, index) => {
+      const start = 30 * index;
+      const middle = start + 15;
+      const number = index + 1;
+      const lines = start % 90 === 0 ? axes : cusps;
+      lines.push('M ' + this.wheelPathPoint(start, 84) + ' L ' + this.wheelPathPoint(start, 264));
+      byElement[sign.element].push(this.wheelSegment(start, 264, 300));
+      return {
+        glyph: sign.glyph,
+        rulerGlyph: sign.rulerGlyph,
+        number,
+        zodiac: this.wheelPoint(middle, 282),
+        ruler: this.wheelPoint(middle, 191),
+        modality: this.wheelPoint(middle, 155),
+        modalityD: marks[sign.modality],
+        house: this.wheelPoint(middle, 112),
+        button: this.wheelPoint(middle, 174),
+        label: sign.name + ', casa ' + number,
+        pressed: String(index === selected),
+        pick: () => pick(index)
+      };
+    });
+    return {
+      fireD: byElement.fuego.join(' '),
+      earthD: byElement.tierra.join(' '),
+      airD: byElement.aire.join(' '),
+      waterD: byElement.agua.join(' '),
+      ticksD: ticks.join(' '),
+      cuspsD: cusps.join(' '),
+      axesD: axes.join(' '),
+      highlightD: this.wheelSegment(30 * selected, 265.5, 298.5),
+      sectors
+    };
+  }
+
+}
+return Object.assign({"id":"biblioteca","bg":"#4B2D42","ink":"#F8E6EE","layouts":[{"w":1280,"h":1040,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#4B2D42}\na{color:#F8E6EE}\na:hover{color:#F2DC8F}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.b-nav:hover{background-color:rgba(248,230,238,.12)}\n.b-chip{transition:background-color .35s cubic-bezier(.2,.8,.2,1),color .35s cubic-bezier(.2,.8,.2,1)}\n.b-chip[aria-pressed=\"false\"]:hover{background-color:rgba(169,200,216,.25)!important}\n.b-tile{transition:translate .35s cubic-bezier(.2,.8,.2,1)}\n.b-tile:hover{translate:0 -6px}\n.b-selected-ink{outline:3px solid #2A1520;outline-offset:-5px}\n.b-selected-light{outline:3px solid #F8E6EE;outline-offset:-5px}\n.b-matrix-cell:hover{outline:2px solid #F8E6EE;outline-offset:-2px}\n.b-wheel-target:hover{background-color:rgba(248,230,238,.12)!important}\n:focus-visible{outline:2px solid #F2DC8F;outline-offset:3px}\n.b-card:focus-visible{outline-color:#2A1520}\n@keyframes b-ficha{from{opacity:.76;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;height:1040px;overflow:hidden;background:#4B2D42;color:#F8E6EE;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;display:flex;align-items:center;gap:24px;height:64px;box-sizing:border-box;padding:10px 28px"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:10px;min-height:44px;color:#F8E6EE;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","26"],["height","26"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","bastro-mk"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#bastro-mk)"],["fill","#F8E6EE"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Tarot y astrología"],["style","display:flex;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #F8E6EE;color:#F8E6EE;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:36px;margin-left:-1.5px;padding:0 14px;border:1.5px solid #F8E6EE;background:#F8E6EE;color:#4B2D42;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones de astrología"],["style","display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Carta natal"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#F8E6EE;color:#4B2D42;text-decoration:none"]],"c":["Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Aprender"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","position:relative;display:grid;grid-template-columns:170px 740px 320px;column-gap:16px;height:976px;box-sizing:border-box;padding-right:18px"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:flex;align-items:center;justify-content:center;overflow:hidden"]],"c":["\n",{"e":"span","a":[["style",{"p":["writing-mode:vertical-rl;transform:rotate(180deg) scaleX(","word.scale",");flex:none;font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-size:","word.size","px;font-weight:900;line-height:.78;color:#E5937F;white-space:nowrap"]}]],"c":[{"t":["","word.text",""]}]},"\n"]},"\n",{"e":"main","a":[["style","min-width:0;padding:24px 0 44px"]],"c":["\n",{"e":"h1","a":[["class","vh"]],"c":["Biblioteca de astrología"]},"\n",{"e":"p","a":[["style","margin:0;max-width:650px;font-size:30px;font-weight:400;line-height:1.05;letter-spacing:-.04em"]],"c":["Signos, planetas, casas y aspectos: lo necesario para leer una carta, y cómo se cruzan con el tarot."]},"\n",{"e":"div","a":[["role","group"],["aria-label","Temas de la biblioteca"],["style","display:flex;flex-wrap:wrap;gap:8px;margin-top:22px"]],"c":["\n",{"for":"tabs","as":"chip","c":["\n",{"e":"button","a":[["type","button"],["class","b-chip"],["onClick",{"on":"click","w":"chip.pick"}],["aria-pressed",{"w":"chip.pressed"}],["style",{"p":["min-height:44px;padding:0 14px;border:1.5px solid #A9C8D8;background:","chip.bg",";color:","chip.fg",";font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"t":["","chip.label",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:20px 0 0;padding:9px 14px;background:#A9C8D8;color:#4B2D42;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase"]],"c":["12 signos / 10 planetas y el nodo / 12 casas / 6 aspectos"]},"\n\n",{"if":"showSigns","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Signos del zodiaco"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px"]],"c":["\n",{"for":"signTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style",{"p":["position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;min-height:190px;box-sizing:border-box;padding:16px;border:0;background:","tile.color",";color:#2A1520;font:inherit;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:60px"]],"c":[{"t":["","tile.glyph",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","position:absolute;right:16px;top:16px;font-size:20px"]],"c":[{"t":["","tile.rulerGlyph",""]}]},"\n",{"e":"span","a":[["style","display:grid;gap:6px"]],"c":["\n",{"e":"span","a":[["style","font-size:22px;font-weight:600;line-height:1;letter-spacing:-.035em"]],"c":[{"t":["","tile.name",""]}]},"\n",{"e":"span","a":[["style","font-family:'Space Mono',monospace;font-size:11px;line-height:1.35"]],"c":[{"t":["","tile.dates",""]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:500;line-height:1.2"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"tile.mark"}]],"c":[]}]},{"t":["","tile.kind",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showPlanets","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Planetas y nodo norte"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px"]],"c":["\n",{"for":"planetTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style","display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:210px;box-sizing:border-box;padding:16px;border:0;background:#2A1520;color:#F8E6EE;font:inherit;text-align:left;cursor:pointer"]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","margin:0 0 4px;font-size:52px;color:#F2DC8F"]],"c":[{"t":["","tile.glyph",""]}]},"\n",{"e":"span","a":[["style","font-size:22px;font-weight:600;line-height:1;letter-spacing:-.035em"]],"c":[{"t":["","tile.name",""]}]},"\n",{"e":"span","a":[["style","font-size:13px;line-height:1.2"]],"c":[{"t":["","tile.rules",""]}]},"\n",{"e":"span","a":[["style","font-size:13px;line-height:1.2"]],"c":[{"t":["Vuelta completa: ","tile.period",""]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:5px;margin-top:auto;padding-top:5px;font-family:'Space Mono',monospace;font-size:11px;line-height:1.25"]],"c":[{"t":["Hoy: ","tile.position",""]},{"if":"tile.retro","c":[{"e":"span","a":[["aria-hidden","true"],["style","padding:1px 4px;background:#F2DC8F;color:#2A1520"]],"c":["R"]},{"e":"span","a":[["class","vh"]],"c":["Retrógrado"]}]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showHouses","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Casas astrológicas"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px"]],"c":["\n",{"for":"houseTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style","position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:210px;box-sizing:border-box;padding:16px;border:1.5px solid #F8E6EE;background:transparent;color:#F8E6EE;font:inherit;text-align:left;cursor:pointer"]],"c":["\n",{"e":"span","a":[["style","font:900 84px/.8 'Big Shoulders Display',sans-serif;color:#E5937F"]],"c":[{"t":["","tile.number",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","position:absolute;right:16px;top:16px;font-size:22px"]],"c":[{"t":["","tile.sign.glyph",""]}]},"\n",{"e":"span","a":[["style","font-size:18px;font-weight:600;line-height:1.05"]],"c":[{"t":["","tile.title",""]}]},"\n",{"e":"span","a":[["style","font-size:13px;line-height:1.2"]],"c":[{"t":["","tile.keywords",""]}]},"\n",{"e":"span","a":[["style","margin-top:auto;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","tile.type",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showAspects","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Aspectos astrológicos"],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px"]],"c":["\n",{"for":"aspectTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style","display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:232px;box-sizing:border-box;padding:16px;border:0;background:#2A1520;color:#F8E6EE;font:inherit;text-align:left;cursor:pointer"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","90"],["height","90"],["viewBox","0 0 90 90"],["fill","none"],["style","display:block"]],"c":["\n",{"e":"circle","a":[["cx","45"],["cy","45"],["r","36"],["stroke","#F8E6EE"],["stroke-opacity",".45"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"tile.diagram.path"}],["stroke",{"w":"tile.diagram.color"}],["stroke-width",{"w":"tile.diagram.width"}],["stroke-dasharray",{"w":"tile.diagram.dash"}],["stroke-linecap","round"]],"c":[]},"\n",{"e":"circle","a":[["cx",{"w":"tile.diagram.x1"}],["cy",{"w":"tile.diagram.y1"}],["r","3"],["fill",{"w":"tile.diagram.color"}]],"c":[]},"\n",{"e":"circle","a":[["cx",{"w":"tile.diagram.x2"}],["cy",{"w":"tile.diagram.y2"}],["r","3"],["fill",{"w":"tile.diagram.color"}]],"c":[]},"\n"]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:8px;font-size:22px;font-weight:600;line-height:1"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"tile.icon"}]],"c":[]}]},{"t":["","tile.name","\n"]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11px"]],"c":["\n",{"e":"span","a":[],"c":[{"t":["","tile.measure",""]}]},"\n",{"e":"span","a":[["style",{"p":["padding:2px 5px;border:1px solid ","tile.natureBorder",";background:","tile.natureBg",";color:","tile.natureFg",""]}]],"c":[{"t":["","tile.nature",""]}]},"\n"]},"\n",{"e":"span","a":[["style","font-size:15px;line-height:1.25"]],"c":[{"t":["","tile.sentence",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showMatrix","c":["\n",{"e":"div","a":[["role","table"],["aria-label","Cruce de elementos y modalidades"],["style","display:grid;gap:8px;margin-top:24px"]],"c":["\n",{"e":"div","a":[["role","row"],["style","display:grid;grid-template-columns:108px repeat(4,minmax(0,1fr));gap:8px"]],"c":["\n",{"e":"div","a":[["role","cell"]],"c":[]},"\n",{"for":"elementHeaders","as":"header","c":["\n",{"e":"div","a":[["role","columnheader"]],"c":["\n",{"e":"button","a":[["type","button"],["class","b-chip"],["onClick",{"on":"click","w":"header.pick"}],["aria-pressed",{"w":"header.pressed"}],["aria-controls","astrology-detail"],["style",{"p":["display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;padding:0 4px;border:1.5px solid #A9C8D8;background:","header.bg",";color:","header.fg",";font:11px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"header.mark"}]],"c":[]}]},{"t":["","header.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"for":"matrixRows","as":"row","c":["\n",{"e":"div","a":[["role","row"],["style","display:grid;grid-template-columns:108px repeat(4,minmax(0,1fr));gap:8px"]],"c":["\n",{"e":"div","a":[["role","rowheader"]],"c":["\n",{"e":"button","a":[["type","button"],["class","b-chip"],["onClick",{"on":"click","w":"row.pick"}],["aria-pressed",{"w":"row.pressed"}],["aria-controls","astrology-detail"],["style",{"p":["width:100%;min-height:48px;padding:0 4px;border:1.5px solid #A9C8D8;background:","row.bg",";color:","row.fg",";font:11px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"t":["","row.label",""]}]},"\n"]},"\n",{"for":"row.cells","as":"cell","c":["\n",{"e":"div","a":[["role","cell"]],"c":["\n",{"e":"button","a":[["type","button"],["class","b-matrix-cell"],["onClick",{"on":"click","w":"cell.pick"}],["aria-controls","astrology-detail"],["style",{"p":["position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:126px;box-sizing:border-box;padding:10px 4px;border:0;background:#2A1520;color:","cell.fg",";font:600 17px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;background:","cell.color",";opacity:","cell.opacity",";transition:opacity .35s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","position:relative;font-size:35px"]],"c":[{"t":["","cell.glyph",""]}]},"\n",{"e":"span","a":[["style","position:relative"]],"c":[{"t":["","cell.name",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showWheel","c":["\n  ",{"e":"div","a":[["role","group"],["aria-label","Rueda de los signos y sus casas naturales"],["style","position:relative;width:600px;height:600px;margin:24px auto 0;border-radius:50%;background:#2A1520"]],"c":["\n    ",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 600 600"],["style","position:absolute;inset:0"]],"c":["\n      ",{"e":"path","a":[["d",{"w":"wheel.fireD"}],["fill","#E5937F"],["stroke","#4B2D42"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.earthD"}],["fill","#C2D1A9"],["stroke","#4B2D42"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.airD"}],["fill","#F2DC8F"],["stroke","#4B2D42"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.waterD"}],["fill","#A9C8D8"],["stroke","#4B2D42"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.cuspsD"}],["fill","none"],["stroke","#F8E6EE"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.axesD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","2"]],"c":[]},"\n      ",{"e":"circle","a":[["cx","300"],["cy","300"],["r","84"],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"]],"c":[]},"\n      ",{"e":"path","a":[["d",{"w":"wheel.highlightD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","3"]],"c":[]},"\n    "]},"\n    ",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;left:58px;top:282px;color:#F8E6EE;font:10px 'Space Mono',monospace;letter-spacing:.14em"]],"c":["ASC"]},"\n    ",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;left:311px;top:57px;color:#F8E6EE;font:10px 'Space Mono',monospace;letter-spacing:.14em"]],"c":["MC"]},"\n    ",{"for":"wheel.sectors","as":"sector","c":["\n      ",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["position:absolute;left:","sector.zodiac.x","px;top:","sector.zodiac.y","px;transform:translate(-50%,-50%);color:#2A1520;font-size:28px;pointer-events:none"]}]],"c":[{"t":["","sector.glyph",""]}]},"\n      ",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["position:absolute;left:","sector.ruler.x","px;top:","sector.ruler.y","px;transform:translate(-50%,-50%);color:#F2DC8F;font-size:25px;pointer-events:none"]}]],"c":[{"t":["","sector.rulerGlyph",""]}]},"\n      ",{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["style",{"p":["position:absolute;left:","sector.modality.x","px;top:","sector.modality.y","px;transform:translate(-50%,-50%);pointer-events:none"]}]],"c":[{"e":"path","a":[["d",{"w":"sector.modalityD"}],["fill","#F8E6EE"]],"c":[]}]},"\n      ",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","sector.house.x","px;top:","sector.house.y","px;transform:translate(-50%,-50%);color:#F8E6EE;font:900 28px/.8 'Big Shoulders Display',sans-serif;pointer-events:none"]}]],"c":[{"t":["","sector.number",""]}]},"\n      ",{"e":"button","a":[["type","button"],["class","b-wheel-target"],["aria-controls","astrology-detail"],["aria-label",{"w":"sector.label"}],["aria-pressed",{"w":"sector.pressed"}],["onClick",{"on":"click","w":"sector.pick"}],["style",{"p":["position:absolute;left:","sector.button.x","px;top:","sector.button.y","px;transform:translate(-50%,-50%);width:64px;height:64px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer"]}]],"c":[]},"\n    "]},"\n  "]},"\n"]},"\n"]},"\n\n",{"e":"aside","a":[["id","astrology-detail"],["aria-label","Ficha de referencia"],["style","align-self:start;min-width:0;margin-top:24px;box-sizing:border-box;padding:24px;background:#F8E6EE;color:#2A1520"]],"c":["\n",{"e":"p","a":[["class","vh"],["role","status"],["aria-live","polite"]],"c":[{"t":["","detail.announcement",""]}]},"\n",{"e":"div","a":[["key",{"w":"detail.key"}],["style","animation:b-ficha .35s cubic-bezier(.2,.8,.2,1);font-size:16px;line-height:1.35"]],"c":["\n",{"if":"detail.showGlyph","c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","display:block;margin-bottom:8px;font-size:80px"]],"c":[{"t":["","detail.glyph",""]}]},"\n"]},"\n",{"if":"showHouses","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style","display:block;margin-bottom:12px;font:900 120px/.8 'Big Shoulders Display',sans-serif;color:#4B2D42"]],"c":[{"t":["","detail.house.number",""]}]},"\n"]},"\n",{"e":"h2","a":[["style","margin:0;font-size:44px;font-weight:400;line-height:.95;letter-spacing:-.05em"]],"c":[{"t":["","detail.title",""]}]},"\n\n",{"if":"showSigns","c":["\n",{"e":"p","a":[["style","margin:8px 0 0;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase"]],"c":[{"t":["","detail.sign.dates",""]}]},"\n",{"e":"div","a":[["style","display:flex;flex-wrap:wrap;gap:5px;margin-top:14px"]],"c":["\n",{"for":"detail.sign.tags","as":"tag","c":["\n",{"e":"span","a":[["style",{"p":["padding:4px 6px;border:1px solid #2A1520;background:","tag.bg",";font:10px 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase"]}]],"c":[{"t":["","tag.label",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;margin:16px 0 0"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:22px"]],"c":[{"t":["","detail.sign.rulerGlyph",""]}]},{"e":"span","a":[],"c":[{"t":["Regente: ","detail.sign.rulerName",""]}]},{"if":"detail.sign.hasTraditional","c":[{"e":"span","a":[["style","display:inline-flex;align-items:baseline;gap:5px"]],"c":["· Tradicional ",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:18px"]],"c":[{"t":["","detail.sign.traditionalGlyph",""]}]},{"t":["","detail.sign.traditionalName",""]}]}]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font-weight:600"]],"c":[{"t":["","detail.sign.keywordLine",""]}]},"\n",{"e":"p","a":[["style","margin:18px 0 0"]],"c":[{"e":"strong","a":[["style","display:block;margin-bottom:2px;font-weight:700"]],"c":["Su luz"]},{"t":["","detail.sign.light",""]}]},"\n",{"e":"p","a":[["style","margin:10px 0 0"]],"c":[{"e":"strong","a":[["style","display:block;margin-bottom:2px;font-weight:700"]],"c":["Su sombra"]},{"t":["","detail.sign.shadow",""]}]},"\n"]},"\n\n",{"if":"showPlanets","c":["\n",{"e":"p","a":[["style","margin:12px 0 0;font-size:20px;line-height:1.2;letter-spacing:-.02em"]],"c":[{"t":["","detail.planet.functionLabel",""]}]},"\n",{"e":"p","a":[["style","margin:16px 0 0"]],"c":[{"t":["","detail.planet.rules",""]}]},"\n",{"e":"p","a":[["style","margin:6px 0 0"]],"c":[{"t":["Vuelta completa: ","detail.planet.period",""]}]},"\n",{"e":"p","a":[["style","margin:18px 0 0;padding-top:14px;border-top:1px solid #2A1520"]],"c":[{"e":"strong","a":[],"c":["Hoy:"]},{"t":[" ","detail.planet.position"," · ","detail.planet.motion",""]}]},"\n"]},"\n\n",{"if":"showHouses","c":["\n",{"e":"p","a":[["style","margin:10px 0 0;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","detail.house.type",""]}]},"\n",{"e":"p","a":[["style","margin:12px 0 0;font-weight:600"]],"c":[{"t":["","detail.house.keywords",""]}]},"\n",{"e":"p","a":[["style","display:flex;align-items:baseline;gap:7px;margin:10px 0 0"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:22px"]],"c":[{"t":["","detail.sign.glyph",""]}]},{"e":"span","a":[],"c":[{"t":["Signo natural: ","detail.sign.name"," · ","detail.sign.rulerName",""]}]}]},"\n",{"e":"p","a":[["style","margin:14px 0 0"]],"c":[{"t":["","detail.house.reading",""]}]},"\n"]},"\n\n",{"if":"showAspects","c":["\n",{"e":"p","a":[["style","display:flex;align-items:center;gap:8px;margin:12px 0 0;font:11px 'Space Mono',monospace"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"detail.aspect.icon"}]],"c":[]}]},{"t":["\n","detail.aspect.measure","\n"]},{"e":"span","a":[["style",{"p":["padding:2px 5px;border:1px solid #2A1520;background:","detail.aspect.natureBg",""]}]],"c":[{"t":["","detail.aspect.nature",""]}]},"\n"]},"\n",{"e":"p","a":[["style","margin:16px 0 0"]],"c":[{"t":["","detail.aspect.sentence",""]}]},"\n",{"e":"p","a":[["style","margin:10px 0 0;font-weight:600"]],"c":[{"t":["","detail.aspect.example",""]}]},"\n"]},"\n\n",{"if":"showMatrix","c":["\n",{"e":"p","a":[["style","margin:14px 0 0"]],"c":[{"t":["","detail.matrix.text",""]}]},"\n",{"if":"detail.matrix.hasSuit","c":["\n",{"e":"p","a":[["style","margin:10px 0 0;font-weight:600"]],"c":[{"t":["","detail.matrix.suitLine",""]}]},"\n"]},"\n",{"e":"ul","a":[["aria-label","Signos y sus arcanos"],["style","display:grid;gap:5px;margin:16px 0 0;padding:0;list-style:none"]],"c":["\n",{"for":"detail.matrix.signs","as":"sign","c":["\n",{"e":"li","a":[],"c":[{"e":"button","a":[["type","button"],["class","b-card"],["onClick",{"on":"click","w":"sign.pick"}],["style","display:flex;align-items:center;gap:7px;width:100%;min-height:36px;padding:4px 0;border:0;border-bottom:1px solid rgba(42,21,32,.3);background:transparent;color:#2A1520;font:inherit;text-align:left;cursor:pointer"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:21px"]],"c":[{"t":["","sign.glyph",""]}]},{"e":"strong","a":[["style","font-weight:600"]],"c":[{"t":["","sign.name",""]}]},{"e":"span","a":[["style","margin-left:auto;text-align:right;font-size:13px"]],"c":[{"t":["","sign.card.caption",""]}]}]}]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showWheel","c":["\n",{"e":"p","a":[["style","display:flex;align-items:baseline;gap:7px;margin:12px 0 0;font-size:18px;font-weight:600"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:24px"]],"c":[{"t":["","detail.sign.rulerGlyph",""]}]},{"t":["Regente: ","detail.sign.rulerName",""]}]},"\n",{"e":"p","a":[["style","margin:12px 0 0"]],"c":[{"t":["","detail.wheelSentence",""]}]},"\n"]},"\n\n",{"if":"detail.hasCard","c":["\n",{"e":"div","a":[["style","margin-top:20px;padding-top:16px;border-top:1px solid #2A1520"]],"c":["\n",{"e":"a","a":[["href","#tarot-biblioteca"],["class","b-card"],["style","display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:14px;color:#2A1520;text-decoration:none"]],"c":["\n",{"e":"img","a":[["src",{"w":"detail.card.img"}],["alt",""],["width","110"],["style","display:block;width:110px;height:auto;aspect-ratio:1/1.72;object-fit:cover;border-radius:4px;box-shadow:0 18px 34px rgba(20,8,16,.45)"]],"c":[]},"\n",{"e":"span","a":[["style","display:grid;gap:6px"]],"c":[{"e":"span","a":[["style","font:10px 'Space Mono',monospace;letter-spacing:.13em;text-transform:uppercase"]],"c":[{"t":["","detail.card.label",""]}]},{"e":"span","a":[["style","font-size:18px;font-weight:600;line-height:1.15"]],"c":[{"t":["","detail.card.caption",""]}]}]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"detail.hasSky","c":["\n",{"e":"div","a":[["aria-live","polite"],["style","margin-top:20px;padding-top:14px;border-top:1px solid #2A1520"]],"c":["\n",{"e":"p","a":[["style","margin:0;font-weight:600"]],"c":[{"t":["","detail.sky.label",""]}]},"\n",{"if":"detail.sky.hasBodies","c":["\n",{"e":"ul","a":[["style","display:grid;gap:5px;margin:8px 0 0;padding:0;list-style:none"]],"c":["\n",{"for":"detail.sky.bodies","as":"body","c":["\n",{"e":"li","a":[["style","display:flex;align-items:baseline;gap:7px;font-size:14px"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","min-width:23px;font-size:22px"]],"c":[{"t":["","body.glyph",""]}]},{"t":["","body.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"detail.sky.hasPairs","c":["\n",{"e":"ul","a":[["style","display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none;font-size:14px"]],"c":["\n",{"for":"detail.sky.pairs","as":"pair","c":["\n",{"e":"li","a":[],"c":[{"t":["","pair.label",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]}]},{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#4B2D42}\na{color:#F8E6EE}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.b-chip{transition:background-color .3s cubic-bezier(.2,.8,.2,1),color .3s cubic-bezier(.2,.8,.2,1)}\n.b-tile{transition:translate .3s cubic-bezier(.2,.8,.2,1)}\n.b-tile:active{translate:0 2px}\n.b-selected-ink{outline:3px solid #2A1520;outline-offset:-5px}\n.b-selected-light{outline:3px solid #F8E6EE;outline-offset:-5px}\n@media (hover:hover){.b-nav:hover{background-color:rgba(248,230,238,.12)}\n.b-chip[aria-pressed=\"false\"]:hover{background-color:rgba(169,200,216,.25)!important}\n.b-matrix-cell:hover{outline:2px solid #F8E6EE;outline-offset:-2px}\n.b-wheel-target:hover{background-color:rgba(248,230,238,.12)!important}\n}\n:focus-visible{outline:2px solid #F2DC8F;outline-offset:3px}\n.b-card:focus-visible{outline-color:#2A1520}\n.nav-dark:focus-visible{outline-offset:-3px}\n.lbl{display:block;font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase}\n@keyframes b-ficha{from{opacity:.76;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;min-height:844px;overflow:clip;display:flex;flex-direction:column;background:#4B2D42;color:#F8E6EE;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;flex:0 0 52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 18px"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:8px;min-height:44px;color:#F8E6EE;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","biblio-m-marca"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#biblio-m-marca)"],["fill","#F8E6EE"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;height:44px;box-sizing:border-box;border:1.5px solid #F8E6EE;font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","b-nav"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px 0;padding:0 8px;color:#F8E6EE;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["aria-current","page"],["class","nav-dark"],["style","display:flex;align-items:center;min-height:44px;margin:-1.5px -1.5px -1.5px 0;padding:0 8px;background:#F8E6EE;color:#4B2D42;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;flex:1 0 auto;padding:4px 18px 30px"]],"c":["\n",{"e":"h1","a":[["class","vh"]],"c":["Biblioteca de astrología"]},"\n",{"e":"p","a":[["aria-hidden","true"],["style","margin:0;font:900 80px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;color:#E5937F;white-space:nowrap"]],"c":[{"t":["","word.text",""]}]},"\n",{"e":"p","a":[["style","margin:14px 0 0;font-size:18px;font-weight:400;line-height:1.15;letter-spacing:-.03em"]],"c":["Signos, planetas, casas y aspectos: lo necesario para leer una carta, y cómo se cruzan con el tarot."]},"\n",{"e":"div","a":[["role","group"],["aria-label","Temas de la biblioteca"],["style","display:flex;flex-wrap:wrap;gap:6px;margin-top:16px"]],"c":["\n",{"for":"tabs","as":"chip","c":["\n",{"e":"button","a":[["type","button"],["class","b-chip"],["onClick",{"on":"click","w":"chip.pick"}],["aria-pressed",{"w":"chip.pressed"}],["style",{"p":["min-height:44px;padding:0 12px;border:1.5px solid #A9C8D8;background:","chip.bg",";color:","chip.fg",";font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"t":["","chip.label",""]}]},"\n"]},"\n"]},"\n\n",{"if":"showSigns","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Signos del zodiaco"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px"]],"c":["\n",{"for":"signTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style",{"p":["position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;min-height:88px;box-sizing:border-box;padding:10px;border:0;background:","tile.color",";color:#2A1520;font:inherit;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:30px"]],"c":[{"t":["","tile.glyph",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","position:absolute;right:9px;top:10px;font-size:13px"]],"c":[{"t":["","tile.rulerGlyph",""]}]},"\n",{"e":"span","a":[["style","font-size:13px;font-weight:600;line-height:1.05;letter-spacing:-.02em"]],"c":[{"t":["","tile.name",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showPlanets","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Planetas y nodo norte"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px"]],"c":["\n",{"for":"planetTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style","position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;min-height:88px;box-sizing:border-box;padding:10px;border:0;background:#2A1520;color:#F8E6EE;font:inherit;text-align:left;cursor:pointer"]],"c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:28px;color:#F2DC8F"]],"c":[{"t":["","tile.glyph",""]}]},"\n",{"if":"tile.retro","c":[{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;right:8px;top:9px;padding:1px 4px;background:#F2DC8F;color:#2A1520;font:10px 'Space Mono',monospace"]],"c":["R"]},{"e":"span","a":[["class","vh"]],"c":["Retrógrado"]}]},"\n",{"e":"span","a":[["style","font-size:13px;font-weight:600;line-height:1.05;letter-spacing:-.02em"]],"c":[{"t":["","tile.name",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showHouses","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Casas astrológicas"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px"]],"c":["\n",{"for":"houseTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style","position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;min-height:88px;box-sizing:border-box;padding:10px;border:1.5px solid #F8E6EE;background:transparent;color:#F8E6EE;font:inherit;text-align:left;cursor:pointer"]],"c":["\n",{"e":"span","a":[["style","font:900 44px/.8 'Big Shoulders Display',sans-serif;color:#E5937F"]],"c":[{"e":"span","a":[["class","vh"]],"c":["Casa "]},{"t":["","tile.number",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","position:absolute;right:9px;top:10px;font-size:15px"]],"c":[{"t":["","tile.sign.glyph",""]}]},"\n",{"e":"span","a":[["style","font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase"]],"c":[{"t":["","tile.type",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showAspects","c":["\n",{"e":"div","a":[["role","group"],["aria-label","Aspectos astrológicos"],["style","display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px"]],"c":["\n",{"for":"aspectTiles","as":"tile","c":["\n",{"e":"button","a":[["type","button"],["class",{"w":"tile.className"}],["onClick",{"on":"click","w":"tile.pick"}],["aria-pressed",{"w":"tile.pressed"}],["aria-controls","astrology-detail"],["style","display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;min-height:124px;box-sizing:border-box;padding:10px;border:0;background:#2A1520;color:#F8E6EE;font:inherit;text-align:left;cursor:pointer"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","54"],["height","54"],["viewBox","0 0 90 90"],["fill","none"],["style","display:block"]],"c":["\n",{"e":"circle","a":[["cx","45"],["cy","45"],["r","36"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1.5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"tile.diagram.path"}],["stroke",{"w":"tile.diagram.color"}],["stroke-dasharray",{"w":"tile.diagram.dash"}],["style",{"p":["stroke-width:calc(","tile.diagram.width","px * 1.5)"]}],["stroke-linecap","round"]],"c":[]},"\n",{"e":"circle","a":[["cx",{"w":"tile.diagram.x1"}],["cy",{"w":"tile.diagram.y1"}],["r","4.5"],["fill",{"w":"tile.diagram.color"}]],"c":[]},"\n",{"e":"circle","a":[["cx",{"w":"tile.diagram.x2"}],["cy",{"w":"tile.diagram.y2"}],["r","4.5"],["fill",{"w":"tile.diagram.color"}]],"c":[]},"\n"]},"\n",{"e":"span","a":[["style","font-size:15px;font-weight:600;line-height:1.05;letter-spacing:-.02em"]],"c":[{"t":["","tile.name",""]}]},"\n",{"e":"span","a":[["style","margin-top:auto;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:-.03em;white-space:nowrap"]],"c":[{"t":["","tile.measure",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showMatrix","c":["\n",{"e":"div","a":[["role","table"],["aria-label","Cruce de elementos y modalidades"],["style","display:grid;gap:10px;margin-top:16px"]],"c":["\n",{"e":"div","a":[["role","row"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"]],"c":["\n",{"e":"div","a":[["role","cell"],["class","vh"]],"c":[]},"\n",{"for":"elementHeaders","as":"header","c":["\n",{"e":"div","a":[["role","columnheader"]],"c":["\n",{"e":"button","a":[["type","button"],["class","b-chip"],["onClick",{"on":"click","w":"header.pick"}],["aria-pressed",{"w":"header.pressed"}],["aria-controls","astrology-detail"],["style",{"p":["display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:50px;padding:0 2px;border:1.5px solid #A9C8D8;background:","header.bg",";color:","header.fg",";font:10px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"header.mark"}]],"c":[]}]},{"t":["","header.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"for":"matrixRows","as":"row","c":["\n",{"e":"div","a":[["role","row"],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"]],"c":["\n",{"e":"div","a":[["role","rowheader"],["style","grid-column:1 / -1"]],"c":["\n",{"e":"button","a":[["type","button"],["class","b-chip"],["onClick",{"on":"click","w":"row.pick"}],["aria-pressed",{"w":"row.pressed"}],["aria-controls","astrology-detail"],["style",{"p":["display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:1.5px solid #A9C8D8;background:","row.bg",";color:","row.fg",";font:11px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":[{"t":["","row.label",""]}]},"\n"]},"\n",{"for":"row.cells","as":"cell","c":["\n",{"e":"div","a":[["role","cell"]],"c":["\n",{"e":"button","a":[["type","button"],["class","b-matrix-cell"],["onClick",{"on":"click","w":"cell.pick"}],["aria-controls","astrology-detail"],["style",{"p":["position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:70px;box-sizing:border-box;padding:6px 2px;border:0;background:#2A1520;color:","cell.fg",";font:600 12px 'Inter Tight',system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;background:","cell.color",";opacity:","cell.opacity",";transition:opacity .35s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","position:relative;font-size:28px"]],"c":[{"t":["","cell.glyph",""]}]},"\n",{"e":"span","a":[["style","position:relative"]],"c":[{"t":["","cell.name",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showWheel","c":["\n",{"e":"div","a":[["style","position:relative;width:354px;height:354px;margin-top:16px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Rueda de los signos y sus casas naturales"],["style","position:absolute;left:0;top:0;width:600px;height:600px;border-radius:50%;background:#2A1520;transform:scale(.59);transform-origin:0 0"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 600 600"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"wheel.fireD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.earthD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.airD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.waterD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.cuspsD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.axesD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","3.2"]],"c":[]},"\n",{"e":"circle","a":[["cx","300"],["cy","300"],["r","84"],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"wheel.highlightD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-width","5"]],"c":[]},"\n"]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;left:56px;top:275px;color:#F8E6EE;font:17px 'Space Mono',monospace;letter-spacing:.1em;pointer-events:none"]],"c":["ASC"]},"\n",{"e":"span","a":[["aria-hidden","true"],["style","position:absolute;left:309px;top:52px;color:#F8E6EE;font:17px 'Space Mono',monospace;letter-spacing:.1em;pointer-events:none"]],"c":["MC"]},"\n",{"for":"wheel.sectors","as":"sector","c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["position:absolute;left:","sector.zodiac.x","px;top:","sector.zodiac.y","px;transform:translate(-50%,-50%);color:#2A1520;font-size:38px;pointer-events:none"]}]],"c":[{"t":["","sector.glyph",""]}]},"\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style",{"p":["position:absolute;left:","sector.ruler.x","px;top:","sector.ruler.y","px;transform:translate(-50%,-50%);color:#F2DC8F;font-size:36px;pointer-events:none"]}]],"c":[{"t":["","sector.rulerGlyph",""]}]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","18"],["height","18"],["viewBox","0 0 12 12"],["style",{"p":["position:absolute;left:","sector.modality.x","px;top:","sector.modality.y","px;transform:translate(-50%,-50%);pointer-events:none"]}]],"c":[{"e":"path","a":[["d",{"w":"sector.modalityD"}],["fill","#F8E6EE"]],"c":[]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","sector.house.x","px;top:","sector.house.y","px;transform:translate(-50%,-50%);color:#F8E6EE;font:900 40px/.8 'Big Shoulders Display',sans-serif;pointer-events:none"]}]],"c":[{"t":["","sector.number",""]}]},"\n",{"e":"span","a":[["aria-hidden","true"],["onClick",{"on":"click","w":"sector.pick"}],["style",{"p":["position:absolute;left:calc(300px + (","sector.button.x","px - 300px) * 1.1207);top:calc(300px + (","sector.button.y","px - 300px) * 1.1207);width:210px;height:161px;transform:translate(-50%,-50%) rotate(atan2(calc(","sector.button.y"," - 300), calc(","sector.button.x"," - 300)));clip-path:polygon(0 35%,100% 0,100% 100%,0 65%);cursor:pointer"]}]],"c":[]},"\n",{"e":"button","a":[["type","button"],["class","b-wheel-target"],["aria-controls","astrology-detail"],["aria-label",{"w":"sector.label"}],["aria-pressed",{"w":"sector.pressed"}],["onClick",{"on":"click","w":"sector.pick"}],["style",{"p":["position:absolute;left:","sector.button.x","px;top:","sector.button.y","px;transform:translate(-50%,-50%);width:84px;height:84px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer"]}]],"c":[]},"\n"]},"\n"]},"\n"]},"\n"]},"\n\n",{"e":"section","a":[["id","astrology-detail"],["aria-label","Ficha de referencia"],["style","margin-top:20px;box-sizing:border-box;padding:20px 18px 22px;background:#F8E6EE;color:#2A1520"]],"c":["\n",{"e":"p","a":[["class","vh"],["role","status"],["aria-live","polite"]],"c":[{"t":["","detail.announcement",""]}]},"\n",{"e":"div","a":[["key",{"w":"detail.key"}],["style","animation:b-ficha .35s cubic-bezier(.2,.8,.2,1);font-size:16px;line-height:1.4"]],"c":["\n",{"if":"detail.showGlyph","c":["\n",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","display:block;margin-bottom:8px;font-size:60px"]],"c":[{"t":["","detail.glyph",""]}]},"\n"]},"\n",{"if":"showHouses","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style","display:block;margin-bottom:10px;font:900 96px/.8 'Big Shoulders Display',sans-serif;color:#4B2D42"]],"c":[{"t":["","detail.house.number",""]}]},"\n"]},"\n",{"e":"h2","a":[["style","margin:0;font-size:36px;font-weight:400;line-height:.98;letter-spacing:-.05em"]],"c":[{"t":["","detail.title",""]}]},"\n\n",{"if":"showSigns","c":["\n",{"e":"p","a":[["style","margin:8px 0 0;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase"]],"c":[{"t":["","detail.sign.dates",""]}]},"\n",{"e":"div","a":[["style","display:flex;flex-wrap:wrap;gap:5px;margin-top:12px"]],"c":["\n",{"for":"detail.sign.tags","as":"tag","c":["\n",{"e":"span","a":[["style",{"p":["padding:4px 6px;border:1px solid #2A1520;background:","tag.bg",";font:10px 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase"]}]],"c":[{"t":["","tag.label",""]}]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;margin:14px 0 0"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:22px"]],"c":[{"t":["","detail.sign.rulerGlyph",""]}]},{"e":"span","a":[],"c":[{"t":["Regente: ","detail.sign.rulerName",""]}]},{"if":"detail.sign.hasTraditional","c":[{"e":"span","a":[["style","display:inline-flex;align-items:baseline;gap:5px"]],"c":["· Tradicional ",{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:18px"]],"c":[{"t":["","detail.sign.traditionalGlyph",""]}]},{"t":["","detail.sign.traditionalName",""]}]}]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font-weight:600"]],"c":[{"t":["","detail.sign.keywordLine",""]}]},"\n",{"e":"p","a":[["style","margin:16px 0 0"]],"c":[{"e":"strong","a":[["style","display:block;margin-bottom:2px;font-weight:700"]],"c":["Su luz"]},{"t":["","detail.sign.light",""]}]},"\n",{"e":"p","a":[["style","margin:10px 0 0"]],"c":[{"e":"strong","a":[["style","display:block;margin-bottom:2px;font-weight:700"]],"c":["Su sombra"]},{"t":["","detail.sign.shadow",""]}]},"\n"]},"\n\n",{"if":"showPlanets","c":["\n",{"e":"p","a":[["style","margin:12px 0 0;font-size:19px;line-height:1.2;letter-spacing:-.02em"]],"c":[{"t":["","detail.planet.functionLabel",""]}]},"\n",{"e":"p","a":[["style","margin:14px 0 0"]],"c":[{"t":["","detail.planet.rules",""]}]},"\n",{"e":"p","a":[["style","margin:6px 0 0"]],"c":[{"t":["Vuelta completa: ","detail.planet.period",""]}]},"\n",{"e":"p","a":[["style","margin:16px 0 0;padding-top:12px;border-top:1px solid #2A1520"]],"c":[{"e":"strong","a":[],"c":["Hoy:"]},{"t":[" ","detail.planet.position"," · ","detail.planet.motion",""]}]},"\n"]},"\n\n",{"if":"showHouses","c":["\n",{"e":"p","a":[["style","margin:10px 0 0;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","detail.house.type",""]}]},"\n",{"e":"p","a":[["style","margin:12px 0 0;font-weight:600"]],"c":[{"t":["","detail.house.keywords",""]}]},"\n",{"e":"p","a":[["style","display:flex;align-items:baseline;gap:7px;margin:10px 0 0"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:22px"]],"c":[{"t":["","detail.sign.glyph",""]}]},{"e":"span","a":[],"c":[{"t":["Signo natural: ","detail.sign.name"," · ","detail.sign.rulerName",""]}]}]},"\n",{"e":"p","a":[["style","margin:14px 0 0"]],"c":[{"t":["","detail.house.reading",""]}]},"\n"]},"\n\n",{"if":"showAspects","c":["\n",{"e":"p","a":[["style","display:flex;align-items:center;gap:8px;margin:12px 0 0;font:11px 'Space Mono',monospace"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"detail.aspect.icon"}]],"c":[]}]},{"t":["\n","detail.aspect.measure","\n"]},{"e":"span","a":[["style",{"p":["padding:2px 5px;border:1px solid #2A1520;background:","detail.aspect.natureBg",""]}]],"c":[{"t":["","detail.aspect.nature",""]}]},"\n"]},"\n",{"e":"p","a":[["style","margin:14px 0 0"]],"c":[{"t":["","detail.aspect.sentence",""]}]},"\n",{"e":"p","a":[["style","margin:10px 0 0;font-weight:600"]],"c":[{"t":["","detail.aspect.example",""]}]},"\n"]},"\n\n",{"if":"showMatrix","c":["\n",{"e":"p","a":[["style","margin:14px 0 0"]],"c":[{"t":["","detail.matrix.text",""]}]},"\n",{"if":"detail.matrix.hasSuit","c":["\n",{"e":"p","a":[["style","margin:10px 0 0;font-weight:600"]],"c":[{"t":["","detail.matrix.suitLine",""]}]},"\n"]},"\n",{"e":"ul","a":[["aria-label","Signos y sus arcanos"],["style","display:grid;gap:2px;margin:14px 0 0;padding:0;list-style:none"]],"c":["\n",{"for":"detail.matrix.signs","as":"sign","c":["\n",{"e":"li","a":[],"c":[{"e":"button","a":[["type","button"],["class","b-card"],["onClick",{"on":"click","w":"sign.pick"}],["style","display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(42,21,32,.3);background:transparent;color:#2A1520;font:inherit;text-align:left;cursor:pointer"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:21px"]],"c":[{"t":["","sign.glyph",""]}]},{"e":"strong","a":[["style","font-weight:600"]],"c":[{"t":["","sign.name",""]}]},{"e":"span","a":[["style","margin-left:auto;text-align:right;font-size:13px"]],"c":[{"t":["","sign.card.caption",""]}]}]}]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"showWheel","c":["\n",{"e":"p","a":[["style","display:flex;align-items:baseline;gap:7px;margin:12px 0 0;font-size:18px;font-weight:600"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:24px"]],"c":[{"t":["","detail.sign.rulerGlyph",""]}]},{"t":["Regente: ","detail.sign.rulerName",""]}]},"\n",{"e":"p","a":[["style","margin:12px 0 0"]],"c":[{"t":["","detail.wheelSentence",""]}]},"\n"]},"\n\n",{"if":"detail.hasCard","c":["\n",{"e":"div","a":[["style","margin-top:18px;padding-top:16px;border-top:1px solid #2A1520"]],"c":["\n",{"e":"a","a":[["href","#tarot-biblioteca"],["class","b-card"],["style","display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:14px;color:#2A1520;text-decoration:none"]],"c":["\n",{"e":"img","a":[["src",{"w":"detail.card.img"}],["alt",""],["width","88"],["style","display:block;width:88px;height:auto;aspect-ratio:1/1.72;object-fit:cover;border-radius:4px;box-shadow:0 14px 28px rgba(20,8,16,.4)"]],"c":[]},"\n",{"e":"span","a":[["style","display:grid;gap:6px"]],"c":[{"e":"span","a":[["style","font:10px 'Space Mono',monospace;letter-spacing:.13em;text-transform:uppercase"]],"c":[{"t":["","detail.card.label",""]}]},{"e":"span","a":[["style","font-size:18px;font-weight:600;line-height:1.15"]],"c":[{"t":["","detail.card.caption",""]}]}]},"\n"]},"\n"]},"\n"]},"\n\n",{"if":"detail.hasSky","c":["\n",{"e":"div","a":[["aria-live","polite"],["style","margin-top:18px;padding-top:14px;border-top:1px solid #2A1520"]],"c":["\n",{"e":"p","a":[["style","margin:0;font-weight:600"]],"c":[{"t":["","detail.sky.label",""]}]},"\n",{"if":"detail.sky.hasBodies","c":["\n",{"e":"ul","a":[["style","display:grid;gap:5px;margin:8px 0 0;padding:0;list-style:none"]],"c":["\n",{"for":"detail.sky.bodies","as":"body","c":["\n",{"e":"li","a":[["style","display:flex;align-items:baseline;gap:7px;font-size:14px"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","min-width:23px;font-size:22px"]],"c":[{"t":["","body.glyph",""]}]},{"t":["","body.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"detail.sky.hasPairs","c":["\n",{"e":"ul","a":[["style","display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none;font-size:14px"]],"c":["\n",{"for":"detail.sky.pairs","as":"pair","c":["\n",{"e":"li","a":[],"c":[{"t":["","pair.label",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones"],["style","position:sticky;bottom:0;z-index:40;flex:0 0 64px;box-sizing:border-box;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#2A1520;font-size:12px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 16h18M5.5 13a5.5 5.5 0 0 1 11 0M11 2v2.5M3 5l2 2m14-2-2 2M6 19h10"]],"c":[]}]},"Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","11"],["cy","11"],["r","8.5"]],"c":[]},{"e":"path","a":[["d","M11 2.5v5m0 7v5m-8.5-8.5h5m7 0h5"]],"c":[]}]},"Carta"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","8"],["cy","11"],["r","5.8"]],"c":[]},{"e":"circle","a":[["cx","14"],["cy","11"],["r","5.8"]],"c":[]}]},"Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["aria-current","page"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:#F8E6EE;color:#4B2D42;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"]],"c":[]}]},"Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["class","nav-dark"],["style","flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"]],"c":[]}]},"Aprender"]},"\n"]},"\n"]}]}]}, {
+  Logic: Component
+});
+})();
+
+ASTRO_BOARDS["aprender"] = (function () {
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lesson: 1, q: 0, answers: [], done: {} };
+  }
+
+  static makeAstroEngine() { return makeAstro(); }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  tarotCards() {
+    const cards = {
+      aries: ['IV', 'El Emperador', 'img/m04.jpg'],
+      tauro: ['V', 'El Hierofante', 'img/m05.jpg'],
+      geminis: ['VI', 'Los Enamorados', 'img/m06.jpg'],
+      cancer: ['VII', 'El Carro', 'img/m07.jpg'],
+      leo: ['VIII', 'La Fuerza', 'img/m08.jpg'],
+      virgo: ['IX', 'El Ermitaño', 'img/m09.jpg'],
+      libra: ['XI', 'La Justicia', 'img/m11.jpg'],
+      escorpio: ['XIII', 'La Muerte', 'img/m13.jpg'],
+      sagitario: ['XIV', 'La Templanza', 'img/m14.jpg'],
+      capricornio: ['XV', 'El Diablo', 'img/m15.jpg'],
+      acuario: ['XVII', 'La Estrella', 'img/m17.jpg'],
+      piscis: ['XVIII', 'La Luna', 'img/m18.jpg'],
+      sun: ['XIX', 'El Sol', 'img/m19.jpg'],
+      moon: ['II', 'La Sacerdotisa', 'img/m02.jpg'],
+      mercury: ['I', 'El Mago', 'img/m01.jpg'],
+      venus: ['III', 'La Emperatriz', 'img/m03.jpg'],
+      mars: ['XVI', 'La Torre', 'img/m16.jpg'],
+      jupiter: ['X', 'La Rueda de la Fortuna', 'img/m10.jpg'],
+      saturn: ['XXI', 'El Mundo', 'img/m21.jpg'],
+      uranus: ['0', 'El Loco', 'img/m00.jpg'],
+      neptune: ['XII', 'El Colgado', 'img/m12.jpg'],
+      pluto: ['XX', 'El Juicio', 'img/m20.jpg']
+    };
+    return Object.fromEntries(Object.entries(cards).map(([id, [number, name, image]]) =>
+      [id, { number, name, image: '' + image }]));
+  }
+
+  houseTopics() {
+    return [
+      ['la identidad y el cuerpo', 'cómo empiezas las cosas'],
+      ['el dinero y lo que valoras', 'los recursos propios'],
+      ['la comunicación y el entorno cercano', 'hermanos, vecinos y estudios básicos'],
+      ['el hogar y las raíces', 'la familia y lo íntimo'],
+      ['la creatividad y el placer', 'el romance, el juego y los hijos'],
+      ['la rutina y la salud', 'el trabajo diario y los hábitos'],
+      ['la pareja y los socios', 'los acuerdos con otras personas'],
+      ['la intimidad y las crisis', 'lo compartido y las herencias'],
+      ['los viajes y las creencias', 'los estudios superiores y la filosofía'],
+      ['la vocación y la imagen pública', 'la carrera y la reputación'],
+      ['las amistades y los proyectos', 'los grupos y el futuro'],
+      ['lo oculto y el descanso', 'el inconsciente y el retiro']
+    ].map(([area, keywords], index) => ({
+      area: { name: area }, number: { name: String(index + 1) },
+      explanation: 'La casa ' + (index + 1) + ' abarca ' + area + '. Sus temas incluyen ' + keywords + '.'
+    }));
+  }
+
+  glyphDescriptions() {
+    return {
+      aries: 'Dos cuernos curvos unidos en la base',
+      tauro: 'Un círculo coronado por dos cuernos',
+      geminis: 'Dos trazos verticales unidos por curvas arriba y abajo',
+      cancer: 'Dos curvas enfrentadas, cada una con un círculo',
+      leo: 'Un círculo pequeño unido a una curva de cola larga',
+      virgo: 'Una eme cuyo extremo se curva hacia dentro',
+      libra: 'Dos líneas horizontales, la de arriba con un arco',
+      escorpio: 'Una eme cuyo último trazo acaba en una flecha',
+      sagitario: 'Una flecha diagonal atravesada por una raya',
+      capricornio: 'Un trazo angular unido a una curva con un lazo',
+      acuario: 'Dos líneas quebradas paralelas',
+      piscis: 'Dos arcos enfrentados unidos por una línea horizontal',
+      sun: 'Un círculo con un punto en el centro',
+      moon: 'Una media luna',
+      mercury: 'Un círculo con cuernos arriba y una cruz abajo',
+      venus: 'Un círculo con una cruz debajo',
+      mars: 'Un círculo con una flecha hacia arriba y a la derecha',
+      jupiter: 'Una curva unida a un trazo en forma de cuatro',
+      saturn: 'Una cruz con una curva que baja hacia la derecha',
+      uranus: 'Una hache estilizada con un círculo debajo',
+      neptune: 'Un tridente con una cruz en el mango',
+      pluto: 'Un monograma con una pe y una ele'
+    };
+  }
+
+  question(prompt, stimulus, answer, choices, explanation, display = {}) {
+    return { prompt, stimulus, answer, choices, explanation, kind: 'word', ...display };
+  }
+
+  lessonData() {
+    if (this._lessons) return this._lessons;
+
+    const { SIGNS, BODIES, ASPECTS } = this.astro();
+    const cards = this.tarotCards();
+    const glyphLabels = this.glyphDescriptions();
+    const elementById = {
+      fuego: { name: 'Fuego', suit: 'Bastos', color: '#E5937F', mark: 'M6 1.5L11 10.5H1Z' },
+      tierra: { name: 'Tierra', suit: 'Oros', color: '#C2D1A9', mark: 'M1 1.5h10L6 10.5ZM3.2 5h5.6' },
+      aire: { name: 'Aire', suit: 'Espadas', color: '#F2DC8F', mark: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
+      agua: { name: 'Agua', suit: 'Copas', color: '#A9C8D8', mark: 'M1 1.5h10L6 10.5Z' }
+    };
+    const elements = Object.values(elementById);
+    const modalities = [...new Set(SIGNS.map(sign => sign.modality))].map(name => ({ name }));
+    const bodies = new Map(BODIES.map(body => [body.id, body]));
+    const planets = BODIES.filter(body => cards[body.id]);
+    const glyphOptions = SIGNS.map(sign => ({ name: sign.glyph, aria: glyphLabels[sign.id] }));
+    const houses = this.houseTopics();
+    const areas = houses.map(house => house.area);
+    const numbers = houses.map(house => house.number);
+    const natures = [...new Set(ASPECTS.map(aspect => aspect.nature))].map(name => ({ name }));
+    const verbs = {
+      conjunction: 'funden su energía',
+      opposition: 'tiran hacia lados opuestos y piden equilibrio',
+      square: 'chocan y te obligan a moverte',
+      trine: 'fluyen juntos sin esfuerzo',
+      sextile: 'se ayudan si les das una oportunidad',
+      quincunx: 'piden ajustes constantes'
+    };
+
+    const signStyle = sign => sign.element + ' (' + elementById[sign.element].suit + ')';
+    const signDetail = sign => {
+      const modern = bodies.get(sign.ruler).name;
+      const traditional = bodies.get(sign.rulerTrad).name;
+      const rulers = modern === traditional ? this.art(modern) : this.art(modern) + ' y, en la tradición, ' + this.art(traditional);
+      return sign.name + ' es de ' + signStyle(sign) + ' y de modalidad ' + sign.modality
+        + '. Lo rige ' + rulers + '. Su carta es ' + cards[sign.id].name + '.';
+    };
+    const planetDetail = body => {
+      const ruled = SIGNS.filter(sign => sign.ruler === body.id).map(sign => sign.name).join(' y ');
+      return this.Art(body.name) + ' rige ' + ruled + ' en la astrología moderna. Su arcano es ' + cards[body.id].name + '.';
+    };
+    const aspectDetail = aspect => {
+      const nature = aspect.nature === 'ajuste' ? 'de ajuste' : aspect.nature;
+      return aspect.name + ' es un aspecto ' + nature + ' de ' + aspect.angle
+        + '°. Los astros ' + verbs[aspect.id] + '.';
+    };
+    const glyph = body => ({ kind: 'glyph', glyphLabel: glyphLabels[body.id], card: cards[body.id] });
+    const question = (...args) => this.question(...args);
+
+    this._lessons = [
+      { name: 'Los signos', pools: [
+        SIGNS.map(sign => question('¿Qué signo es?', sign.glyph, sign, SIGNS, signDetail(sign), glyph(sign))),
+        SIGNS.map(sign => question('¿Cuál es su glifo?', sign.name, glyphOptions[sign.i], glyphOptions,
+          signDetail(sign), { glyphAnswers: true, card: cards[sign.id] })),
+        SIGNS.map(sign => question('¿A qué signo corresponden estas fechas?', sign.dates, sign, SIGNS,
+          sign.name + ' va del ' + sign.dates.replace(' – ', ' al ') + '. Es de ' + signStyle(sign)
+          + '. Su carta es ' + cards[sign.id].name + '.', { card: cards[sign.id] }))
+      ] },
+      { name: 'Elementos y modalidades', pools: [
+        SIGNS.map(sign => question('¿Cuál es su elemento?', sign.name, elementById[sign.element], elements,
+          signDetail(sign), { card: cards[sign.id] })),
+        SIGNS.map(sign => question('¿Cuál es su modalidad?', sign.name,
+          modalities.find(option => option.name === sign.modality), modalities, signDetail(sign),
+          { card: cards[sign.id] })),
+        SIGNS.map(sign => question('¿Qué signo pertenece a este elemento?', elementById[sign.element].name, sign,
+          SIGNS.filter(option => option === sign || option.element !== sign.element), signDetail(sign),
+          { card: cards[sign.id] }))
+      ] },
+      { name: 'Planetas', pools: [
+        planets.map(body => question('¿Qué astro es?', body.glyph, body, planets, planetDetail(body), glyph(body))),
+        SIGNS.map(sign => {
+          const body = bodies.get(sign.ruler);
+          const choices = SIGNS.filter(option => option === sign || option.ruler !== body.id);
+          return question('¿Qué signo rige en la astrología moderna?', body.name, sign, choices, planetDetail(body),
+            { card: cards[body.id] });
+        }),
+        planets.map(body => question('¿Qué arcano le corresponde?', body.name, cards[body.id],
+          planets.map(planet => cards[planet.id]), planetDetail(body), { card: cards[body.id] }))
+      ] },
+      { name: 'Casas', pools: [
+        houses.map(house => question('¿Qué área abarca esta casa?', house.number.name, house.area, areas,
+          house.explanation, { kind: 'number' })),
+        houses.map(house => question('¿Qué casa abarca esta área?', house.area.name, house.number, numbers,
+          house.explanation))
+      ] },
+      { name: 'Aspectos', pools: [
+        ASPECTS.map(aspect => question('¿Qué aspecto tiene este ángulo?', aspect.angle + '°', aspect, ASPECTS,
+          aspectDetail(aspect), { kind: 'number' })),
+        ASPECTS.map(aspect => question('¿Cuál es la naturaleza de este aspecto?', aspect.name,
+          natures.find(option => option.name === aspect.nature), natures, aspectDetail(aspect)))
+      ] },
+      { name: 'Leer una carta', pools: this.chartQuestions(cards, glyphLabels, houses, signStyle)
+        .map(chartQuestion => [chartQuestion]) }
+    ];
+    return this._lessons;
+  }
+
+  chartQuestions(cards, glyphLabels, houses, signStyle) {
+    const astro = this.astro();
+    const { SIGNS, BODIES, ASPECTS } = astro;
+    const rosario = astro.cities.find(city => city.id === 'rosario-ar');
+    const chart = astro.chart({ ...rosario, y: 1992, m: 3, d: 14, hh: 8, mi: 30, system: 'placidus' });
+    const [sun, moon, venus] = ['sun', 'moon', 'venus'].map(id => BODIES.find(body => body.id === id));
+    const venusHouse = houses[chart.houseOfBody.venus - 1];
+    const sunMoon = chart.aspects.find(aspect => aspect.a === sun.id && aspect.b === moon.id);
+    const aspect = ASPECTS.find(option => option.id === sunMoon.type);
+    const orb = sunMoon.orb.toFixed(2).replace('.', ',');
+    const placement = (prompt, label, longitude, body) => {
+      const position = astro.fmt(longitude);
+      const sign = SIGNS[position.sign];
+      const card = cards[sign.id];
+      const display = body ? { kind: 'glyph', glyphLabel: glyphLabels[body.id], card } : { card };
+      const detail = label + ' está en ' + sign.name + ' a ' + position.short + '. '
+        + sign.name + ' es de ' + signStyle(sign) + ' y su carta es ' + card.name + '.';
+      return this.question(prompt, body ? body.glyph : 'ASC', sign, SIGNS, detail, display);
+    };
+
+    return [
+      placement('¿En qué signo está su Sol?', 'El Sol', chart.positions.sun.lon, sun),
+      placement('¿Y su Luna?', 'La Luna', chart.positions.moon.lon, moon),
+      placement('¿Qué signo asciende?', 'El ascendente', chart.angles.asc),
+      this.question('¿En qué casa está su Venus?', venus.glyph, venusHouse.number, houses.map(house => house.number),
+        'Venus está en la casa ' + venusHouse.number.name + ', la de ' + venusHouse.area.name
+        + '. Su arcano es ' + cards.venus.name + '.',
+        { kind: 'glyph', glyphLabel: glyphLabels[venus.id], card: cards.venus }),
+      this.question('¿Qué aspecto forman el Sol y la Luna?', sun.glyph + ' ' + moon.glyph, aspect, ASPECTS,
+        'El Sol y la Luna forman un ' + aspect.name.toLowerCase() + ', un aspecto ' + aspect.nature + ' de '
+        + aspect.angle + '°. El orbe es de ' + orb + '°.',
+        { kind: 'glyph', glyphLabel: glyphLabels[sun.id] + ' junto a una media luna' })
+    ];
+  }
+
+  mulberry32(seed) {
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  shuffle(items, random) {
+    const result = items.slice();
+    for (let index = result.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(random() * (index + 1));
+      [result[index], result[swap]] = [result[swap], result[index]];
+    }
+    return result;
+  }
+
+  questions(lesson) {
+    if (!this._questions) this._questions = new Map();
+    if (!this._questions.has(lesson)) {
+      const { pools } = this.lessonData()[lesson - 1];
+      const used = new Set();
+      const questions = Array.from({ length: 10 }, (_, index) => {
+        const pool = pools[index % pools.length];
+        const available = pool.filter(item => !used.has(item));
+        const random = this.mulberry32(lesson * 100 + index);
+        const bank = available.length ? available : pool;
+        const item = bank[Math.floor(random() * bank.length)];
+        used.add(item);
+        const distractors = item.choices.filter(option => option !== item.answer);
+        const choices = this.shuffle([item.answer, ...this.shuffle(distractors, random).slice(0, 3)], random);
+        return { ...item, choices, correct: choices.indexOf(item.answer) };
+      });
+      this._questions.set(lesson, questions);
+    }
+    return this._questions.get(lesson);
+  }
+
+  startLesson(lesson) {
+    this.setState({ lesson, q: 0, answers: [] });
+  }
+
+  pickAnswer(lesson, q, choice) {
+    const state = this.state;
+    if (lesson !== state.lesson || q !== state.q || state.answers[q] !== undefined) return;
+    const answers = [...state.answers, choice];
+    const done = answers.length === this.questions(lesson).length
+      ? { ...state.done, [lesson]: true }
+      : state.done;
+    this.setState({ answers, done });
+  }
+
+  renderVals() {
+    const { lesson, q, answers, done } = this.state;
+    const lessons = this.lessonData();
+    const questions = this.questions(lesson);
+    const item = questions[q];
+    const picked = answers[q];
+    const answered = picked !== undefined;
+    const lessonFinished = answers.length === questions.length;
+    const lastLesson = lesson === lessons.length;
+
+    const tint = '#2A1520';
+    const ink = '#F8E6EE';
+    const mustard = '#F2DC8F';
+    const pink = '#F1C6DA';
+    const coral = '#E5937F';
+    let correct = 0;
+    let streak = 0;
+
+    const stripes = questions.map((question, index) => {
+      if (answers[index] === undefined) {
+        return { fill: index === q ? mustard : 'rgba(248,230,238,.2)' };
+      }
+      const right = answers[index] === question.correct;
+      correct += Number(right);
+      streak = right ? streak + 1 : 0;
+      return { fill: right ? pink : coral };
+    });
+    const rail = lessons.map((entry, index) => {
+      const number = index + 1;
+      const current = number === lesson;
+      const complete = Boolean(done[number]);
+      return {
+        number, name: entry.name, complete,
+        aria: number + '. ' + entry.name + (complete ? ', completada' : ''),
+        pressed: String(current),
+        bg: current ? mustard : complete ? 'rgba(248,230,238,.3)' : 'transparent',
+        border: current ? mustard : complete ? 'transparent' : ink,
+        ink: current ? tint : ink,
+        pick: () => { if (number !== this.state.lesson) this.startLesson(number); }
+      };
+    });
+    const options = item.choices.map((option, index) => {
+      const right = answered && index === item.correct;
+      const wrong = answered && index === picked && !right;
+      const highlight = right || wrong;
+      const bg = right ? pink : wrong ? coral : 'transparent';
+      const aria = (option.aria || option.name)
+        + (right ? ', respuesta correcta' : wrong ? ', tu respuesta' : '');
+      return {
+        name: option.name, aria, bg,
+        border: highlight ? bg : ink,
+        ink: highlight ? tint : ink,
+        opacity: answered && !highlight ? .4 : 1,
+        cursor: answered ? 'default' : 'pointer',
+        textClass: item.glyphAnswers ? 'glyph' : '',
+        textSize: item.glyphAnswers ? '34px' : '18px',
+        hasMark: Boolean(option.mark),
+        mark: option.mark || '',
+        markColor: highlight ? tint : option.color || ink,
+        pick: () => this.pickAnswer(lesson, q, index)
+      };
+    });
+
+    const right = picked === item.correct;
+    const score = correct + ' de ' + questions.length;
+    return {
+      rail, stripes, options, answered, lessonFinished, lastLesson,
+      lessonInProgress: !lessonFinished,
+      waiting: !answered,
+      lessonName: lesson + '. ' + lessons[lesson - 1].name,
+      score: score + ' · racha ' + streak,
+      scoreDescription: 'Pregunta ' + (q + 1) + ' de ' + questions.length + '. ' + score
+        + ' aciertos. Racha de ' + streak + '.',
+      finalScore: lessonFinished ? score : '',
+      prompt: item.prompt,
+      stimulus: item.stimulus,
+      stimulusLabel: item.glyphLabel || '',
+      glyphStimulus: item.kind === 'glyph',
+      numberStimulus: item.kind === 'number',
+      wordStimulus: item.kind === 'word',
+      isChart: lastLesson,
+      verdict: right ? 'Bien' : 'No',
+      verdictColor: right ? pink : coral,
+      explanation: item.explanation,
+      card: item.card || {},
+      hasCard: Boolean(item.card),
+      cardColumn: item.card ? '42px' : '',
+      nextQuestion: () => {
+        const state = this.state;
+        if (state.lesson === lesson && state.q === q && state.answers[q] !== undefined && q + 1 < questions.length) {
+          this.setState({ q: q + 1 });
+        }
+      },
+      repeatLesson: () => {
+        if (lessonFinished && this.state.lesson === lesson) this.startLesson(lesson);
+      },
+      nextLesson: () => {
+        if (lessonFinished && !lastLesson && this.state.lesson === lesson) this.startLesson(lesson + 1);
+      },
+      nextLessonOpacity: lastLesson ? .5 : 1,
+      nextLessonCursor: lastLesson ? 'default' : 'pointer'
+    };
+  }
+}
+return Object.assign({"id":"aprender","bg":"#4B2D42","ink":"#F8E6EE","layouts":[{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#4B2D42}\na{color:#F8E6EE}\na:hover{color:#F2DC8F}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.quiz-chip:not(:disabled):hover:not(:focus-visible){outline:1px solid currentColor;outline-offset:-3px}\n.verdict-action:not(:disabled):hover{background:#4B2D42}\n:focus-visible{outline:2px solid #F2DC8F;outline-offset:3px}\n.verdict-action:focus-visible{outline-color:#2A1520}\n@keyframes reveal-verdict{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;height:844px;overflow:hidden;background:#4B2D42;color:#F8E6EE;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;height:54px;padding:6px 18px 0"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:8px;min-height:44px;color:#F8E6EE;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","learn-mark"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#learn-mark)"],["fill","currentColor"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","quiz-chip"],["style","display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 8px;border:1.5px solid #F8E6EE;color:#F8E6EE;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["aria-current","page"],["style","display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 8px;border:1.5px solid #F8E6EE;background:#F8E6EE;color:#2A1520;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;margin:12px 18px 0"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Lecciones"],["style","display:flex;justify-content:space-between;gap:8px"]],"c":["\n",{"for":"rail","as":"item","c":["\n",{"e":"button","a":[["type","button"],["class","quiz-chip"],["onClick",{"on":"click","w":"item.pick"}],["aria-label",{"w":"item.aria"}],["aria-pressed",{"w":"item.pressed"}],["style",{"p":["box-sizing:border-box;width:44px;height:44px;padding:0;border:1.5px solid ","item.border",";background:","item.bg",";color:","item.ink",";font:400 14px 'Space Mono',monospace;cursor:pointer;transition:background-color .35s cubic-bezier(.2,.8,.2,1),color .35s cubic-bezier(.2,.8,.2,1)"]}]],"c":[{"t":["","item.number",""]}]},"\n"]},"\n"]},"\n",{"e":"h1","a":[["style","margin:12px 0 0;font-size:26px;line-height:.95;font-weight:400;letter-spacing:-.04em"]],"c":[{"t":["","lessonName",""]}]},"\n",{"e":"div","a":[["style","margin-top:12px"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;height:10px"]],"c":["\n",{"for":"stripes","as":"stripe","c":["\n",{"e":"span","a":[["style",{"p":["background:","stripe.fill",";transition:background-color .4s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:6px 0 0;font:400 11px/14px 'Space Mono',monospace;letter-spacing:.14em"]],"c":[{"e":"span","a":[["aria-hidden","true"]],"c":[{"t":["","score",""]}]},{"e":"span","a":[["class","vh"]],"c":[{"t":["","scoreDescription",""]}]}]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","quiz-prompt"],["style","position:relative;display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:10px;box-sizing:border-box;height:230px;margin-top:12px;padding:20px;background:#2A1520"]],"c":["\n",{"e":"div","a":[["style","display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0"]],"c":["\n",{"e":"h2","a":[["id","quiz-prompt"],["style","margin:0;font:400 11px/1.2 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","prompt",""]}]},"\n",{"e":"div","a":[["style","display:grid;place-items:center;min-width:0;text-align:center"]],"c":["\n",{"if":"glyphStimulus","c":["\n",{"e":"span","a":[["role","img"],["aria-label",{"w":"stimulusLabel"}],["class","glyph"],["style","display:block;color:#F2DC8F;font-size:128px;white-space:nowrap"]],"c":[{"t":["","stimulus",""]}]},"\n"]},"\n",{"if":"numberStimulus","c":["\n",{"e":"span","a":[["style","color:#F2DC8F;font:900 120px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.02em"]],"c":[{"t":["","stimulus",""]}]},"\n"]},"\n",{"if":"wordStimulus","c":["\n",{"e":"span","a":[["style","font-size:44px;line-height:.95;font-weight:400;letter-spacing:-.04em;text-wrap:balance"]],"c":[{"t":["","stimulus",""]}]},"\n"]},"\n"]},"\n",{"if":"isChart","c":["\n",{"e":"p","a":[["style","margin:0;text-align:center;font:400 10px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["Martina · 14 mar 1992 · 08:30 · Rosario"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","display:grid;place-items:center"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg);font:900 32px/.78 'Big Shoulders Display','Arial Narrow',sans-serif;white-space:nowrap;text-transform:uppercase;color:rgba(248,230,238,.3)"]],"c":["Aprender"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Respuestas"],["style","display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,64px);gap:8px;margin-top:10px"]],"c":["\n",{"for":"options","as":"option","c":["\n",{"e":"button","a":[["type","button"],["class","quiz-chip"],["onClick",{"on":"click","w":"option.pick"}],["disabled",{"w":"answered"}],["aria-label",{"w":"option.aria"}],["style",{"p":["display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:0;min-height:64px;padding:3px 8px;border:1.5px solid ","option.border",";background:","option.bg",";color:","option.ink",";opacity:","option.opacity",";font:600 18px/1.03 'Inter Tight',system-ui,sans-serif;text-align:center;cursor:","option.cursor",";transition:background-color .35s cubic-bezier(.2,.8,.2,1),opacity .35s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"if":"option.hasMark","c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["flex:none;color:","option.markColor",""]}]],"c":[{"e":"path","a":[["d",{"w":"option.mark"}]],"c":[]}]},"\n"]},"\n",{"e":"span","a":[["class",{"w":"option.textClass"}],["style",{"p":["font-size:","option.textSize",""]}]],"c":[{"t":["","option.name",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-live","polite"],["style","height:179px;margin-top:12px"]],"c":["\n",{"if":"waiting","c":["\n",{"e":"p","a":[["aria-hidden","true"],["style","display:flex;align-items:center;box-sizing:border-box;height:100%;margin:0;padding:14px 18px;border:1.5px solid rgba(248,230,238,.22);color:rgba(248,230,238,.66);font-size:15px;line-height:1.3;font-weight:500"]],"c":["Elige una y te digo si acertaste."]},"\n"]},"\n",{"if":"answered","c":["\n",{"e":"section","a":[["aria-label","Resultado"],["style",{"p":["display:grid;grid-template-rows:minmax(0,1fr) 48px;gap:8px;box-sizing:border-box;height:100%;padding:12px;background:","verdictColor",";color:#2A1520;animation:reveal-verdict .35s cubic-bezier(.2,.8,.2,1) both"]}]],"c":["\n",{"e":"div","a":[["style",{"p":["display:grid;grid-template-columns:60px minmax(0,1fr) ","cardColumn",";align-items:start;gap:8px"]}]],"c":["\n",{"e":"div","a":[],"c":["\n",{"e":"h2","a":[["style","margin:2px 0 0;font:900 44px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;text-transform:uppercase"]],"c":[{"t":["","verdict",""]}]},"\n",{"e":"p","a":[["style","margin:7px 0 0;font:400 10px/1.25 'Space Mono',monospace"]],"c":[{"t":["","finalScore",""]}]},"\n"]},"\n",{"e":"p","a":[["style","margin:1px 0 0;font-size:15px;line-height:1.17;font-weight:500"]],"c":[{"t":["","explanation",""]}]},"\n",{"if":"hasCard","c":["\n",{"e":"figure","a":[["style","display:grid;justify-items:center;align-self:start;gap:5px;margin:0;padding-top:1px"]],"c":["\n",{"e":"img","a":[["src",{"w":"card.image"}],["alt",""],["style","display:block;width:36px;height:62px;object-fit:cover;border-radius:4px;box-shadow:0 18px 34px rgba(20,8,16,.45)"]],"c":[]},"\n",{"e":"figcaption","a":[["style","font:400 10px/1 'Space Mono',monospace;letter-spacing:.14em"]],"c":[{"t":["","card.number",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;gap:8px"]],"c":["\n",{"if":"lessonInProgress","c":[{"e":"button","a":[["type","button"],["class","verdict-action"],["onClick",{"on":"click","w":"nextQuestion"}],["style","flex:1;min-height:48px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["Siguiente"]}]},"\n",{"if":"lessonFinished","c":[{"e":"button","a":[["type","button"],["class","verdict-action"],["onClick",{"on":"click","w":"repeatLesson"}],["style","flex:1;min-height:48px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["Repetir"]}]},"\n",{"if":"lessonFinished","c":[{"e":"button","a":[["type","button"],["class","verdict-action"],["disabled",{"w":"lastLesson"}],["onClick",{"on":"click","w":"nextLesson"}],["style",{"p":["flex:1.5;min-height:48px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;opacity:","nextLessonOpacity",";font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:","nextLessonCursor",""]}]],"c":["Siguiente lección"]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones de astrología"],["style","position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#2A1520;font-size:12px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["style","flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M2 16h18M5.5 16a5.5 5.5 0 0 1 11 0M11 5v2M4 8l1.5 1.5M18 8l-1.5 1.5"]],"c":[]}]},"Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["style","flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","11"],["cy","11"],["r","7.5"]],"c":[]},{"e":"path","a":[["d","M11 2v18M2 11h18"]],"c":[]}]},"Carta"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["style","flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"circle","a":[["cx","8"],["cy","11"],["r","5.75"]],"c":[]},{"e":"circle","a":[["cx","14"],["cy","11"],["r","5.75"]],"c":[]}]},"Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["style","flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"]],"c":[]}]},"Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["aria-current","page"],["style","flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;background:#F1C6DA;color:#2A1520;text-decoration:none"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"]],"c":[{"e":"path","a":[["d","M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"]],"c":[]}]},"Aprender"]},"\n"]},"\n"]}]},{"w":1280,"h":744,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n:host{margin:0;background:#4B2D42}\na{color:#F8E6EE}\na:hover{color:#F2DC8F}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.b-nav:hover{background-color:rgba(248,230,238,.12)}\n.quiz-chip:not(:disabled):hover:not(:focus-visible){outline:1px solid currentColor;outline-offset:-4px}\n.lesson-name{transition:color .35s cubic-bezier(.2,.8,.2,1)}\n.lesson[aria-pressed='true'] .lesson-name{color:#F2DC8F}\n.lesson:not([aria-pressed='true']):hover .lesson-name{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}\n.opt{font-size:20px}\n.opt.glyph{font-size:40px}\n.verdict-action:not(:disabled):hover{background:#4B2D42}\n:focus-visible{outline:2px solid #F2DC8F;outline-offset:3px}\n.verdict-action:focus-visible{outline-color:#2A1520}\n@keyframes reveal-verdict{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;height:744px;overflow:hidden;display:grid;grid-template-rows:64px minmax(0,1fr);background:#4B2D42;color:#F8E6EE;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"header","a":[["style","position:relative;display:flex;align-items:center;gap:24px;box-sizing:border-box;padding:10px 28px"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["style","display:flex;align-items:center;gap:10px;min-height:44px;color:#F8E6EE;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em"]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","26"],["height","26"],["viewBox","0 0 26 26"]],"c":[{"e":"defs","a":[],"c":[{"e":"clipPath","a":[["id","learn-d-mark"]],"c":[{"e":"circle","a":[["cx","13"],["cy","13"],["r","12"]],"c":[]}]}]},{"e":"g","a":[["clip-path","url(#learn-d-mark)"],["fill","#F8E6EE"]],"c":[{"e":"rect","a":[["x","0"],["y","1"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","6"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","11"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","16"],["width","26"],["height","2.6"]],"c":[]},{"e":"rect","a":[["x","0"],["y","21"],["width","26"],["height","2.6"]],"c":[]}]}]},"\nMesa de Tarot\n"]},"\n",{"e":"nav","a":[["aria-label","Entornos"],["style","display:flex;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"e":"a","a":[["href","#tarot"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #F8E6EE;color:#F8E6EE;text-decoration:none"]],"c":["Tarot"]},"\n",{"e":"a","a":[["href","#astrologia-hoy"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:36px;margin-left:-1.5px;padding:0 14px;border:1.5px solid #F8E6EE;background:#F8E6EE;color:#4B2D42;text-decoration:none"]],"c":["Astrología"]},"\n"]},"\n",{"e":"nav","a":[["aria-label","Secciones de astrología"],["style","display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500"]],"c":["\n",{"e":"a","a":[["href","#astrologia-hoy"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Hoy"]},"\n",{"e":"a","a":[["href","#astrologia-carta"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Carta natal"]},"\n",{"e":"a","a":[["href","#astrologia-vinculos"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Vínculos"]},"\n",{"e":"a","a":[["href","#astrologia-biblioteca"],["class","b-nav"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none"]],"c":["Biblioteca"]},"\n",{"e":"a","a":[["href","#astrologia-aprender"],["aria-current","page"],["style","display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#F8E6EE;color:#4B2D42;text-decoration:none"]],"c":["Aprender"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","position:relative;display:grid;grid-template-columns:150px 256px minmax(0,1fr);column-gap:32px;box-sizing:border-box;min-height:0;padding:0 28px 0 0"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:flex;align-items:center;justify-content:center;overflow:hidden"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);flex:none;font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-size:180px;font-weight:900;line-height:.78;letter-spacing:-.02em;color:#F1C6DA;white-space:nowrap"]],"c":["APRENDER"]},"\n"]},"\n",{"e":"div","a":[["style","padding-top:30px"]],"c":["\n",{"e":"h2","a":[["id","learn-d-lecciones"],["style","margin:0 0 6px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,230,238,.72)"]],"c":["Lecciones"]},"\n",{"e":"div","a":[["role","group"],["aria-labelledby","learn-d-lecciones"],["style","border-top:1px solid rgba(248,230,238,.22)"]],"c":["\n",{"for":"rail","as":"item","c":["\n",{"e":"button","a":[["type","button"],["class","lesson"],["onClick",{"on":"click","w":"item.pick"}],["aria-label",{"w":"item.aria"}],["aria-pressed",{"w":"item.pressed"}],["style","display:grid;grid-template-columns:40px minmax(0,1fr) 16px;align-items:center;gap:14px;width:100%;min-height:60px;box-sizing:border-box;padding:9px 0;border:0;border-bottom:1px solid rgba(248,230,238,.22);background:transparent;color:#F8E6EE;font:500 17px/1.15 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1.5px solid ","item.border",";background:","item.bg",";color:","item.ink",";font:400 14px 'Space Mono',monospace;transition:background-color .35s cubic-bezier(.2,.8,.2,1),color .35s cubic-bezier(.2,.8,.2,1)"]}]],"c":[{"t":["","item.number",""]}]},"\n",{"e":"span","a":[["class","lesson-name"]],"c":[{"t":["","item.name",""]}]},"\n",{"if":"item.complete","c":[{"e":"svg","a":[["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","#F1C6DA"],["stroke-width","1.8"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3 8.5 6.5 12 13 4.5"]],"c":[]}]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"p","a":[["style","margin:22px 0 0;color:rgba(248,230,238,.72);font-size:15px;line-height:1.35"]],"c":["Diez preguntas por lección. Al responder verás la carta del tarot que va con cada signo y cada planeta."]},"\n"]},"\n",{"e":"main","a":[["style","display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 330px auto;column-gap:28px;align-content:start;min-width:0;padding-top:28px"]],"c":["\n",{"e":"div","a":[["style","grid-column:1 / -1;margin-bottom:18px"]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:baseline;justify-content:space-between;gap:24px"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:40px;line-height:1;font-weight:400;letter-spacing:-.045em;white-space:nowrap"]],"c":[{"t":["","lessonName",""]}]},"\n",{"e":"p","a":[["style","margin:0;font:400 12px/1.25 'Space Mono',monospace;letter-spacing:.14em;white-space:nowrap"]],"c":[{"e":"span","a":[["aria-hidden","true"]],"c":[{"t":["","score",""]}]},{"e":"span","a":[["class","vh"]],"c":[{"t":["","scoreDescription",""]}]}]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;height:12px;margin-top:16px"]],"c":["\n",{"for":"stripes","as":"stripe","c":["\n",{"e":"span","a":[["style",{"p":["background:","stripe.fill",";transition:background-color .4s cubic-bezier(.2,.8,.2,1)"]}]],"c":[]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","learn-d-prompt"],["style","display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;min-width:0;padding:22px 24px;background:#2A1520"]],"c":["\n",{"e":"h2","a":[["id","learn-d-prompt"],["style","margin:0;font:400 12px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","prompt",""]}]},"\n",{"e":"div","a":[["style","display:grid;place-items:center;min-width:0;text-align:center"]],"c":["\n",{"if":"glyphStimulus","c":["\n",{"e":"span","a":[["role","img"],["aria-label",{"w":"stimulusLabel"}],["class","glyph"],["style","display:block;color:#F2DC8F;font-size:176px;white-space:nowrap"]],"c":[{"t":["","stimulus",""]}]},"\n"]},"\n",{"if":"numberStimulus","c":["\n",{"e":"span","a":[["style","color:#F2DC8F;font:900 168px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.02em"]],"c":[{"t":["","stimulus",""]}]},"\n"]},"\n",{"if":"wordStimulus","c":["\n",{"e":"span","a":[["style","font-size:56px;line-height:.95;font-weight:400;letter-spacing:-.04em;text-wrap:balance"]],"c":[{"t":["","stimulus",""]}]},"\n"]},"\n"]},"\n",{"if":"isChart","c":["\n",{"e":"p","a":[["style","margin:0;text-align:center;font:400 11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["Martina · 14 mar 1992 · 08:30 · Rosario"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-live","polite"],["style","grid-row:2 / 4;grid-column:2;min-height:0"]],"c":["\n",{"if":"waiting","c":["\n",{"e":"p","a":[["aria-hidden","true"],["style","box-sizing:border-box;height:100%;margin:0;padding:22px 24px;border:1.5px solid rgba(248,230,238,.22);color:rgba(248,230,238,.66);font-size:20px;line-height:1.25;font-weight:500"]],"c":["Elige una y te digo si acertaste."]},"\n"]},"\n",{"if":"answered","c":["\n",{"e":"section","a":[["aria-label","Resultado"],["style",{"p":["display:flex;flex-direction:column;box-sizing:border-box;height:100%;padding:22px;background:","verdictColor",";color:#2A1520;animation:reveal-verdict .35s cubic-bezier(.2,.8,.2,1) both"]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:flex-end;justify-content:space-between;gap:12px"]],"c":["\n",{"e":"h2","a":[["style","margin:0;font:900 96px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;text-transform:uppercase"]],"c":[{"t":["","verdict",""]}]},"\n",{"e":"p","a":[["style","margin:0;font:400 12px/1.25 'Space Mono',monospace;letter-spacing:.08em;white-space:nowrap"]],"c":[{"t":["","finalScore",""]}]},"\n"]},"\n",{"e":"p","a":[["style","margin:18px 0 0;font-size:17px;line-height:1.3;font-weight:500"]],"c":[{"t":["","explanation",""]}]},"\n",{"if":"hasCard","c":["\n",{"e":"figure","a":[["style","display:flex;align-items:flex-end;gap:14px;margin:18px 0 0"]],"c":["\n",{"e":"img","a":[["src",{"w":"card.image"}],["alt",""],["style","display:block;flex:none;width:78px;height:134px;object-fit:cover;border-radius:5px;box-shadow:0 18px 34px rgba(20,8,16,.45)"]],"c":[]},"\n",{"e":"figcaption","a":[["style","display:grid;gap:6px"]],"c":[{"e":"span","a":[["style","font:400 11px/1 'Space Mono',monospace;letter-spacing:.14em"]],"c":[{"t":["","card.number",""]}]},{"e":"span","a":[["style","font-size:17px;line-height:1.1;font-weight:600"]],"c":[{"t":["","card.name",""]}]}]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;gap:8px;margin-top:auto;padding-top:16px"]],"c":["\n",{"if":"lessonInProgress","c":[{"e":"button","a":[["type","button"],["class","verdict-action"],["onClick",{"on":"click","w":"nextQuestion"}],["style","flex:1;min-height:50px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["Siguiente"]}]},"\n",{"if":"lessonFinished","c":[{"e":"button","a":[["type","button"],["class","verdict-action"],["onClick",{"on":"click","w":"repeatLesson"}],["style","flex:1;min-height:50px;padding:0 8px;border:0;background:#2A1520;color:#F8E6EE;font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["Repetir"]}]},"\n",{"if":"lessonFinished","c":[{"e":"button","a":[["type","button"],["class","verdict-action"],["disabled",{"w":"lastLesson"}],["onClick",{"on":"click","w":"nextLesson"}],["style",{"p":["flex:1.6;min-height:50px;padding:0 8px;border:0;background:#2A1520;color:#F8E6EE;opacity:","nextLessonOpacity",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:","nextLessonCursor",""]}]],"c":["Siguiente lección"]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Respuestas"],["style","display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,76px);gap:10px;margin-top:12px"]],"c":["\n",{"for":"options","as":"option","c":["\n",{"e":"button","a":[["type","button"],["class","quiz-chip"],["onClick",{"on":"click","w":"option.pick"}],["disabled",{"w":"answered"}],["aria-label",{"w":"option.aria"}],["style",{"p":["display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-width:0;padding:4px 12px;border:1.5px solid ","option.border",";background:","option.bg",";color:","option.ink",";opacity:","option.opacity",";font:600 20px/1.05 'Inter Tight',system-ui,sans-serif;text-align:center;cursor:","option.cursor",";transition:background-color .35s cubic-bezier(.2,.8,.2,1),opacity .35s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"if":"option.hasMark","c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["flex:none;color:","option.markColor",""]}]],"c":[{"e":"path","a":[["d",{"w":"option.mark"}]],"c":[]}]},"\n"]},"\n",{"e":"span","a":[["class",{"p":["opt ","option.textClass",""]}]],"c":[{"t":["","option.name",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]}]}]}, {
+  Logic: Component
+});
+})();

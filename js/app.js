@@ -1223,6 +1223,7 @@ function showView(v){
   if(v==='aprender'){ renderDaily(); renderProgress(); }
 }
 $$('button[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+window.showView=showView;
 
 function start(data){
   try{ if(data&&data.table) mem.table=data.table; }catch(e){}

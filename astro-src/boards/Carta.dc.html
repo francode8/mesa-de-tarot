@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta natal · Mesa de Tarot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Noto+Sans+Symbols:wght@400..900&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1C6DA}
+a{color:#4B2D42}
+a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness(1.1)}
+.c-chip{transition:background-color .2s,color .2s}
+.c-planet:focus-visible{outline-color:#F2DC8F}
+:focus-visible{outline:2px solid #4B2D42;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
+.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="position:relative;width:1280px;height:1000px;overflow:hidden;display:grid;grid-template-rows:64px 104px 702px 130px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
+<div class="grain"></div>
+<header style="position:relative;display:flex;align-items:center;gap:24px;padding:10px 28px;box-sizing:border-box;border-bottom:1px solid rgba(75,45,66,.38)">
+<a href="Mesa.dc.html" style="display:flex;align-items:center;gap:10px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><defs><clipPath id="carta-mark"><circle cx="13" cy="13" r="12"></circle></clipPath></defs><g clip-path="url(#carta-mark)" fill="#4B2D42"><rect x="0" y="1" width="26" height="2.6"></rect><rect x="0" y="6" width="26" height="2.6"></rect><rect x="0" y="11" width="26" height="2.6"></rect><rect x="0" y="16" width="26" height="2.6"></rect><rect x="0" y="21" width="26" height="2.6"></rect></g></svg>
+Mesa de Tarot
+</a>
+<nav aria-label="Entornos" style="display:flex;font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
+<a href="Mesa.dc.html" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #4B2D42;text-decoration:none">Tarot</a>
+<a href="Carta.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #4B2D42;border-left:0;background:#4B2D42;color:#F1C6DA;text-decoration:none">Astrología</a>
+</nav>
+<nav aria-label="Secciones de astrología" style="display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500">
+<a href="Cielo.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Hoy</a>
+<a href="Carta.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#4B2D42;color:#F1C6DA;text-decoration:none">Carta natal</a>
+<a href="Sinastria.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Vínculos</a>
+<a href="BibliotecaAstro.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Biblioteca</a>
+<a href="AprenderAstro.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#4B2D42;text-decoration:none">Aprender</a>
+</nav>
+</header>
+<div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #4B2D42">
+<h1 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em">Carta natal{{ titleName }}</h1>
+<div role="group" aria-label="Modo de la carta" style="display:flex;flex:none;gap:6px">
+<sc-for list="{{ modes }}" as="mode" hint-placeholder-count="3">
+<button type="button" class="c-chip" onClick="{{ mode.pick }}" aria-pressed="{{ mode.pressed }}" style="min-height:38px;padding:0 13px;border:1.5px solid #4B2D42;background:{{ mode.bg }};color:{{ mode.fg }};font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer">{{ mode.label }}</button>
+</sc-for>
+</div>
+</div>
+<main aria-label="Carta astrológica" style="position:relative;display:grid;grid-template-columns:110px 230px 560px 300px;column-gap:16px;padding:14px 16px 0;box-sizing:border-box">
+<div aria-hidden="true" style="display:flex;align-items:flex-start;justify-content:center;height:540px;margin-top:37px;overflow:hidden">
+<span style="writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);align-self:center;font-family:'Big Shoulders Display',sans-serif;font-size:190px;font-weight:900;line-height:.78;letter-spacing:-.035em;color:#4B2D42;white-space:nowrap">CARTA</span>
+</div>
+<section aria-label="Datos de la carta y balance" style="display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0">
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Nombre</span>
+<input type="text" value="{{ name }}" onChange="{{ setName }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+</label>
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Fecha</span>
+<input type="date" value="{{ dateStr }}" onChange="{{ setDate }}" aria-invalid="{{ dateInvalid }}" aria-describedby="carta-fecha-aviso" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+</label>
+<p id="carta-fecha-aviso" aria-live="polite" style="display:{{ dateNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ dateNotice.text }}</p>
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Hora</span>
+<input type="time" value="{{ timeStr }}" onChange="{{ setTime }}" disabled="{{ noTime }}" aria-invalid="{{ timeInvalid }}" aria-describedby="carta-hora-aviso carta-sin-hora" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+</label>
+<p id="carta-hora-aviso" aria-live="polite" style="display:{{ timeNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ timeNotice.text }}</p>
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Ciudad</span>
+<select value="{{ cityId }}" onChange="{{ setCity }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Casas</span>
+<select value="{{ system }}" onChange="{{ setSystem }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+<option value="placidus">Placidus</option>
+<option value="whole">Signos enteros</option>
+<option value="equal">Casas iguales</option>
+<option value="porphyry">Porfirio</option>
+</select>
+</label>
+<button type="button" class="c-chip" onClick="{{ toggleTime }}" aria-pressed="{{ timePressed }}" style="display:flex;align-items:center;align-self:flex-start;gap:8px;min-height:26px;padding:0;border:0;background:transparent;color:#4B2D42;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
+<span aria-hidden="true" style="display:grid;place-items:center;width:15px;height:15px;box-sizing:border-box;border:1.5px solid #4B2D42;background:{{ timeMark }};color:#F1C6DA">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ timeCheck }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg>
+</span>
+No sé la hora
+</button>
+<p id="carta-sin-hora" style="display:{{ timeNoteDisplay }};margin:0;font-size:13px;line-height:1.2">Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados.</p>
+<sc-if value="{{ isTransit }}" hint-placeholder-val="{{ true }}">
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Fecha del tránsito</span>
+<input type="date" value="{{ transitDateStr }}" onChange="{{ setTransitDate }}" aria-invalid="{{ transitInvalid }}" aria-describedby="carta-transito-aviso" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+</label>
+<p id="carta-transito-aviso" aria-live="polite" style="display:{{ transitNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ transitNotice.text }}</p>
+</sc-if>
+<sc-if value="{{ isReturn }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Año de la revolución solar" style="display:grid;grid-template-columns:30px 1fr 30px;align-items:center;min-height:28px;border-bottom:1.5px solid #4B2D42">
+<button type="button" class="c-chip" onClick="{{ prevYear }}" aria-label="Año anterior" disabled="{{ atFirstYear }}" style="display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ prevOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3L4.5 7l4 4"></path></svg></button>
+<output aria-live="polite" style="text-align:center;font:16px/1.1 'Inter Tight',system-ui,sans-serif">{{ year }}</output>
+<button type="button" class="c-chip" onClick="{{ nextYear }}" aria-label="Año siguiente" disabled="{{ atLastYear }}" style="display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ nextOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3l4 4-4 4"></path></svg></button>
+</div>
+<label>
+<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Ciudad de tu cumpleaños</span>
+<select value="{{ returnCityId }}" onChange="{{ setReturnCity }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
+<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<option value="{{ c.id }}">{{ c.label }}</option>
+</sc-for>
+</select>
+</label>
+<p aria-live="polite" style="display:{{ returnNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ returnNotice.text }}</p>
+</sc-if>
+<div role="group" aria-labelledby="carta-aspectos" style="margin-top:3px;padding-top:9px;border-top:1px solid rgba(75,45,66,.38)">
+<h2 id="carta-aspectos" style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px">Aspectos</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+<sc-for list="{{ chips }}" as="chip" hint-placeholder-count="6">
+<button type="button" class="c-chip" onClick="{{ chip.pick }}" aria-pressed="{{ chip.pressed }}" style="display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:4px;min-height:24px;box-sizing:border-box;padding:0 5px;border:1.5px solid #4B2D42;background:{{ chip.bg }};color:{{ chip.fg }};font:600 13px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ chip.icon }}"></path></svg>
+<span>{{ chip.name }}</span><span style="font:11px/1 'Space Mono',monospace">{{ chip.count }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div aria-label="Balance de los diez planetas" style="padding-top:7px;border-top:1px solid rgba(75,45,66,.38)">
+<h2 style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px">Elementos</h2>
+<sc-for list="{{ elements }}" as="item" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:12px 44px 1fr 18px;align-items:center;gap:6px;min-height:15px;font-size:13px">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ item.icon }}"></path></svg>
+<span>{{ item.name }}</span>
+<span aria-hidden="true" style="display:block;height:14px;background:rgba(75,45,66,.1)"><span style="display:block;height:100%;box-sizing:border-box;border:1px solid #4B2D42;background:{{ item.color }};transform:scaleX({{ item.scale }});transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)"></span></span>
+<span style="font:11px/1 'Space Mono',monospace;text-align:right">{{ item.count }}</span>
+</div>
+</sc-for>
+<h2 style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:7px 0 4px">Modalidades</h2>
+<sc-for list="{{ modalities }}" as="item" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:62px 1fr 18px;align-items:center;gap:6px;min-height:15px;font-size:13px">
+<span>{{ item.name }}</span>
+<span aria-hidden="true" style="display:block;height:14px;background:rgba(75,45,66,.1)"><span style="display:block;height:100%;background:#4B2D42;transform:scaleX({{ item.scale }});transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)"></span></span>
+<span style="font:11px/1 'Space Mono',monospace;text-align:right">{{ item.count }}</span>
+</div>
+</sc-for>
+<p style="margin:6px 0 0;font-size:14px;line-height:1.2;font-weight:600">{{ balanceText }}</p>
+</div>
+</section>
+<section aria-label="Rueda zodiacal" style="position:relative;width:540px;height:540px;justify-self:center;margin-top:37px;border-radius:50%;background:#4B2D42;color:#F8E6EE">
+<svg aria-hidden="true" width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0;pointer-events:none" fill="none">
+<circle cx="270" cy="270" r="108" stroke="#F8E6EE" stroke-opacity=".32" stroke-width="1"></circle>
+<path d="{{ wheel.tracks }}" stroke="#F8E6EE" stroke-opacity=".18" stroke-width="1"></path>
+<path d="{{ wheel.cusps }}" stroke="#F8E6EE" stroke-opacity=".7" stroke-width="1"></path>
+<path d="{{ wheel.axes }}" stroke="#F8E6EE" stroke-width="2"></path>
+<path d="{{ wheel.lines.opposition.dim }}" stroke="#E5937F" stroke-width="2" opacity=".12"></path>
+<path d="{{ wheel.lines.square.dim }}" stroke="#E5937F" stroke-width="1.6" stroke-dasharray="6 5" opacity=".12"></path>
+<path d="{{ wheel.lines.trine.dim }}" stroke="#A9C8D8" stroke-width="1.6" opacity=".12"></path>
+<path d="{{ wheel.lines.sextile.dim }}" stroke="#C2D1A9" stroke-width="1.4" stroke-dasharray="4 4" opacity=".12"></path>
+<path d="{{ wheel.lines.quincunx.dim }}" stroke="#F1C6DA" stroke-width="1.2" stroke-dasharray="1 4" opacity=".12"></path>
+<path d="{{ wheel.lines.opposition.high }}" stroke="#E5937F" stroke-width="2"></path>
+<path d="{{ wheel.lines.square.high }}" stroke="#E5937F" stroke-width="1.6" stroke-dasharray="6 5"></path>
+<path d="{{ wheel.lines.trine.high }}" stroke="#A9C8D8" stroke-width="1.6"></path>
+<path d="{{ wheel.lines.sextile.high }}" stroke="#C2D1A9" stroke-width="1.4" stroke-dasharray="4 4"></path>
+<path d="{{ wheel.lines.quincunx.high }}" stroke="#F1C6DA" stroke-width="1.2" stroke-dasharray="1 4"></path>
+<path d="{{ wheel.natalLeaders }}" stroke="#F8E6EE" stroke-opacity=".58" stroke-width="1"></path>
+<path d="{{ wheel.transitLeaders }}" stroke="#F8E6EE" stroke-opacity=".72" stroke-width="1"></path>
+</svg>
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;transform:rotate({{ wheel.rotation }}deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)">
+<svg width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0">
+<path d="{{ wheel.ring.fuego }}" fill="#E5937F" stroke="#4B2D42" stroke-width="1"></path>
+<path d="{{ wheel.ring.tierra }}" fill="#C2D1A9" stroke="#4B2D42" stroke-width="1"></path>
+<path d="{{ wheel.ring.aire }}" fill="#F2DC8F" stroke="#4B2D42" stroke-width="1"></path>
+<path d="{{ wheel.ring.agua }}" fill="#A9C8D8" stroke="#4B2D42" stroke-width="1"></path>
+<path d="{{ wheel.ring.ticks }}" fill="none" stroke="#F8E6EE" stroke-width="1" opacity=".45"></path>
+</svg>
+<sc-for list="{{ wheel.signs }}" as="sign" hint-placeholder-count="12">
+<span class="glyph" style="position:absolute;left:{{ sign.x }}px;top:{{ sign.y }}px;width:30px;height:30px;display:grid;place-items:center;color:#2A1520;font-size:24px;translate:-50% -50%;transform:rotate({{ wheel.counterRotation }}deg);transition:transform 0.8s cubic-bezier(.2,.8,.2,1)">{{ sign.glyph }}</span>
+</sc-for>
+</div>
+<sc-for list="{{ wheel.houseNumbers }}" as="house" hint-placeholder-count="12">
+<span aria-hidden="true" style="position:absolute;left:{{ house.x }}px;top:{{ house.y }}px;translate:-50% -50%;pointer-events:none;font:11px/1 'Space Mono',monospace">{{ house.label }}</span>
+</sc-for>
+<sc-for list="{{ wheel.axisLabels }}" as="axis" hint-placeholder-count="2">
+<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}px;top:{{ axis.y }}px;translate:-50% -50%;pointer-events:none;padding:3px;background:#4B2D42;font:10px/1 'Space Mono',monospace;letter-spacing:.14em">{{ axis.label }}</span>
+</sc-for>
+<sc-for list="{{ wheel.planets }}" as="p" hint-placeholder-count="11">
+<div style="position:absolute;inset:0;z-index:{{ p.stack }};pointer-events:none;transform:rotate({{ p.arm }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
+<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;width:{{ p.size }}px;height:{{ p.size }}px;box-sizing:border-box;padding:0;border:1.5px solid {{ p.rim }};border-radius:50%;background:{{ p.bg }};color:{{ p.fg }};pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s">
+<span class="glyph" aria-hidden="true" style="display:grid;place-items:center;width:100%;height:100%;font-size:{{ p.fontSize }}px">{{ p.glyph }}</span>
+<span aria-hidden="true" style="position:absolute;left:50%;top:100%;margin-top:1px;padding:1px 2px;background:#4B2D42;transform:translateX(-50%);color:{{ p.annotColor }};font:10px/1 'Space Mono',monospace;white-space:nowrap;pointer-events:none">{{ p.degree }}{{ p.retro }}</span>
+</button>
+</div>
+</sc-for>
+</section>
+<aside aria-label="Lectura de la carta" style="min-width:0;padding-right:4px">
+<div role="group" aria-label="{{ cardsLabel }}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{ cards }}" as="card" hint-placeholder-count="3">
+<button type="button" class="c-card" onClick="{{ card.pick }}" aria-label="{{ card.aria }}" aria-pressed="{{ card.pressed }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;aspect-ratio:1;box-sizing:border-box;padding:5px 2px;border:{{ card.border }};background:{{ card.bg }};color:#2A1520;cursor:pointer">
+<span style="font:10px/1.2 'Space Mono',monospace;text-transform:uppercase;white-space:nowrap">{{ card.label }}</span>
+<span class="glyph" aria-hidden="true" style="font-size:34px">{{ card.glyph }}</span>
+<span style="font:600 17px/1.1 'Inter Tight',system-ui,sans-serif">{{ card.sign }}</span>
+<span style="font:11px/1.1 'Space Mono',monospace">{{ card.degree }}{{ card.house }}</span>
+</button>
+</sc-for>
+</div>
+<div aria-live="polite" style="margin-top:17px;padding-top:13px;border-top:1.5px solid #4B2D42">
+<p style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;display:{{ reading.transitDisplay }};margin:0 0 5px">En tránsito</p>
+<h2 style="margin:0;font-size:26px;line-height:1.05;font-weight:400;letter-spacing:-.035em">{{ reading.title }}</h2>
+<p style="margin:7px 0 0;font-size:16px;line-height:1.29">{{ reading.text }}</p>
+<div style="margin-top:8px">
+<sc-for list="{{ reading.aspects }}" as="a" hint-placeholder-count="5">
+<button type="button" class="c-row" onClick="{{ a.pick }}" style="display:grid;grid-template-columns:14px 1fr auto 57px;gap:7px;align-items:center;width:100%;min-height:30px;padding:3px 0;border:0;border-bottom:1px solid rgba(75,45,66,.38);background:transparent;color:#4B2D42;text-align:left;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"></path></svg>
+<span>{{ a.name }}</span><span style="font:11px/1 'Space Mono',monospace">{{ a.orb }}</span><span style="font-size:12px;text-align:right">{{ a.motion }}</span>
+</button>
+</sc-for>
+<p style="display:{{ reading.emptyDisplay }};margin:0;font-size:14px">{{ reading.emptyText }}</p>
+</div>
+</div>
+<sc-if value="{{ isTransit }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Tránsitos activos" style="margin-top:17px;padding-top:10px;border-top:1.5px solid #4B2D42">
+<h3 style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px">Tránsitos activos</h3>
+<sc-for list="{{ activeTransits }}" as="a" hint-placeholder-count="5">
+<button type="button" class="c-row" onClick="{{ a.pick }}" aria-label="{{ a.aria }}" style="display:grid;grid-template-columns:auto 14px 1fr auto;align-items:center;gap:7px;width:100%;min-height:29px;padding:3px 0;border:0;border-bottom:1px solid rgba(75,45,66,.38);background:transparent;color:#4B2D42;text-align:left;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
+<span>{{ a.transit }}</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"></path></svg>
+<span>tu {{ a.natal }}</span><span style="font:11px/1 'Space Mono',monospace">· {{ a.orb }}</span>
+</button>
+</sc-for>
+<p style="display:{{ transitsEmptyDisplay }};margin:0;font-size:14px">Sin tránsitos en los aspectos activados.</p>
+</section>
+</sc-if>
+<sc-if value="{{ isReturn }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Revolución solar" style="margin-top:17px;padding-top:10px;border-top:1.5px solid #4B2D42">
+<h3 style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;margin:0 0 7px">Revolución solar</h3>
+<p style="margin:0;font-size:17px;line-height:1.2;font-weight:600">{{ returnSummary.start }}</p>
+<p style="display:{{ returnSummary.details }};margin:7px 0 0;font-size:15px;line-height:1.25">{{ returnSummary.asc }}</p>
+<p style="display:{{ returnSummary.details }};margin:7px 0 0;font-size:15px;line-height:1.25">{{ returnSummary.sun }}</p>
+</section>
+</sc-if>
+</aside>
+</main>
+<footer aria-label="Posiciones de los cuerpos y los ángulos" style="position:relative;display:grid;grid-template-columns:repeat({{ stripCount }},minmax(0,1fr));height:110px;box-sizing:border-box;margin:6px 28px 0;border-top:1.5px solid #4B2D42;border-bottom:1.5px solid #4B2D42">
+<sc-for list="{{ strip }}" as="cell" hint-placeholder-count="13">
+<button type="button" class="c-cell" onClick="{{ cell.pick }}" aria-label="{{ cell.aria }}" aria-pressed="{{ cell.pressed }}" style="position:relative;display:grid;grid-template-rows:24px 15px 15px 14px;align-content:center;justify-items:center;gap:3px;min-width:0;padding:5px 2px;border:0;border-right:{{ cell.rule }};background:{{ cell.bg }};color:{{ cell.fg }};cursor:pointer">
+<span aria-hidden="true" class="{{ cell.markClass }}" style="display:grid;place-items:center;align-self:center;font-size:{{ cell.markSize }}">{{ cell.mark }}</span>
+<span style="font:600 13px/1.1 'Inter Tight',system-ui,sans-serif;white-space:nowrap">{{ cell.name }}</span>
+<span style="font:11px/1 'Space Mono',monospace;white-space:nowrap">{{ cell.degree }} <span class="glyph" style="font-size:13px">{{ cell.sign }}</span></span>
+<span style="font:10px/1 'Space Mono',monospace">{{ cell.house }}</span>
+<span aria-hidden="true" style="position:absolute;top:10px;right:8px;font:11px/1 'Space Mono',monospace">{{ cell.retro }}</span>
+</button>
+</sc-for>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  static makeAstroEngine() {
+function makeAstro() {
+  'use strict';
+
+  const dayMs = 86400000;
+  const unixJD = 2440587.5;
+  const j2000 = 2451545;
+  const minute = 1 / 1440;
+  const returnTolerance = 1e-9;
+  const radians = degrees => degrees * (Math.PI / 180);
+  const degrees = radians => radians * (180 / Math.PI);
+  const sinDeg = angle => Math.sin(radians(angle));
+  const cosDeg = angle => Math.cos(radians(angle));
+  const atan2Deg = (y, x) => degrees(Math.atan2(y, x));
+
+  function norm(x) {
+    const remainder = x % 360;
+    const result = remainder < 0 ? remainder + 360 : remainder;
+    return result === 0 || result === 360 ? 0 : result;
+  }
+
+  function delta(a, b) {
+    const difference = norm(a - b);
+    return difference > 180 ? difference - 360 : difference;
+  }
+
+  function jd(date) {
+    return date.getTime() / dayMs + unixJD;
+  }
+
+  function fromJD(day) {
+    return new Date(Math.round((day - unixJD) * dayMs));
+  }
+
+  function utcDate(y, m, d, hh = 0, mi = 0, ss = 0) {
+    const date = new Date(0);
+    date.setUTCFullYear(y, m - 1, d);
+    date.setUTCHours(hh, mi, ss, 0);
+    return date;
+  }
+
+  const zoneFormatters = new Map();
+
+  function offsetMinutes(date, tz) {
+    if (!zoneFormatters.has(tz)) {
+      zoneFormatters.set(tz, new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn', {
+        timeZone: tz, hourCycle: 'h23', era: 'short', year: 'numeric', month: 'numeric', day: 'numeric',
+        hour: 'numeric', minute: 'numeric', second: 'numeric'
+      }));
+    }
+    const parts = {};
+    for (const { type, value } of zoneFormatters.get(tz).formatToParts(date)) {
+      parts[type] = value;
+    }
+    const year = parts.era === 'BC' ? 1 - Number(parts.year) : Number(parts.year);
+    const wall = utcDate(year, parts.month, parts.day, parts.hour, parts.minute, parts.second);
+    return (wall.getTime() - Math.floor(date.getTime() / 1000) * 1000) / 60000;
+  }
+
+  function localToUTC({ y, m, d, hh = 0, mi = 0, tz }) {
+    const wall = utcDate(y, m, d, hh, mi).getTime();
+    const offsets = new Set();
+    let guess = wall;
+    for (let i = 0; i < 2; i++) {
+      const offset = offsetMinutes(new Date(guess), tz);
+      offsets.add(offset);
+      guess = wall - Math.round(offset * 60000);
+    }
+
+    // Offsets on either side of the guessed instant expose both sides of a DST transition.
+    offsets.add(offsetMinutes(new Date(guess - dayMs), tz));
+    offsets.add(offsetMinutes(new Date(guess + dayMs), tz));
+    let earliest = Infinity;
+    let earliestMatch = Infinity;
+    for (const offset of offsets) {
+      const candidate = wall - Math.round(offset * 60000);
+      earliest = Math.min(earliest, candidate);
+      if (offsetMinutes(new Date(candidate), tz) === offset) {
+        earliestMatch = Math.min(earliestMatch, candidate);
+      }
+    }
+    // In a gap, the earlier offset-derived instant shifts the wall time backward by the gap.
+    return new Date(earliestMatch === Infinity ? earliest : earliestMatch);
+  }
+
+  const cities = [
+    ['buenos-aires-ar', 'Buenos Aires', 'Argentina', -34.60, -58.38, 'America/Argentina/Buenos_Aires'],
+    ['rosario-ar', 'Rosario', 'Argentina', -32.95, -60.64, 'America/Argentina/Cordoba'],
+    ['cordoba-ar', 'Córdoba', 'Argentina', -31.42, -64.18, 'America/Argentina/Cordoba'],
+    ['mendoza-ar', 'Mendoza', 'Argentina', -32.89, -68.84, 'America/Argentina/Mendoza'],
+    ['la-plata-ar', 'La Plata', 'Argentina', -34.92, -57.95, 'America/Argentina/Buenos_Aires'],
+    ['mar-del-plata-ar', 'Mar del Plata', 'Argentina', -38.00, -57.56, 'America/Argentina/Buenos_Aires'],
+    ['salta-ar', 'Salta', 'Argentina', -24.79, -65.41, 'America/Argentina/Salta'],
+    ['san-miguel-de-tucuman-ar', 'San Miguel de Tucumán', 'Argentina', -26.82, -65.22, 'America/Argentina/Tucuman'],
+    ['ushuaia-ar', 'Ushuaia', 'Argentina', -54.81, -68.31, 'America/Argentina/Ushuaia'],
+    ['sucre-bo', 'Sucre', 'Bolivia', -19.02, -65.26, 'America/La_Paz'],
+    ['la-paz-bo', 'La Paz', 'Bolivia', -16.50, -68.15, 'America/La_Paz'],
+    ['santiago-cl', 'Santiago', 'Chile', -33.45, -70.67, 'America/Santiago'],
+    ['valparaiso-cl', 'Valparaíso', 'Chile', -33.05, -71.62, 'America/Santiago'],
+    ['concepcion-cl', 'Concepción', 'Chile', -36.83, -73.05, 'America/Santiago'],
+    ['bogota-co', 'Bogotá', 'Colombia', 4.71, -74.07, 'America/Bogota'],
+    ['medellin-co', 'Medellín', 'Colombia', 6.24, -75.58, 'America/Bogota'],
+    ['cali-co', 'Cali', 'Colombia', 3.45, -76.53, 'America/Bogota'],
+    ['barranquilla-co', 'Barranquilla', 'Colombia', 10.96, -74.80, 'America/Bogota'],
+    ['san-jose-cr', 'San José', 'Costa Rica', 9.93, -84.08, 'America/Costa_Rica'],
+    ['la-habana-cu', 'La Habana', 'Cuba', 23.11, -82.37, 'America/Havana'],
+    ['quito-ec', 'Quito', 'Ecuador', -0.22, -78.51, 'America/Guayaquil'],
+    ['guayaquil-ec', 'Guayaquil', 'Ecuador', -2.19, -79.89, 'America/Guayaquil'],
+    ['san-salvador-sv', 'San Salvador', 'El Salvador', 13.69, -89.22, 'America/El_Salvador'],
+    ['madrid-es', 'Madrid', 'España', 40.42, -3.70, 'Europe/Madrid'],
+    ['barcelona-es', 'Barcelona', 'España', 41.39, 2.17, 'Europe/Madrid'],
+    ['sevilla-es', 'Sevilla', 'España', 37.39, -5.98, 'Europe/Madrid'],
+    ['valencia-es', 'Valencia', 'España', 39.47, -0.38, 'Europe/Madrid'],
+    ['bilbao-es', 'Bilbao', 'España', 43.26, -2.93, 'Europe/Madrid'],
+    ['zaragoza-es', 'Zaragoza', 'España', 41.65, -0.89, 'Europe/Madrid'],
+    ['malaga-es', 'Málaga', 'España', 36.72, -4.42, 'Europe/Madrid'],
+    ['las-palmas-es', 'Las Palmas de Gran Canaria', 'España', 28.12, -15.44, 'Atlantic/Canary'],
+    ['ciudad-de-guatemala-gt', 'Ciudad de Guatemala', 'Guatemala', 14.63, -90.51, 'America/Guatemala'],
+    ['ciudad-de-la-paz-gq', 'Ciudad de la Paz', 'Guinea Ecuatorial', 1.60, 10.82, 'Africa/Malabo'],
+    ['malabo-gq', 'Malabo', 'Guinea Ecuatorial', 3.75, 8.78, 'Africa/Malabo'],
+    ['tegucigalpa-hn', 'Tegucigalpa', 'Honduras', 14.08, -87.21, 'America/Tegucigalpa'],
+    ['ciudad-de-mexico-mx', 'Ciudad de México', 'México', 19.43, -99.13, 'America/Mexico_City'],
+    ['guadalajara-mx', 'Guadalajara', 'México', 20.66, -103.35, 'America/Mexico_City'],
+    ['monterrey-mx', 'Monterrey', 'México', 25.69, -100.32, 'America/Monterrey'],
+    ['puebla-mx', 'Puebla', 'México', 19.04, -98.20, 'America/Mexico_City'],
+    ['merida-mx', 'Mérida', 'México', 20.97, -89.62, 'America/Merida'],
+    ['tijuana-mx', 'Tijuana', 'México', 32.51, -117.04, 'America/Tijuana'],
+    ['managua-ni', 'Managua', 'Nicaragua', 12.11, -86.24, 'America/Managua'],
+    ['ciudad-de-panama-pa', 'Ciudad de Panamá', 'Panamá', 8.98, -79.52, 'America/Panama'],
+    ['asuncion-py', 'Asunción', 'Paraguay', -25.29, -57.64, 'America/Asuncion'],
+    ['lima-pe', 'Lima', 'Perú', -12.05, -77.04, 'America/Lima'],
+    ['cusco-pe', 'Cusco', 'Perú', -13.52, -71.97, 'America/Lima'],
+    ['san-juan-pr', 'San Juan', 'Puerto Rico', 18.47, -66.11, 'America/Puerto_Rico'],
+    ['santo-domingo-do', 'Santo Domingo', 'República Dominicana', 18.49, -69.93, 'America/Santo_Domingo'],
+    ['montevideo-uy', 'Montevideo', 'Uruguay', -34.90, -56.16, 'America/Montevideo'],
+    ['punta-del-este-uy', 'Punta del Este', 'Uruguay', -34.96, -54.95, 'America/Montevideo'],
+    ['caracas-ve', 'Caracas', 'Venezuela', 10.48, -66.90, 'America/Caracas'],
+    ['nueva-york-us', 'Nueva York', 'Estados Unidos', 40.71, -74.01, 'America/New_York'],
+    ['miami-us', 'Miami', 'Estados Unidos', 25.76, -80.19, 'America/New_York'],
+    ['los-angeles-us', 'Los Ángeles', 'Estados Unidos', 34.05, -118.24, 'America/Los_Angeles'],
+    ['londres-gb', 'Londres', 'Reino Unido', 51.51, -0.13, 'Europe/London'],
+    ['paris-fr', 'París', 'Francia', 48.86, 2.35, 'Europe/Paris'],
+    ['roma-it', 'Roma', 'Italia', 41.90, 12.50, 'Europe/Rome'],
+    ['berlin-de', 'Berlín', 'Alemania', 52.52, 13.41, 'Europe/Berlin'],
+    ['lisboa-pt', 'Lisboa', 'Portugal', 38.72, -9.14, 'Europe/Lisbon'],
+    ['tokio-jp', 'Tokio', 'Japón', 35.68, 139.69, 'Asia/Tokyo'],
+    ['sidney-au', 'Sídney', 'Australia', -33.87, 151.21, 'Australia/Sydney']
+  ].map(([id, name, country, lat, lon, tz]) => ({ id, name, country, lat, lon, tz }));
+
+  const SIGNS = [
+    ['aries', 'Aries', 'mars', 'mars', '21 mar – 19 abr', 'iniciativa', 'valor', 'impulso'],
+    ['tauro', 'Tauro', 'venus', 'venus', '20 abr – 20 may', 'constancia', 'placer', 'estabilidad'],
+    ['geminis', 'Géminis', 'mercury', 'mercury', '21 may – 20 jun', 'curiosidad', 'diálogo', 'ingenio'],
+    ['cancer', 'Cáncer', 'moon', 'moon', '21 jun – 22 jul', 'cuidado', 'memoria', 'refugio'],
+    ['leo', 'Leo', 'sun', 'sun', '23 jul – 22 ago', 'creatividad', 'calidez', 'orgullo'],
+    ['virgo', 'Virgo', 'mercury', 'mercury', '23 ago – 22 sep', 'detalle', 'método', 'servicio'],
+    ['libra', 'Libra', 'venus', 'venus', '23 sep – 22 oct', 'equilibrio', 'belleza', 'acuerdo'],
+    ['escorpio', 'Escorpio', 'pluto', 'mars', '23 oct – 21 nov', 'intensidad', 'profundidad', 'transformación'],
+    ['sagitario', 'Sagitario', 'jupiter', 'jupiter', '22 nov – 21 dic', 'aventura', 'humor', 'sentido'],
+    ['capricornio', 'Capricornio', 'saturn', 'saturn', '22 dic – 19 ene', 'ambición', 'paciencia', 'responsabilidad'],
+    ['acuario', 'Acuario', 'uranus', 'saturn', '20 ene – 18 feb', 'originalidad', 'libertad', 'comunidad'],
+    ['piscis', 'Piscis', 'neptune', 'jupiter', '19 feb – 20 mar', 'empatía', 'imaginación', 'entrega']
+  ].map(([id, name, ruler, rulerTrad, dates, ...keywords], i) => ({
+    i, id, name, glyph: String.fromCharCode(0x2648 + i) + '\uFE0E',
+    element: ['fuego', 'tierra', 'aire', 'agua'][i % 4],
+    modality: ['cardinal', 'fija', 'mutable'][i % 3],
+    polarity: i % 2 === 0 ? 'activo' : 'receptivo',
+    ruler, rulerTrad, dates, keywords
+  }));
+
+  const BODIES = [
+    ['sun', 'Sol', '☉', 'Sol', 'un año'],
+    ['moon', 'Luna', '☽', 'Luna', '27 días y un tercio'],
+    ['mercury', 'Mercurio', '☿', 'Mer', 'un año, cerca del Sol'],
+    ['venus', 'Venus', '♀', 'Ven', 'un año, cerca del Sol'],
+    ['mars', 'Marte', '♂', 'Mar', 'unos dos años'],
+    ['jupiter', 'Júpiter', '♃', 'Júp', '12 años'],
+    ['saturn', 'Saturno', '♄', 'Sat', '29 años y medio'],
+    ['uranus', 'Urano', '♅', 'Ura', '84 años'],
+    ['neptune', 'Neptuno', '♆', 'Nep', '165 años'],
+    ['pluto', 'Plutón', '♇', 'Plu', '248 años'],
+    ['node', 'Nodo norte', '☊', 'Nodo', '18 años y medio']
+  ].map(([id, name, glyph, short, period]) => ({ id, name, glyph: glyph + '\uFE0E', short, period }));
+
+  const ASPECTS = [
+    ['conjunction', 'Conjunción', 0, 8, 'neutro'],
+    ['sextile', 'Sextil', 60, 4, 'armónico'],
+    ['square', 'Cuadratura', 90, 7, 'tenso'],
+    ['trine', 'Trígono', 120, 7, 'armónico'],
+    ['quincunx', 'Quincuncio', 150, 2.5, 'ajuste'],
+    ['opposition', 'Oposición', 180, 8, 'tenso']
+  ].map(([id, name, angle, orb, nature]) => ({ id, name, angle, orb, nature }));
+
+  function fmt(lon) {
+    const totalMinutes = Math.floor(norm(lon) * 60);
+    const sign = Math.floor(totalMinutes / 1800);
+    const { name: signName, glyph } = SIGNS[sign];
+    const deg = Math.floor(totalMinutes / 60) % 30;
+    const min = totalMinutes % 60;
+    const short = deg + '°' + String(min).padStart(2, '0') + '′';
+    return { sign, signName, glyph, deg, min, text: short + ' ' + signName, short };
+  }
+
+  function positionRecord(id, lon, lat, speed) {
+    const { sign, deg, min } = fmt(lon);
+    return { id, lon, lat, speed, retro: id !== 'node' && speed < 0, sign, deg, min };
+  }
+
+  // Espenak–Meeus piecewise ΔT polynomials (seconds).
+  function deltaT(year) {
+    const u = (year - 1820) / 100;
+    if (year < -500 || year >= 2150) return -20 + 32 * u ** 2;
+    if (year >= 2050) return -20 + 32 * u ** 2 - 0.5628 * (2150 - year);
+    if (year < 500) {
+      const t = year / 100;
+      return 10583.6 - 1014.41 * t + 33.78311 * t ** 2 - 5.952053 * t ** 3
+        - 0.1798452 * t ** 4 + 0.022174192 * t ** 5 + 0.0090316521 * t ** 6;
+    }
+    if (year < 1600) {
+      const t = (year - 1000) / 100;
+      return 1574.2 - 556.01 * t + 71.23472 * t ** 2 + 0.319781 * t ** 3
+        - 0.8503463 * t ** 4 - 0.005050998 * t ** 5 + 0.0083572073 * t ** 6;
+    }
+    if (year < 1700) {
+      const t = year - 1600;
+      return 120 - 0.9808 * t - 0.01532 * t ** 2 + t ** 3 / 7129;
+    }
+    if (year < 1800) {
+      const t = year - 1700;
+      return 8.83 + 0.1603 * t - 0.0059285 * t ** 2 + 0.00013336 * t ** 3 - t ** 4 / 1174000;
+    }
+    if (year < 1860) {
+      const t = year - 1800;
+      return 13.72 - 0.332447 * t + 0.0068612 * t ** 2 + 0.0041116 * t ** 3
+        - 0.00037436 * t ** 4 + 0.0000121272 * t ** 5 - 0.0000001699 * t ** 6 + 0.000000000875 * t ** 7;
+    }
+    if (year < 1900) {
+      const t = year - 1860;
+      return 7.62 + 0.5737 * t - 0.251754 * t ** 2 + 0.01680668 * t ** 3
+        - 0.0004473624 * t ** 4 + t ** 5 / 233174;
+    }
+    if (year < 1920) {
+      const t = year - 1900;
+      return -2.79 + 1.494119 * t - 0.0598939 * t ** 2 + 0.0061966 * t ** 3 - 0.000197 * t ** 4;
+    }
+    if (year < 1941) {
+      const t = year - 1920;
+      return 21.20 + 0.84493 * t - 0.076100 * t ** 2 + 0.0020936 * t ** 3;
+    }
+    if (year < 1961) {
+      const t = year - 1950;
+      return 29.07 + 0.407 * t - t ** 2 / 233 + t ** 3 / 2547;
+    }
+    if (year < 1986) {
+      const t = year - 1975;
+      return 45.45 + 1.067 * t - t ** 2 / 260 - t ** 3 / 718;
+    }
+    const t = year - 2000;
+    if (year < 2005) {
+      return 63.86 + 0.3345 * t - 0.060374 * t ** 2 + 0.0017275 * t ** 3
+        + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5;
+    }
+    return 62.92 + 0.32217 * t + 0.005589 * t ** 2;
+  }
+
+  function ttCenturies(day) {
+    const date = fromJD(day);
+    const year = date.getUTCFullYear();
+    date.setUTCMonth(0, 1);
+    date.setUTCHours(0, 0, 0, 0);
+    const firstDay = jd(date);
+    date.setUTCFullYear(year + 1);
+    const decimalYear = year + (day - firstDay) / (jd(date) - firstDay);
+    return (day - j2000 + deltaT(decimalYear) / 86400) / 36525;
+  }
+
+  // JPL approximate positions, Table 1 (1800–2050). Each pair of rows gives
+  // a, e, I, L, longitude of perihelion and longitude of ascending node,
+  // followed by their rates per Julian century.
+  const orbitalElements = {
+    mercury: [
+      [0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593],
+      [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081]
+    ],
+    venus: [
+      [0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255],
+      [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418]
+    ],
+    emb: [
+      [1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0],
+      [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0]
+    ],
+    mars: [
+      [1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891],
+      [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343]
+    ],
+    jupiter: [
+      [5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909],
+      [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106]
+    ],
+    saturn: [
+      [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448],
+      [-0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794]
+    ],
+    uranus: [
+      [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503],
+      [-0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589]
+    ],
+    neptune: [
+      [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574],
+      [0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664]
+    ],
+    pluto: [
+      [39.48211675, 0.24882730, 17.14001206, 238.92903833, 224.06891629, 110.30393684],
+      [-0.00031596, 0.00005170, 0.00004818, 145.20780515, -0.04062942, -0.01183482]
+    ]
+  };
+  const ephemerisIds = BODIES.map(body => body.id);
+  const lightDaysPerAU = 0.005775518331436995;
+
+  function heliocentricVector(id, time) {
+    const [element, rate] = orbitalElements[id];
+    const a = element[0] + rate[0] * time;
+    const e = element[1] + rate[1] * time;
+    const inclination = radians(element[2] + rate[2] * time);
+    const meanLon = element[3] + rate[3] * time;
+    const perihelion = element[4] + rate[4] * time;
+    const node = element[5] + rate[5] * time;
+    const argument = radians(perihelion - node);
+    const meanAnomaly = radians(delta(meanLon, perihelion));
+    let eccentricAnomaly = meanAnomaly + e * Math.sin(meanAnomaly);
+    for (let i = 0; i < 10; i++) {
+      const correction = (eccentricAnomaly - e * Math.sin(eccentricAnomaly) - meanAnomaly)
+        / (1 - e * Math.cos(eccentricAnomaly));
+      eccentricAnomaly -= correction;
+      if (Math.abs(correction) < 1e-12) break;
+    }
+    const xOrbit = a * (Math.cos(eccentricAnomaly) - e);
+    const yOrbit = a * Math.sqrt(1 - e * e) * Math.sin(eccentricAnomaly);
+    const alongNode = xOrbit * Math.cos(argument) - yOrbit * Math.sin(argument);
+    const acrossNode = xOrbit * Math.sin(argument) + yOrbit * Math.cos(argument);
+    const projected = acrossNode * Math.cos(inclination);
+    const nodeCos = cosDeg(node);
+    const nodeSin = sinDeg(node);
+    return [
+      alongNode * nodeCos - projected * nodeSin,
+      alongNode * nodeSin + projected * nodeCos,
+      acrossNode * Math.sin(inclination)
+    ];
+  }
+
+  function sphericalPosition(x, y, z, longitudeCorrection, includeLatitude) {
+    return {
+      lon: norm(atan2Deg(y, x) + longitudeCorrection),
+      lat: includeLatitude ? atan2Deg(z, Math.sqrt(x * x + y * y)) : 0
+    };
+  }
+
+  function planetAt(id, time, earth, longitudeCorrection, includeLatitude) {
+    const [x0, y0, z0] = heliocentricVector(id, time);
+    const dx = x0 - earth[0];
+    const dy = y0 - earth[1];
+    const dz = z0 - earth[2];
+    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const [x, y, z] = heliocentricVector(id, time - distance * lightDaysPerAU / 36525);
+    return sphericalPosition(x - earth[0], y - earth[1], z - earth[2], longitudeCorrection, includeLatitude);
+  }
+
+  // Meeus 47.A (longitude) and 47.B (latitude). Coefficients are in
+  // millionths of a degree, with argument multipliers D, M, M′, F.
+  const lunarLongitudeTerms = [
+    [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314],
+    [0, 0, 2, 0, 213618], [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332],
+    [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066], [2, 0, 1, 0, 53322],
+    [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+    [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528],
+    [0, 0, 1, -2, 10980], [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034],
+    [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888], [2, 1, 0, 0, -6766],
+    [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+    [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665],
+    [0, 1, -2, 0, -2689], [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390],
+    [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236], [0, 1, 2, 0, -2120],
+    [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
+    [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110],
+    [3, 0, -1, 0, -892], [2, 1, 1, 0, -810], [4, -1, -2, 0, 759],
+    [0, 2, -1, 0, -713], [2, 2, -1, 0, -700], [2, 1, -2, 0, 691],
+    [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
+    [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399],
+    [0, 0, 2, -2, -381], [1, 1, 1, 0, 351], [3, 0, -2, 0, -340],
+    [4, 0, -3, 0, 330], [2, -1, 2, 0, 327], [0, 2, 1, 0, -323],
+    [1, 1, -1, 0, 299], [2, 0, 3, 0, 294]
+  ];
+  const lunarLatitudeTerms = [
+    [0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693],
+    [2, 0, 0, -1, 173237], [2, 0, -1, 1, 55413], [2, 0, -1, -1, 46271],
+    [2, 0, 0, 1, 32573], [0, 0, 2, 1, 17198], [2, 0, 1, -1, 9266],
+    [0, 0, 2, -1, 8822], [2, -1, 0, -1, 8216], [2, 0, -2, -1, 4324],
+    [2, 0, 1, 1, 4200], [2, 1, 0, -1, -3359], [2, -1, -1, 1, 2463],
+    [2, -1, 0, 1, 2211], [2, -1, -1, -1, 2065], [0, 1, -1, -1, -1870],
+    [4, 0, -1, -1, 1828], [0, 1, 0, 1, -1794], [0, 0, 0, 3, -1749],
+    [0, 1, -1, 1, -1565], [1, 0, 0, 1, -1491], [0, 1, 1, 1, -1475],
+    [0, 1, 1, -1, -1410], [0, 1, 0, -1, -1344], [1, 0, 0, -1, -1335],
+    [0, 0, 3, 1, 1107], [4, 0, 0, -1, 1021], [4, 0, -1, 1, 833],
+    [0, 0, 1, -3, 777], [4, 0, -2, 1, 671], [2, 0, 0, -3, 607],
+    [2, 0, 2, -1, 596], [2, -1, 1, -1, 491], [2, 0, -2, 1, -451],
+    [0, 0, 3, -1, 439], [2, 0, 2, 1, 422], [2, 0, -3, -1, 421],
+    [2, 1, -1, 1, -366], [2, 1, 0, 1, -351], [4, 0, 0, 1, 331],
+    [2, -1, 1, 1, 315], [2, -2, 0, -1, 302], [0, 0, 1, 3, -283],
+    [2, 1, 1, -1, -229], [1, 1, 0, -1, 223], [1, 1, 0, 1, 223],
+    [0, 1, -2, -1, -220], [2, 1, -1, -1, -220], [1, 0, 1, 1, -185],
+    [2, -1, -2, -1, 181], [0, 1, 2, 1, -177], [4, 0, -2, -1, 176],
+    [4, -1, -1, -1, 166], [1, 0, 1, -1, -164], [4, 0, 1, -1, 132],
+    [1, 0, -1, -1, -119], [4, -1, 0, -1, 115], [2, -2, 0, 1, 107]
+  ];
+
+  function lunarSeries(terms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity) {
+    const factors = [1, eccentricity, eccentricity * eccentricity];
+    let sum = 0;
+    for (const term of terms) {
+      const solarMultiple = term[1];
+      const angle = term[0] * elongation + solarMultiple * solarAnomaly
+        + term[2] * lunarAnomaly + term[3] * latitudeArg;
+      sum += term[4] * factors[Math.abs(solarMultiple)] * sinDeg(angle);
+    }
+    return sum;
+  }
+
+  function moonAt(t, meanLon, nutation, includeLatitude) {
+    const elongation = norm(297.8501921 + 445267.1114034 * t - 0.0018819 * t ** 2
+      + t ** 3 / 545868 - t ** 4 / 113065000);
+    const solarAnomaly = norm(357.5291092 + 35999.0502909 * t - 0.0001536 * t ** 2 + t ** 3 / 24490000);
+    const lunarAnomaly = norm(134.9633964 + 477198.8675055 * t + 0.0087414 * t ** 2
+      + t ** 3 / 69699 - t ** 4 / 14712000);
+    const latitudeArg = norm(93.2720950 + 483202.0175233 * t - 0.0036539 * t ** 2
+      - t ** 3 / 3526000 + t ** 4 / 863310000);
+    const eccentricity = 1 - 0.002516 * t - 0.0000074 * t ** 2;
+    const a1 = 119.75 + 131.849 * t;
+    const a2 = 53.09 + 479264.290 * t;
+    const longitude = lunarSeries(lunarLongitudeTerms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity)
+      + 3958 * sinDeg(a1) + 1962 * sinDeg(meanLon - latitudeArg) + 318 * sinDeg(a2);
+    let latitude = 0;
+    if (includeLatitude) {
+      const a3 = 313.45 + 481266.484 * t;
+      latitude = lunarSeries(lunarLatitudeTerms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity)
+        - 2235 * sinDeg(meanLon) + 382 * sinDeg(a3)
+        + 175 * sinDeg(a1 - latitudeArg) + 175 * sinDeg(a1 + latitudeArg)
+        + 127 * sinDeg(meanLon - lunarAnomaly) - 115 * sinDeg(meanLon + lunarAnomaly);
+    }
+    return { lon: norm(meanLon + longitude / 1e6 + nutation), lat: latitude / 1e6 };
+  }
+
+  function ephemerisAt(day, ids, includeLatitude = true) {
+    const t = ttCenturies(day);
+    const meanLunarLon = norm(218.3164477 + 481267.88123421 * t - 0.0015786 * t ** 2
+      + t ** 3 / 538841 - t ** 4 / 65194000);
+    const meanNode = norm(125.0445479 - 1934.1362891 * t + 0.0020754 * t ** 2
+      + t ** 3 / 467441 - t ** 4 / 60616000);
+    const meanSolarLon = 280.4665 + 36000.7698 * t;
+    const nutation = (-17.20 * sinDeg(meanNode) - 1.32 * sinDeg(2 * meanSolarLon)
+      - 0.23 * sinDeg(2 * meanLunarLon) + 0.21 * sinDeg(2 * meanNode)) / 3600;
+    const longitudeCorrection = (5028.796 * t + 1.105 * t ** 2) / 3600 + nutation;
+    const result = {};
+    let earth;
+    for (const id of ids) {
+      if (id === 'moon') {
+        result[id] = moonAt(t, meanLunarLon, nutation, includeLatitude);
+      } else if (id === 'node') {
+        result[id] = { lon: meanNode, lat: 0 };
+      } else {
+        if (!earth) earth = heliocentricVector('emb', t);
+        if (id === 'sun') {
+          const [x, y, z] = earth;
+          const aberration = -20.4898 / (3600 * Math.sqrt(x * x + y * y + z * z));
+          result[id] = sphericalPosition(-x, -y, -z, longitudeCorrection + aberration, includeLatitude);
+        } else {
+          result[id] = planetAt(id, t, earth, longitudeCorrection, includeLatitude);
+        }
+      }
+    }
+    return result;
+  }
+
+  function speedAt(day, id) {
+    const ids = [id];
+    const earlier = ephemerisAt(day - 0.25, ids, false);
+    const later = ephemerisAt(day + 0.25, ids, false);
+    return delta(later[id].lon, earlier[id].lon) / 0.5;
+  }
+
+  function positions(date) {
+    const day = typeof date === 'number' ? date : jd(date);
+    const current = ephemerisAt(day, ephemerisIds);
+    const earlier = ephemerisAt(day - 0.25, ephemerisIds, false);
+    const later = ephemerisAt(day + 0.25, ephemerisIds, false);
+    const result = {};
+    for (const id of ephemerisIds) {
+      const { lon, lat } = current[id];
+      const speed = delta(later[id].lon, earlier[id].lon) / 0.5;
+      result[id] = positionRecord(id, lon, lat, speed);
+    }
+    return result;
+  }
+
+  function obliquity(day) {
+    const t = (day - j2000) / 36525;
+    return (84381.448 + t * (-46.815 + t * (-0.00059 + t * 0.001813))) / 3600;
+  }
+
+  function gmst(day) {
+    const elapsed = day - j2000;
+    const t = elapsed / 36525;
+    return norm(280.46061837 + 360.98564736629 * elapsed
+      + t * t * (0.000387933 - t / 38710000));
+  }
+
+  function lst(day, lonEast) {
+    return norm(gmst(day) + lonEast);
+  }
+
+  function eclipticAtRA(ra, cosEps) {
+    return norm(atan2Deg(sinDeg(ra), cosDeg(ra) * cosEps));
+  }
+
+  function ascAfterMC(asc, mc) {
+    const arc = norm(asc - mc);
+    return arc > 0 && arc < 180 ? asc : norm(asc + 180);
+  }
+
+  function angles(date, lat, lonEast) {
+    const day = jd(date);
+    const ramc = lst(day, lonEast);
+    const eps = obliquity(day);
+    const cosEps = cosDeg(eps);
+    const mc = eclipticAtRA(ramc, cosEps);
+    const horizon = -(sinDeg(ramc) * cosEps + Math.tan(radians(lat)) * sinDeg(eps));
+    const asc = ascAfterMC(norm(atan2Deg(cosDeg(ramc), horizon)), mc);
+    return { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180), ramc };
+  }
+
+  function porphyry(asc, ic, dsc, mc) {
+    const axes = [asc, ic, dsc, mc];
+    return axes.flatMap((start, i) => {
+      const third = norm(axes[(i + 1) % 4] - start) / 3;
+      return [start, norm(start + third), norm(start + 2 * third)];
+    });
+  }
+
+  function bisect(low, high, atLow, evaluate, tolerance) {
+    if (atLow === 0) return low;
+    if (evaluate(high) === 0) return high;
+    const negativeAtLow = atLow < 0;
+    while (high - low > tolerance) {
+      const mid = (low + high) / 2;
+      const value = evaluate(mid);
+      if (value === 0) return mid;
+      if ((value < 0) === negativeAtLow) low = mid;
+      else high = mid;
+    }
+    return (low + high) / 2;
+  }
+
+  function placidusCusps(axes, lat, eps) {
+    const { asc, ic, dsc, mc, ramc } = axes;
+    const cosEps = cosDeg(eps);
+    const tangentProduct = Math.tan(radians(lat)) * Math.tan(radians(eps));
+
+    function solve(fraction, nocturnal) {
+      function residual(raOffset) {
+        // On the ecliptic, tan(declination) = tan(obliquity) × sin(right ascension).
+        const dsa = degrees(Math.acos(-tangentProduct * sinDeg(ramc + raOffset)));
+        return raOffset - (nocturnal ? 180 - fraction * (180 - dsa) : fraction * dsa);
+      }
+      const low = residual(0);
+      const high = residual(180);
+      if (!(low < 0 && high > 0)) return NaN;
+      const offset = bisect(0, 180, low, residual, 1e-8);
+      if (!(Math.abs(residual(offset)) < 1e-7)) return NaN;
+      return eclipticAtRA(ramc + offset, cosEps);
+    }
+
+    const h11 = solve(1 / 3, false);
+    const h12 = solve(2 / 3, false);
+    const h2 = solve(2 / 3, true);
+    const h3 = solve(1 / 3, true);
+    const cusps = [asc, h2, h3, ic, norm(h11 + 180), norm(h12 + 180),
+      dsc, norm(h2 + 180), norm(h3 + 180), mc, h11, h12];
+    let previous = 0;
+    for (const cusp of cusps.slice(1)) {
+      const offset = norm(cusp - asc);
+      if (!(offset > previous)) return null;
+      previous = offset;
+    }
+    return cusps;
+  }
+
+  function houses(date, lat, lonEast, system = 'placidus') {
+    const axes = angles(date, lat, lonEast);
+    const { asc, ic, dsc, mc } = axes;
+    if (system === 'equal' || system === 'whole') {
+      const start = system === 'equal' ? asc : Math.floor(asc / 30) * 30;
+      const cusps = Array.from({ length: 12 }, (_, i) => norm(start + i * 30));
+      return { cusps, system, fallback: false };
+    }
+    if (system === 'placidus' && Math.abs(lat) <= 66) {
+      const cusps = placidusCusps(axes, lat, obliquity(jd(date)));
+      if (cusps) return { cusps, system, fallback: false };
+    }
+    if (system === 'placidus' || system === 'porphyry') {
+      return { cusps: porphyry(asc, ic, dsc, mc), system: 'porphyry', fallback: system === 'placidus' };
+    }
+    throw new RangeError('Sistema de casas desconocido: ' + system);
+  }
+
+  function houseOf(lon, cusps) {
+    const offset = norm(lon - cusps[0]);
+    for (let i = 11; i > 0; i--) {
+      if (offset >= norm(cusps[i] - cusps[0])) return i + 1;
+    }
+    return 1;
+  }
+
+  function aspects(listA, listB, opts) {
+    if (listB && !Array.isArray(listB)) {
+      opts = listB;
+      listB = undefined;
+    }
+    const scale = opts && opts.orbScale != null ? opts.orbScale : 1;
+    const other = listB || listA;
+    const result = [];
+    for (let i = 0; i < listA.length; i++) {
+      const a = listA[i];
+      for (let j = listB ? 0 : i + 1; j < other.length; j++) {
+        const b = other[j];
+        const separation = delta(a.lon, b.lon);
+        const angle = Math.abs(separation);
+        const node = a.id === 'node' || b.id === 'node';
+        const luminary = a.id === 'sun' || a.id === 'moon' || b.id === 'sun' || b.id === 'moon';
+        for (const type of ASPECTS) {
+          if (node && type.angle !== 0) continue;
+          const allowed = node ? 3 : type.orb + (luminary ? 1 : 0);
+          const error = angle - type.angle;
+          const orb = Math.abs(error);
+          if (orb <= allowed * scale) {
+            const angleRate = Math.sign(separation) * (a.speed - b.speed);
+            result.push({ a: a.id, b: b.id, type: type.id, angle, orb, applying: error * angleRate < 0 });
+          }
+        }
+      }
+    }
+    return result.sort((a, b) => a.orb - b.orb);
+  }
+
+  const phaseNames = [
+    'Luna nueva', 'Creciente', 'Cuarto creciente', 'Gibosa creciente',
+    'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Menguante'
+  ];
+  const phaseTypes = ['newmoon', 'firstquarter', 'fullmoon', 'lastquarter'];
+  const sunOnly = ['sun'];
+  const moonOnly = ['moon'];
+  const luminaries = ['sun', 'moon'];
+  const slowBodies = BODIES.filter(body => body.id !== 'node' && body.id !== 'moon');
+  const slowIds = slowBodies.map(body => body.id);
+  const planetIds = slowIds.slice(1);
+
+  function moonPhase(date) {
+    const { sun, moon } = ephemerisAt(jd(date), luminaries, false);
+    const elong = norm(moon.lon - sun.lon);
+    const name = phaseNames[Math.floor((elong + 22.5) / 45) % phaseNames.length];
+    return { elong, illum: (1 - cosDeg(elong)) / 2, name, waxing: elong < 180 };
+  }
+
+  function angularCrossing(left, right, before, after, spacing, evaluate, visit, tolerance = minute) {
+    const motion = delta(after, before);
+    if (motion === 0) return;
+    const forward = motion > 0;
+    const boundary = spacing * (forward ? Math.floor(before / spacing) + 1 : Math.ceil(before / spacing) - 1);
+    const end = before + motion;
+    if (forward ? end < boundary : end > boundary) return;
+    const time = bisect(left, right, delta(before, boundary), day => delta(evaluate(day), boundary), tolerance);
+    visit(time, norm(boundary), forward);
+  }
+
+  function findEvents(dateStart, dateEnd, opts = {}) {
+    const start = jd(dateStart);
+    const end = jd(dateEnd);
+    const result = [];
+
+    function emit(day, type, body, sign, text, details) {
+      result.push({ date: fromJD(day), jd: day, type, body, sign, text, ...details });
+    }
+
+    function phase(day, boundary) {
+      const index = boundary / 90;
+      const { moon } = ephemerisAt(day, moonOnly);
+      const sign = Math.floor(moon.lon / 30);
+      const inSign = ' en ' + SIGNS[sign].name;
+      emit(day, phaseTypes[index], 'moon', sign, phaseNames[index * 2] + inSign);
+      if (index === 0 && Math.abs(moon.lat) < 1.5) {
+        emit(day, 'eclipse', 'sun', sign, 'Eclipse solar' + inSign);
+      }
+      if (index === 2 && Math.abs(moon.lat) < 1) {
+        emit(day, 'eclipse', 'moon', sign, 'Eclipse lunar' + inSign);
+      }
+    }
+
+    function ingress(body, day, boundary, forward) {
+      const sign = (boundary / 30 + (forward ? 0 : 11)) % 12;
+      const name = body.id === 'sun' ? 'El Sol' : body.id === 'moon' ? 'La Luna' : body.name;
+      emit(day, 'ingress', body.id, sign, name + ' entra en ' + SIGNS[sign].name);
+    }
+
+    function moonSample(day) {
+      const { sun, moon } = ephemerisAt(day, luminaries, false);
+      return { elong: norm(moon.lon - sun.lon), lon: moon.lon };
+    }
+
+    function scanMoon() {
+      let left = start;
+      let before = moonSample(left);
+      if (before.elong % 90 === 0) phase(left, before.elong);
+      if (opts.moon && before.lon % 30 === 0) ingress(BODIES[1], left, before.lon, true);
+      while (left < end) {
+        const right = Math.min(left + 0.25, end);
+        const after = moonSample(right);
+        angularCrossing(left, right, before.elong, after.elong, 90, day => moonSample(day).elong, phase);
+        if (opts.moon) {
+          angularCrossing(left, right, before.lon, after.lon, 30,
+            day => ephemerisAt(day, moonOnly, false).moon.lon,
+            (day, boundary, forward) => ingress(BODIES[1], day, boundary, forward));
+        }
+        left = right;
+        before = after;
+      }
+    }
+
+    function dailySample(day) {
+      const now = ephemerisAt(day, slowIds, false);
+      const prev = ephemerisAt(day - 0.25, planetIds, false);
+      const next = ephemerisAt(day + 0.25, planetIds, false);
+      for (const id of planetIds) {
+        now[id].speed = delta(next[id].lon, prev[id].lon) / 0.5;
+      }
+      return now;
+    }
+
+    function scanPlanets() {
+      let left = start;
+      let before = dailySample(left);
+      while (left < end) {
+        const right = Math.min(left + 1, end);
+        const after = dailySample(right);
+        for (const body of slowBodies) {
+          const id = body.id;
+          const read = day => ephemerisAt(day, [id], false)[id].lon;
+          const report = (day, boundary, forward) => ingress(body, day, boundary, forward);
+          const a = before[id];
+          const b = after[id];
+          if (left === start && a.lon % 30 === 0) {
+            report(left, a.lon, a.speed == null || a.speed >= 0);
+          }
+          if ((a.speed < 0 && b.speed >= 0) || (a.speed > 0 && b.speed <= 0)) {
+            const turn = bisect(left, right, a.speed, day => speedAt(day, id), minute);
+            const lon = read(turn);
+            const sign = Math.floor(lon / 30);
+            const dir = a.speed > 0 ? 'R' : 'D';
+            const suffix = dir === 'R' ? ' se pone retrógrado en ' + SIGNS[sign].name : ' retoma el movimiento directo';
+            emit(turn, 'station', id, sign, body.name + suffix, { dir });
+            angularCrossing(left, turn, a.lon, lon, 30, read, report);
+            angularCrossing(turn, right, lon, b.lon, 30, read, report);
+          } else {
+            angularCrossing(left, right, a.lon, b.lon, 30, read, report);
+          }
+        }
+        left = right;
+        before = after;
+      }
+    }
+
+    if (end >= start) {
+      scanMoon();
+      scanPlanets();
+    }
+    return result.sort((a, b) => a.jd - b.jd);
+  }
+
+  function returnDates(read, target, start, end, step) {
+    const matches = [];
+    let left = start;
+    let before = norm(read(left) - target);
+    if (before === 0) matches.push(fromJD(left));
+    while (left < end) {
+      const right = Math.min(left + step, end);
+      const after = norm(read(right) - target);
+      angularCrossing(left, right, before, after, 360, day => norm(read(day) - target),
+        day => matches.push(fromJD(day)), returnTolerance);
+      left = right;
+      before = after;
+    }
+    return matches;
+  }
+
+  function solarReturn(natalSunLon, year, nearMonthDay) {
+    const start = jd(utcDate(year, 1, 1));
+    const end = jd(new Date(utcDate(year + 1, 1, 1).getTime() - 1));
+    const matches = returnDates(day => ephemerisAt(day, sunOnly, false).sun.lon, natalSunLon, start, end, 5);
+    if (matches.length < 2 || !nearMonthDay) return matches[0] || new Date(NaN);
+
+    let monthDay = nearMonthDay;
+    if (nearMonthDay instanceof Date) {
+      monthDay = [nearMonthDay.getUTCMonth() + 1, nearMonthDay.getUTCDate()];
+    } else if (typeof nearMonthDay === 'string') {
+      monthDay = nearMonthDay.split('-').map(Number);
+    } else if (!Array.isArray(nearMonthDay)) {
+      monthDay = [nearMonthDay.m || nearMonthDay.month, nearMonthDay.d || nearMonthDay.day];
+    }
+    const [month, day] = monthDay;
+    const hint = utcDate(year, month, day);
+    return matches.reduce((best, date) => Math.abs(date - hint) < Math.abs(best - hint) ? date : best);
+  }
+
+  function lunarReturn(natalMoonLon, afterDate) {
+    const start = jd(afterDate);
+    const read = day => ephemerisAt(day, moonOnly, false).moon.lon;
+    const matches = returnDates(read, natalMoonLon, start, start + 32, 1);
+    for (let date of matches) {
+      // Round to the first millisecond on or after the crossing so a subsequent search advances a cycle.
+      if (delta(read(jd(date)), natalMoonLon) < 0) date = new Date(date.getTime() + 1);
+      if (date > afterDate) return date;
+    }
+    return new Date(NaN);
+  }
+
+  function midpoint(a, b) {
+    return norm(b + delta(a, b) / 2);
+  }
+
+  function composite(posA, posB) {
+    const result = {};
+    for (const id of Object.keys(posA)) {
+      const a = posA[id];
+      const b = posB[id];
+      if (b) {
+        result[id] = positionRecord(id, midpoint(a.lon, b.lon), (a.lat + b.lat) / 2, (a.speed + b.speed) / 2);
+      }
+    }
+    return result;
+  }
+
+  function compositeAngles(angA, angB) {
+    const mc = midpoint(angA.mc, angB.mc);
+    const asc = ascAfterMC(midpoint(angA.asc, angB.asc), mc);
+    const result = { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180) };
+    if (Number.isFinite(angA.ramc) && Number.isFinite(angB.ramc)) {
+      result.ramc = midpoint(angA.ramc, angB.ramc);
+    }
+    return result;
+  }
+
+  function chart({ y, m, d, hh, mi, tz, lat, lon, system }) {
+    const date = localToUTC({ y, m, d, hh, mi, tz });
+    const pos = positions(date);
+    const chartAngles = angles(date, lat, lon);
+    const chartHouses = houses(date, lat, lon, system);
+    const list = Object.values(pos);
+    const houseOfBody = Object.fromEntries(list.map(body => [body.id, houseOf(body.lon, chartHouses.cusps)]));
+    return { date, jd: jd(date), positions: pos, angles: chartAngles, houses: chartHouses,
+      aspects: aspects(list), houseOfBody };
+  }
+
+  const api = {
+    jd, fromJD, offsetMinutes, localToUTC, deltaT,
+    cities, SIGNS, BODIES, ASPECTS, positions,
+    obliquity, gmst, lst, angles, houses, houseOf,
+    aspects, moonPhase, findEvents, solarReturn, lunarReturn,
+    midpoint, composite, compositeAngles, fmt, chart, norm, delta
+  };
+  return api;
+}
+    return makeAstro();
+  }
+
+  constructor(props) {
+    super(props);
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    this.state = {
+      name: 'Martina',
+      dateStr: '1992-03-14',
+      timeStr: '08:30',
+      cityId: 'rosario-ar',
+      system: 'placidus',
+      noTime: false,
+      mode: 'natal',
+      transitDateStr: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()),
+      year: now.getFullYear(),
+      returnCityId: '',
+      selected: 'natal:sun',
+      aspectsOff: { quincunx: true }
+    };
+    this._localCharts = {};
+    this._armAngles = new Map();
+    this._signStyles = [
+      'de forma directa, impulsiva y valiente',
+      'con calma, constancia y sensualidad',
+      'con curiosidad, rapidez y ganas de conversar',
+      'con sensibilidad, memoria y ganas de cuidar',
+      'con calidez, orgullo y ganas de brillar',
+      'con detalle, método y espíritu de servicio',
+      'buscando equilibrio, belleza y acuerdos',
+      'con intensidad, profundidad y control',
+      'con entusiasmo, humor y sed de sentido',
+      'con ambición, paciencia y responsabilidad',
+      'con originalidad, distancia y sentido de grupo',
+      'con empatía, imaginación y entrega'
+    ];
+    this._bodyFunctions = {
+      sun: 'tu identidad y lo que te da energía',
+      moon: 'tus emociones y lo que necesitas para sentirte a salvo',
+      mercury: 'tu forma de pensar y de comunicar',
+      venus: 'cómo amas, qué disfrutas y qué valoras',
+      mars: 'cómo deseas, actúas y te defiendes',
+      jupiter: 'dónde creces y confías',
+      saturn: 'dónde maduras a fuerza de esfuerzo y límites',
+      uranus: 'dónde buscas libertad y cambios bruscos',
+      neptune: 'dónde sueñas, te inspiras o te confundes',
+      pluto: 'dónde vives transformaciones profundas',
+      node: 'hacia dónde te empuja el crecimiento'
+    };
+    this._houseAreas = [
+      'la identidad y el cuerpo',
+      'el dinero y lo que valoras',
+      'la comunicación y el entorno cercano',
+      'el hogar y las raíces',
+      'la creatividad y el placer',
+      'la rutina y la salud',
+      'la pareja y los socios',
+      'la intimidad y las crisis',
+      'los viajes y las creencias',
+      'la vocación y la imagen pública',
+      'las amistades y los proyectos',
+      'lo oculto y el descanso'
+    ];
+    this._elements = [
+      { id: 'fuego', name: 'Fuego', phrase: 'el fuego', color: '#E5937F', icon: 'M6 1.5L11 10.5H1Z' },
+      { id: 'tierra', name: 'Tierra', phrase: 'la tierra', color: '#C2D1A9', icon: 'M1 1.5h10L6 10.5ZM3.2 5h5.6' },
+      { id: 'aire', name: 'Aire', phrase: 'el aire', color: '#F2DC8F', icon: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
+      { id: 'agua', name: 'Agua', phrase: 'el agua', color: '#A9C8D8', icon: 'M1 1.5h10L6 10.5Z' }
+    ];
+    this._modalities = [
+      { id: 'cardinal', name: 'Cardinal', phrase: 'lo cardinal' },
+      { id: 'fija', name: 'Fija', phrase: 'lo fijo' },
+      { id: 'mutable', name: 'Mutable', phrase: 'lo mutable' }
+    ];
+    this._aspectIcons = {
+      conjunction: 'M8.6 5.8a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0ZM7.7 8.1l3.8 3.7',
+      opposition: 'M5.1 7a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0ZM12.5 7a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0ZM5.1 7h3.8',
+      square: 'M3 3h8v8H3Z',
+      trine: 'M7 2.5l5 8.8H2Z',
+      sextile: 'M7 2v10M2.7 4.5l8.6 5M2.7 9.5l8.6-5',
+      quincunx: 'M2 9h10M3.2 5.3L7 9l3.8-3.7M7 9v2.5'
+    };
+    this._cityOptions = this.astro().cities.map(city => ({
+      ...city, label: city.name + ', ' + city.country
+    }));
+    this._aspectTypes = Object.keys(this._aspectIcons).map(id => ({
+      ...this.astro().ASPECTS.find(aspect => aspect.id === id),
+      icon: this._aspectIcons[id]
+    }));
+    this._typeById = new Map(this._aspectTypes.map(type => [type.id, type]));
+  }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  dateParts(value) {
+    const match = /^(\d{4,6})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const [, y, m, d] = match.map(Number);
+    const probe = new Date(0);
+    probe.setUTCFullYear(y, m - 1, d);
+    return y > 0 && probe.getUTCFullYear() === y && probe.getUTCMonth() + 1 === m && probe.getUTCDate() === d
+      ? { y, m, d }
+      : null;
+  }
+
+  timeParts(value) {
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+    return match ? { hh: Number(match[1]), mi: Number(match[2]) } : null;
+  }
+
+  localChart(slot, date, time, city, system) {
+    const saved = this._localCharts[slot];
+    if (!date || !time) return saved.result;
+    const key = [date.y, date.m, date.d, time.hh, time.mi, city.id, system].join('/');
+    if (saved && saved.key === key) return saved.result;
+
+    let result;
+    try {
+      const chart = this.astro().chart({ ...date, ...time, tz: city.tz, lat: city.lat, lon: city.lon, system });
+      result = { chart, error: '' };
+    } catch (error) {
+      if (!saved) throw error;
+      result = { chart: saved.result.chart, error: 'Elige una fecha que se pueda calcular.' };
+    }
+    this._localCharts[slot] = { key, result };
+    return result;
+  }
+
+  returnChart(sunLon, year, city, system) {
+    const astro = this.astro();
+    const momentKey = sunLon + '/' + year;
+    if (!this._returnMoment || this._returnMoment.key !== momentKey) {
+      this._returnMoment = { key: momentKey, date: astro.solarReturn(sunLon, year) };
+    }
+    const date = this._returnMoment.date;
+    if (!Number.isFinite(date.getTime())) return null;
+
+    const key = [momentKey, city.id, system].join('/');
+    if (this._solarChart && this._solarChart.key === key) return this._solarChart.chart;
+
+    const positions = astro.positions(date);
+    const angles = astro.angles(date, city.lat, city.lon);
+    const houses = astro.houses(date, city.lat, city.lon, system);
+    const list = Object.values(positions);
+    const houseOfBody = Object.fromEntries(list.map(body => [body.id, astro.houseOf(body.lon, houses.cusps)]));
+    const chart = { date, positions, angles, houses, houseOfBody, aspects: astro.aspects(list) };
+    this._solarChart = { key, chart };
+    return chart;
+  }
+
+  crossAspects(transit, natal) {
+    const saved = this._crossAspects;
+    if (saved && saved.transit === transit && saved.natal === natal) return saved.aspects;
+    const aspects = this.astro().aspects(
+      Object.values(transit.positions), Object.values(natal.positions), { orbScale: .4 }
+    );
+    this._crossAspects = { transit, natal, aspects };
+    return aspects;
+  }
+
+  point(angle, radius) {
+    const radians = angle * Math.PI / 180;
+    return {
+      x: Number((270 - radius * Math.cos(radians)).toFixed(2)),
+      y: Number((270 + radius * Math.sin(radians)).toFixed(2))
+    };
+  }
+
+  segment(start, end) {
+    return 'M' + start.x + ' ' + start.y + 'L' + end.x + ' ' + end.y;
+  }
+
+  radial(angle, inner, outer) {
+    return this.segment(this.point(angle, inner), this.point(angle, outer));
+  }
+
+  sector(start, end) {
+    const outer = 269.5;
+    const inner = 238;
+    const a = this.point(start, outer);
+    const b = this.point(end, outer);
+    const c = this.point(end, inner);
+    const d = this.point(start, inner);
+    return 'M' + a.x + ' ' + a.y + 'A' + outer + ' ' + outer + ' 0 0 0 ' + b.x + ' ' + b.y
+      + 'L' + c.x + ' ' + c.y + 'A' + inner + ' ' + inner + ' 0 0 1 ' + d.x + ' ' + d.y + 'Z';
+  }
+
+  zodiac() {
+    if (this._zodiac) return this._zodiac;
+    const ring = { fuego: '', tierra: '', aire: '', agua: '', ticks: '' };
+    const signs = this.astro().SIGNS.map(sign => {
+      const start = sign.i * 30;
+      ring[sign.element] += this.sector(start, start + 30);
+      return { ...this.point(start + 15, 253.5), glyph: sign.glyph };
+    });
+    for (let angle = 0; angle < 360; angle += 5) {
+      ring.ticks += this.radial(angle, angle % 10 === 0 ? 230 : 233, 237);
+    }
+    this._zodiac = { ring, signs };
+    return this._zodiac;
+  }
+
+  continuous(previous, angle) {
+    return previous === undefined ? angle : previous + this.astro().delta(angle, previous);
+  }
+
+  fan(track, separation) {
+    if (!track.length) return new Map();
+    const ordered = track.slice().sort((a, b) => a.lon - b.lon);
+    let widest = -1;
+    let first = 0;
+    // Open the circle at its widest gap so clusters can span 0° Aries.
+    ordered.forEach((body, i) => {
+      const next = ordered[(i + 1) % ordered.length];
+      const gap = next.lon - body.lon + (i === ordered.length - 1 ? 360 : 0);
+      if (gap > widest) {
+        widest = gap;
+        first = (i + 1) % ordered.length;
+      }
+    });
+
+    const groups = [];
+    for (let offset = 0; offset < ordered.length; offset += 1) {
+      const index = first + offset;
+      const body = ordered[index % ordered.length];
+      const angle = body.lon + (index >= ordered.length ? 360 : 0);
+      let group = { bodies: [body], sum: angle };
+      while (groups.length) {
+        const left = groups[groups.length - 1];
+        const leftEdge = left.sum / left.bodies.length + (left.bodies.length - 1) * separation / 2;
+        const rightEdge = group.sum / group.bodies.length - (group.bodies.length - 1) * separation / 2;
+        if (rightEdge - leftEdge >= separation) break;
+        groups.pop();
+        group = { bodies: left.bodies.concat(group.bodies), sum: left.sum + group.sum };
+      }
+      groups.push(group);
+    }
+
+    const fanned = new Map();
+    for (const group of groups) {
+      const center = group.sum / group.bodies.length;
+      group.bodies.forEach((body, i) => {
+        fanned.set(body.key, center + (i - (group.bodies.length - 1) / 2) * separation);
+      });
+    }
+    return fanned;
+  }
+
+  wheelTrack(track, asc, radius, transit, selected) {
+    const size = transit ? 28 : 36;
+    const separation = transit ? 10 : radius < 170 ? 15 : 13;
+    const fanned = this.fan(track, separation);
+    let leaders = '';
+    const planets = track.map(body => {
+      const angle = this.astro().norm(fanned.get(body.key) - asc);
+      const trueAngle = body.lon - asc;
+      const placed = this.continuous(this._armAngles.get(body.key), angle);
+      this._armAngles.set(body.key, placed);
+      leaders += this.segment(this.point(angle, radius + size / 2 + 1), this.point(trueAngle, 229));
+      const on = selected === body.key;
+      const ink = transit ? '#F2DC8F' : '#F8E6EE';
+      return {
+        radius,
+        size,
+        fontSize: transit ? 17 : 20,
+        arm: -placed,
+        counter: placed,
+        stack: on ? 3 : transit ? 2 : 1,
+        glyph: body.glyph,
+        degree: body.position.deg + '°',
+        retro: body.retro ? ' R' : '',
+        rim: ink,
+        bg: on ? '#F2DC8F' : '#4B2D42',
+        fg: on ? '#2A1520' : ink,
+        annotColor: ink,
+        aria: body.aria,
+        pressed: String(on),
+        pick: () => this.setState({ selected: body.key })
+      };
+    });
+    return { planets, leaders };
+  }
+
+  trackCircle(radius) {
+    const near = 270 - radius;
+    const far = 270 + radius;
+    return 'M' + near + ' 270A' + radius + ' ' + radius + ' 0 1 0 ' + far + ' 270A'
+      + radius + ' ' + radius + ' 0 1 0 ' + near + ' 270';
+  }
+
+  drawWheel(chart, showHouses, natal, transit, byKey, aspects, selected) {
+    const asc = showHouses ? chart.angles.asc : 0;
+    const rotation = this.continuous(this._wheelRotation, asc);
+    this._wheelRotation = rotation;
+    let cusps = '';
+    let axes = '';
+    const axisLabels = [];
+    const houseNumbers = [];
+    if (showHouses) {
+      const values = chart.houses.cusps;
+      values.forEach((cusp, index) => {
+        const angle = cusp - asc;
+        const arc = this.astro().norm(values[(index + 1) % 12] - cusp);
+        cusps += this.radial(angle, 108, 238);
+        houseNumbers.push({ ...this.point(angle + arc / 2, 124), label: index + 1 });
+      });
+      const { mc, dsc, ic } = chart.angles;
+      axes = [asc, dsc, mc, ic].map(angle => this.radial(angle - asc, 108, 238)).join('');
+      axisLabels.push(
+        { ...this.point(0, 139), label: 'ASC' },
+        { ...this.point(mc - asc, 139), label: 'MC' }
+      );
+    }
+
+    const lines = Object.fromEntries(this._aspectTypes.map(type => [type.id, { dim: '', high: '' }]));
+    const selectedBody = byKey.get(selected);
+    const planetSelected = selectedBody && selectedBody.track !== 'angle';
+    for (const aspect of aspects) {
+      if (aspect.type === 'conjunction') continue;
+      const a = byKey.get(aspect.aKey);
+      const b = byKey.get(aspect.bKey);
+      const emphasis = planetSelected && selected !== a.key && selected !== b.key ? 'dim' : 'high';
+      lines[aspect.type][emphasis] += this.segment(this.point(a.lon - asc, 108), this.point(b.lon - asc, 108));
+    }
+    const hasTransits = transit.length > 0;
+    const inner = this.wheelTrack(natal, asc, hasTransits ? 160 : 194, false, selected);
+    const outer = this.wheelTrack(transit, asc, 205, true, selected);
+    return {
+      ...this.zodiac(),
+      rotation,
+      counterRotation: -rotation,
+      cusps,
+      axes,
+      axisLabels,
+      houseNumbers,
+      lines,
+      tracks: hasTransits ? this.trackCircle(160) + this.trackCircle(205) : '',
+      natalLeaders: inner.leaders,
+      transitLeaders: outer.leaders,
+      planets: inner.planets.concat(outer.planets)
+    };
+  }
+
+  bodyRecord(body, lon, house, retro, track) {
+    const position = this.astro().fmt(lon);
+    const houseLabel = house ? 'Casa ' + house : '';
+    return {
+      ...body,
+      lon,
+      house,
+      houseLabel,
+      retro,
+      track,
+      position,
+      key: track + ':' + body.id,
+      aria: body.name + (track === 'transit' ? ' en tránsito' : '') + ', ' + position.text
+        + (houseLabel ? ', ' + houseLabel.toLowerCase() : '') + (retro ? ', retrógrado' : '')
+    };
+  }
+
+  bodies(chart, reference, showHouses, track) {
+    const astro = this.astro();
+    return astro.BODIES.map(body => {
+      const { lon, retro } = chart.positions[body.id];
+      const house = !showHouses ? null : chart === reference
+        ? chart.houseOfBody[body.id]
+        : astro.houseOf(lon, reference.houses.cusps);
+      return this.bodyRecord(body, lon, house, retro, track);
+    });
+  }
+
+  angles(chart, showHouses) {
+    if (!showHouses) return [];
+    return [
+      { id: 'asc', name: 'Ascendente', short: 'ASC', glyph: '' },
+      { id: 'mc', name: 'Medio Cielo', short: 'MC', glyph: '' }
+    ].map(angle => {
+      const lon = chart.angles[angle.id];
+      const house = this.astro().houseOf(lon, chart.houses.cusps);
+      return this.bodyRecord(angle, lon, house, false, 'angle');
+    });
+  }
+
+  cards(natal, angles, selected, isReturn) {
+    const cards = [];
+    if (isReturn) {
+      cards.push({ body: natal[0], label: angles.length && natal[0].house ? 'Sol en casa ' + natal[0].house : 'Sol del año' });
+      if (angles.length) cards.push({ body: angles[0], label: 'Asc. del año' });
+      cards.push({ body: natal[1], label: 'Luna del año' });
+    } else {
+      cards.push({ body: natal[0], label: 'Sol' }, { body: natal[1], label: 'Luna' });
+      if (angles.length) cards.push({ body: angles[0], label: 'Ascendente' });
+    }
+    return cards.map(({ body, label, includeHouse }) => {
+      const sign = this.astro().SIGNS[body.position.sign];
+      const on = selected === body.key || (body.id === 'asc' && selected === null);
+      const key = body.id === 'asc' ? null : body.key;
+      return {
+        label,
+        aria: (body.id === 'asc' ? 'Leer el Ascendente. ' : '') + body.aria,
+        glyph: sign.glyph,
+        sign: sign.name,
+        degree: body.position.short,
+        house: '',
+        bg: this._elements.find(element => element.id === sign.element).color,
+        border: '1.5px solid ' + (on ? '#4B2D42' : 'rgba(75,45,66,.38)'),
+        pressed: String(on),
+        pick: () => this.setState({ selected: key })
+      };
+    });
+  }
+
+  orbText(orb) {
+    const minutes = Math.round(orb * 60);
+    return Math.floor(minutes / 60) + '°' + String(minutes % 60).padStart(2, '0') + '′';
+  }
+
+  reading(body, aspects, byKey) {
+    const style = this._signStyles[body.position.sign];
+    const sign = body.position.signName;
+    if (body.track === 'angle') {
+      const asc = body.id === 'asc';
+      const subject = asc ? 'El Ascendente' : 'El Medio Cielo';
+      const meaning = asc ? 'cómo empiezas las cosas y cómo te presentas al mundo'
+        : 'tu vocación y cómo te muestras en lo público';
+      return {
+        title: body.name + ' en ' + sign,
+        text: subject + ' habla de ' + meaning + '. En ' + sign + ' se expresa ' + style + '.',
+        aspects: [],
+        transitDisplay: 'none',
+        emptyDisplay: 'none',
+        emptyText: ''
+      };
+    }
+
+    const details = aspects
+      .filter(aspect => aspect.aKey === body.key || aspect.bKey === body.key)
+      .slice(0, 5)
+      .map(aspect => {
+        const other = byKey.get(aspect.aKey === body.key ? aspect.bKey : aspect.aKey);
+        const type = this._typeById.get(aspect.type);
+        return {
+          name: type.name + ' con ' + (body.track === 'transit' ? 'tu ' + other.name : this.art(other.name)),
+          icon: type.icon,
+          orb: this.orbText(aspect.orb),
+          motion: aspect.applying ? 'se acerca' : 'se separa',
+          pick: () => this.setState({ selected: other.key })
+        };
+      });
+    return {
+      title: body.name + ' en ' + sign + (body.house ? ', casa ' + body.house : ''),
+      text: this.Art(body.name) + ' habla de ' + this._bodyFunctions[body.id] + '. En ' + sign + ' se expresa ' + style
+        + (body.house ? ', y lo vives sobre todo en ' + this._houseAreas[body.house - 1] : '') + '.',
+      aspects: details,
+      transitDisplay: body.track === 'transit' ? 'block' : 'none',
+      emptyDisplay: details.length ? 'none' : 'block',
+      emptyText: body.track === 'transit' ? 'Ahora no toca ningún punto de tu carta.'
+        : this.state.mode === 'transit' ? 'Ningún tránsito toca tu ' + body.name + ' ahora.'
+        : 'No forma aspectos mayores en esta carta.'
+    };
+  }
+
+  activeTransits(aspects, byKey) {
+    return aspects.slice(0, 5).map(aspect => {
+      const transit = byKey.get(aspect.aKey);
+      const natal = byKey.get(aspect.bKey);
+      const type = this._typeById.get(aspect.type);
+      const orb = this.orbText(aspect.orb);
+      return {
+        transit: transit.name,
+        natal: natal.name,
+        icon: type.icon,
+        orb,
+        aria: transit.name + ' en ' + type.name.toLowerCase() + ' con tu ' + natal.name + ', ' + orb,
+        pick: () => this.setState({ selected: transit.key })
+      };
+    });
+  }
+
+  returnSummary(chart, city, year, showHouses) {
+    if (!chart) return {
+      start: 'Se muestra tu carta natal.',
+      details: 'none',
+      asc: '',
+      sun: ''
+    };
+    const digits = { timeZone: city.tz, day: 'numeric', month: 'numeric', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('es-AR', digits).formatToParts(chart.date).map(part => [part.type, part.value])
+    );
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const localDate = parts.day + ' ' + months[Number(parts.month) - 1] + ' ' + parts.year;
+    const asc = this.astro().fmt(chart.angles.asc);
+    const house = chart.houseOfBody.sun;
+    return {
+      start: 'Tu revolución ' + year + ' empieza el ' + localDate + ' a las ' + parts.hour + ':'
+        + parts.minute + ' en ' + city.name + '.',
+      details: showHouses ? 'block' : 'none',
+      asc: 'El Ascendente del año está en ' + asc.signName + '. Te presentas ' + this._signStyles[asc.sign] + '.',
+      sun: 'El Sol en casa ' + house + ' pone el foco en ' + this._houseAreas[house - 1] + '.'
+    };
+  }
+
+  strip(bodies, selected) {
+    return bodies.map((body, index) => {
+      const angle = body.track === 'angle';
+      const on = selected === body.key;
+      return {
+        mark: angle ? body.short : body.glyph,
+        markClass: angle ? '' : 'glyph',
+        markSize: angle ? '14px' : '24px',
+        name: body.id === 'node' ? 'Nodo' : body.name,
+        degree: body.position.short,
+        sign: body.position.glyph,
+        house: body.houseLabel,
+        retro: body.retro ? 'R' : '',
+        rule: index === bodies.length - 1 ? '0' : '1px solid rgba(75,45,66,.38)',
+        aria: body.aria,
+        bg: on ? '#4B2D42' : 'transparent',
+        fg: on ? '#F1C6DA' : '#4B2D42',
+        pressed: String(on),
+        pick: () => this.setState({ selected: body.key })
+      };
+    });
+  }
+
+  balance(natal) {
+    const signs = natal.slice(0, 10).map(body => this.astro().SIGNS[body.position.sign]);
+    const levels = (rows, field) => rows.map(row => {
+      const count = signs.filter(sign => sign[field] === row.id).length;
+      return { ...row, count, scale: count / 10 };
+    });
+    const elements = levels(this._elements, 'element');
+    const modalities = levels(this._modalities, 'modality');
+    const leaders = rows => {
+      const max = Math.max(...rows.map(row => row.count));
+      return rows.filter(row => row.count === max).map(row => row.phrase);
+    };
+    const combine = phrases => phrases.length === 1 ? phrases[0]
+      : phrases.slice(0, -1).join(', ') + ' y ' + phrases[phrases.length - 1];
+    const elementLeaders = leaders(elements);
+    const modalityLeaders = leaders(modalities);
+    const balanceText = elementLeaders.length === 1 && modalityLeaders.length === 1
+      ? 'Domina ' + elementLeaders[0] + ' y ' + modalityLeaders[0] + '.'
+      : (elementLeaders.length > 1 ? 'Predominan ' : 'Predomina ') + combine(elementLeaders) + '. '
+        + (modalityLeaders.length > 1 ? 'Destacan ' : 'Destaca ') + combine(modalityLeaders) + '.';
+    return { elements, modalities, balanceText };
+  }
+
+  chip(on) {
+    return { pressed: String(on), bg: on ? '#4B2D42' : 'transparent', fg: on ? '#F1C6DA' : '#4B2D42' };
+  }
+
+  notice(text) {
+    return { text, display: text ? 'block' : 'none' };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const fallbackCity = this._cityOptions.find(option => option.id === 'rosario-ar') || this._cityOptions[0];
+    const city = this._cityOptions.find(option => option.id === st.cityId) || fallbackCity;
+    const returnCity = this._cityOptions.find(option => option.id === (st.returnCityId || st.cityId)) || city;
+    const date = this.dateParts(st.dateStr);
+    const time = st.noTime ? { hh: 12, mi: 0 } : this.timeParts(st.timeStr);
+    const birth = this.localChart('birth', date, time, city, st.system);
+    const isTransit = st.mode === 'transit';
+    const isReturn = st.mode === 'return';
+    const transitDate = this.dateParts(st.transitDateStr);
+    const transitResult = isTransit
+      ? this.localChart('transit', transitDate, { hh: 12, mi: 0 }, this._cityOptions[0], 'placidus')
+      : null;
+    const solar = isReturn
+      ? this.returnChart(birth.chart.positions.sun.lon, st.year, returnCity, st.system)
+      : null;
+    const current = solar || birth.chart;
+    const showHouses = !st.noTime;
+    const natal = this.bodies(current, current, showHouses, 'natal');
+    const transit = isTransit ? this.bodies(transitResult.chart, current, showHouses, 'transit') : [];
+    const angles = this.angles(current, showHouses);
+    const stripBodies = natal.concat(angles);
+    const byKey = new Map(stripBodies.concat(transit).map(body => [body.key, body]));
+    const source = isTransit ? this.crossAspects(transitResult.chart, current) : current.aspects;
+    const counts = {};
+    const aspects = [];
+    for (const aspect of source) {
+      counts[aspect.type] = (counts[aspect.type] || 0) + 1;
+      if (!st.aspectsOff[aspect.type]) {
+        aspects.push({ ...aspect, aKey: (isTransit ? 'transit:' : 'natal:') + aspect.a, bKey: 'natal:' + aspect.b });
+      }
+    }
+    const selected = st.selected === null && showHouses ? null : byKey.has(st.selected) ? st.selected : 'natal:sun';
+    const selectedBody = byKey.get(selected === null ? 'angle:asc' : selected);
+    const dateError = !date ? 'Escribe una fecha completa' : time ? birth.error : '';
+    const timeError = !time ? 'Escribe una hora completa' : '';
+    const transitError = !transitDate ? 'Escribe una fecha completa' : isTransit ? transitResult.error : '';
+    const fieldStyle = "display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;";
+    const labelStyle = "display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;";
+    const noticeStyle = 'margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;';
+    const stepStyle = "display:grid;place-items:center;min-height:28px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;";
+    const modes = [['natal', 'Natal'], ['transit', 'Tránsitos'], ['return', 'Revolución solar']].map(([id, label]) => ({
+      ...this.chip(id === st.mode), label,
+      pick: () => this.setState(state => ({
+        mode: id,
+        selected: id !== 'transit' && state.selected && state.selected.startsWith('transit:')
+          ? state.selected.replace('transit:', 'natal:') : state.selected
+      }))
+    }));
+    const chips = this._aspectTypes.map(type => ({
+      ...this.chip(!st.aspectsOff[type.id]), name: type.name, icon: type.icon, count: counts[type.id] || 0,
+      pick: () => this.setState(state => ({
+        aspectsOff: { ...state.aspectsOff, [type.id]: !state.aspectsOff[type.id] }
+      }))
+    }));
+    return {
+      ...this.balance(natal),
+      titleName: st.name.trim() ? ' de ' + st.name.trim() : '',
+      name: st.name,
+      dateStr: st.dateStr,
+      timeStr: st.timeStr,
+      cityId: st.cityId,
+      system: st.system,
+      noTime: st.noTime,
+      transitDateStr: st.transitDateStr,
+      year: st.year,
+      returnCityId: returnCity.id,
+      dateNotice: this.notice(dateError),
+      timeNotice: this.notice(timeError),
+      transitNotice: this.notice(transitError),
+      returnNotice: this.notice(isReturn && !solar ? 'No hay un retorno solar exacto en ese año.' : ''),
+      dateInvalid: String(Boolean(dateError)),
+      timeInvalid: String(Boolean(timeError)),
+      transitInvalid: String(Boolean(transitError)),
+      timePressed: String(st.noTime),
+      timeNoteDisplay: st.noTime ? 'block' : 'none',
+      timeMark: st.noTime ? '#4B2D42' : 'transparent',
+      timeCheck: st.noTime ? '1' : '0',
+      atFirstYear: st.year === 1993,
+      atLastYear: st.year === 2035,
+      prevOpacity: st.year === 1993 ? '.45' : '1',
+      nextOpacity: st.year === 2035 ? '.45' : '1',
+      fieldStyle,
+      labelStyle,
+      noticeStyle,
+      stepStyle,
+      isTransit,
+      isReturn,
+      cities: this._cityOptions,
+      modes,
+      chips,
+      wheel: this.drawWheel(current, showHouses, natal, transit, byKey, aspects, selected),
+      cards: this.cards(natal, angles, selected, isReturn && Boolean(solar)),
+      cardsLabel: isReturn && solar ? 'Sol, Ascendente y Luna de la revolución' : 'Sol, Luna y Ascendente natal',
+      reading: this.reading(selectedBody, aspects, byKey),
+      activeTransits: isTransit ? this.activeTransits(aspects, byKey) : [],
+      transitsEmptyDisplay: aspects.length ? 'none' : 'block',
+      returnSummary: this.returnSummary(solar, returnCity, st.year, showHouses),
+      strip: this.strip(stripBodies, selected),
+      stripCount: stripBodies.length,
+      setName: event => this.setState({ name: event.target.value }),
+      setDate: event => this.setState({ dateStr: event.target.value }),
+      setTime: event => this.setState({ timeStr: event.target.value }),
+      setCity: event => this.setState({ cityId: event.target.value }),
+      setSystem: event => this.setState({ system: event.target.value }),
+      setTransitDate: event => this.setState({ transitDateStr: event.target.value }),
+      setReturnCity: event => this.setState({ returnCityId: event.target.value }),
+      prevYear: () => this.setState(state => ({ year: Math.max(1993, state.year - 1) })),
+      nextYear: () => this.setState(state => ({ year: Math.min(2035, state.year + 1) })),
+      toggleTime: () => this.setState(state => ({
+        noTime: !state.noTime,
+        selected: state.selected === null || state.selected.startsWith('angle:') ? 'natal:sun' : state.selected
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

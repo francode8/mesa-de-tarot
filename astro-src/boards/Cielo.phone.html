@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hoy en el móvil</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Noto+Sans+Symbols:wght@400..900&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#A9C8D8}
+a{color:#4B2D42}
+.grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
+.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.c-chip,.c-row,.p-chip{transition:background-color .2s,color .2s}
+.c-chip:hover,.c-row:hover{background-color:rgba(75,45,66,.12)!important}
+.c-play:hover{background-color:#7E3D4B!important}
+.p-chip{background:transparent;color:#4B2D42}
+.p-chip[aria-pressed='true']{background:#4B2D42;color:#A9C8D8}
+:focus-visible{outline:2px solid #4B2D42;outline-offset:3px}
+.c-planet:focus-visible,.nav-dark:focus-visible{outline-color:#F2DC8F}
+.nav-dark:focus-visible{outline-offset:-3px}
+.c-bars:focus-within{outline:2px solid #4B2D42;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;min-height:844px;overflow:clip;display:flex;flex-direction:column;background:#A9C8D8;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
+<div class="grain"></div>
+<header style="position:relative;flex:0 0 52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 18px">
+<a href="Mesa.dc.html" style="display:flex;align-items:center;gap:8px;min-height:44px;color:#4B2D42;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><defs><clipPath id="cielo-m-marca"><circle cx="13" cy="13" r="12"></circle></clipPath></defs><g clip-path="url(#cielo-m-marca)" fill="#4B2D42"><rect x="0" y="1" width="26" height="2.6"></rect><rect x="0" y="6" width="26" height="2.6"></rect><rect x="0" y="11" width="26" height="2.6"></rect><rect x="0" y="16" width="26" height="2.6"></rect><rect x="0" y="21" width="26" height="2.6"></rect></g></svg>
+Mesa de Tarot
+</a>
+<nav aria-label="Entornos" style="display:flex;height:44px;box-sizing:border-box;border:1.5px solid #4B2D42;font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
+<a href="Mesa.dc.html" class="c-chip" style="display:flex;align-items:center;min-height:44px;margin:-1.5px 0;padding:0 8px;color:#4B2D42;text-decoration:none">Tarot</a>
+<a href="Cielo.dc.html" aria-current="page" class="nav-dark" style="display:flex;align-items:center;min-height:44px;margin:-1.5px -1.5px -1.5px 0;padding:0 8px;background:#4B2D42;color:#A9C8D8;text-decoration:none">Astrología</a>
+</nav>
+</header>
+<main style="position:relative;flex:1 0 auto;padding:6px 18px 30px">
+<h1 class="vh">Hoy: el cielo</h1>
+<section aria-label="Fecha">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
+<time datetime="{{ date.iso }}" style="white-space:nowrap;font:900 92px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.035em">{{ date.headline }}</time>
+<div style="display:grid;gap:3px;padding-bottom:2px;text-align:right;font:10px/1.3 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase">
+<span>{{ date.weekday }}</span>
+<span>{{ date.year }}</span>
+<span>{{ date.clock }} hora local</span>
+</div>
+</div>
+<p style="margin:12px 0 0;font-size:17px;line-height:1.25">{{ date.relative }}</p>
+<div role="group" aria-label="Controles de fecha" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px">
+<button type="button" class="c-chip" onClick="{{ previousDay }}" style="height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace">−1 día</button>
+<button type="button" class="c-chip" onClick="{{ resetDate }}" style="height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace">Hoy</button>
+<button type="button" class="c-chip" onClick="{{ nextDay }}" style="height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:transparent;color:#4B2D42;cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace">+1 día</button>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr);gap:6px;margin-top:6px">
+<button type="button" class="c-play" onClick="{{ togglePlay }}" aria-pressed="{{ play.pressed }}" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 8px;border:1.5px solid #4B2D42;background:#4B2D42;color:#A9C8D8;cursor:pointer;font:600 14px 'Inter Tight',system-ui,sans-serif">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ play.icon }}"></path></svg>
+{{ play.label }}
+</button>
+<div role="group" aria-label="Velocidad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px">
+<sc-for list="{{ speeds }}" as="speed" hint-placeholder-count="3">
+<button type="button" class="{{ speed.className }}" onClick="{{ speed.pick }}" aria-pressed="{{ speed.pressed }}" style="height:44px;padding:0 4px;border:1.5px solid #4B2D42;background:{{ speed.bg }};color:{{ speed.fg }};cursor:pointer;white-space:nowrap;font:12px 'Space Mono',monospace">{{ speed.label }}</button>
+</sc-for>
+</div>
+</div>
+</section>
+<section aria-label="Rueda del cielo" style="position:relative;width:354px;height:354px;margin-top:22px">
+<div style="position:absolute;left:0;top:0;width:620px;height:620px;border-radius:50%;background:#4B2D42;transform:scale(.571);transform-origin:0 0">
+<svg aria-hidden="true" width="620" height="620" viewBox="0 0 620 620" style="position:absolute;inset:0;pointer-events:none">
+<g stroke="#4B2D42" stroke-width="1.5">
+<path fill="#E5937F" d="{{ wheel.fire }}"></path>
+<path fill="#C2D1A9" d="{{ wheel.earth }}"></path>
+<path fill="#F2DC8F" d="{{ wheel.air }}"></path>
+<path fill="#A9C8D8" d="{{ wheel.water }}"></path>
+</g>
+<path fill="none" stroke="#F8E6EE" stroke-opacity=".45" stroke-width="1.5" d="{{ wheel.ticks }}"></path>
+<g fill="none" opacity=".14">
+<path stroke="#E5937F" stroke-width="3" d="{{ dim.opposition }}"></path>
+<path stroke="#E5937F" stroke-width="2.6" stroke-dasharray="9 7" d="{{ dim.square }}"></path>
+<path stroke="#A9C8D8" stroke-width="2.6" d="{{ dim.trine }}"></path>
+<path stroke="#C2D1A9" stroke-width="2.2" stroke-dasharray="6 6" d="{{ dim.sextile }}"></path>
+<path stroke="#F1C6DA" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" d="{{ dim.quincunx }}"></path>
+</g>
+<g fill="none">
+<path stroke="#E5937F" stroke-width="3" d="{{ lit.opposition }}"></path>
+<path stroke="#E5937F" stroke-width="2.6" stroke-dasharray="9 7" d="{{ lit.square }}"></path>
+<path stroke="#A9C8D8" stroke-width="2.6" d="{{ lit.trine }}"></path>
+<path stroke="#C2D1A9" stroke-width="2.2" stroke-dasharray="6 6" d="{{ lit.sextile }}"></path>
+<path stroke="#F1C6DA" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" d="{{ lit.quincunx }}"></path>
+</g>
+<path fill="none" stroke="#F8E6EE" stroke-width="1.5" stroke-opacity=".7" d="{{ connectors }}"></path>
+</svg>
+<sc-for list="{{ signs }}" as="sign" hint-placeholder-count="12">
+<span class="glyph" aria-hidden="true" style="position:absolute;left:{{ sign.x }}px;top:{{ sign.y }}px;transform:translate(-50%,-50%);color:#2A1520;font-size:26px;pointer-events:none">{{ sign.glyph }}</span>
+</sc-for>
+<div aria-hidden="true" style="position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%);overflow:hidden;border-radius:50%;outline:1.5px solid rgba(248,230,238,.3);pointer-events:none">
+<span style="position:absolute;left:0;top:0;width:48px;height:96px;background:{{ moon.left }}"></span>
+<span style="position:absolute;right:0;top:0;width:48px;height:96px;background:{{ moon.right }}"></span>
+<span style="position:absolute;left:50%;top:0;width:calc({{ moon.width }}px * 96 / 90);height:96px;transform:translateX(-50%);border-radius:50%;background:{{ moon.ellipse }}"></span>
+</div>
+<sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
+<div style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
+<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:39px;top:287px;width:46px;height:46px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1.5px solid {{ planet.border }};border-radius:50%;background:{{ planet.bg }};color:{{ planet.fg }};cursor:pointer;pointer-events:auto">
+<span class="glyph" aria-hidden="true" style="display:block;font-size:28px;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }}">{{ planet.glyph }}</span>
+</button>
+<span aria-hidden="true" style="position:absolute;left:106px;top:310px;transform:translate(-50%,-50%)">
+<span style="display:flex;align-items:center;gap:3px;padding:0 3px;background:#4B2D42;color:#F8E6EE;white-space:nowrap;font:15px 'Space Mono',monospace;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }}">
+{{ planet.degree }}<sc-if value="{{ planet.retro }}" hint-placeholder-val="{{ true }}"><span style="color:#F2DC8F">R</span></sc-if>
+</span>
+</span>
+</div>
+</sc-for>
+</div>
+</section>
+<p style="margin:12px 0 0;text-align:center;font:11px 'Space Mono',monospace;letter-spacing:.06em">{{ moon.caption }}</p>
+<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin-top:14px;border:1.5px solid #4B2D42">
+<sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
+<button type="button" class="p-chip" tabindex="-1" onClick="{{ planet.pick }}" aria-pressed="{{ planet.pressed }}" style="display:grid;place-items:center;height:44px;padding:0;border:0;cursor:pointer"><span class="glyph" style="font-size:19px">{{ planet.glyph }}</span></button>
+</sc-for>
+</div>
+<section aria-label="Astro seleccionado" aria-live="polite" style="margin-top:20px;padding-top:14px;border-top:1.5px solid #4B2D42">
+<div style="display:flex;align-items:center;gap:12px;min-height:50px">
+<span class="glyph" aria-hidden="true" style="font-size:48px">{{ selected.glyph }}</span>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px">
+<h2 style="margin:0;font-size:28px;font-weight:400;line-height:.95;letter-spacing:-.045em">{{ selected.title }}</h2>
+<span style="white-space:nowrap;font:11px 'Space Mono',monospace;letter-spacing:.05em">{{ selected.degree }}</span>
+<sc-if value="{{ selected.retro }}" hint-placeholder-val="{{ true }}">
+<span aria-label="Retrógrado" style="align-self:center;padding:2px 5px;background:#E5937F;color:#2A1520;font:11px 'Space Mono',monospace">R</span>
+</sc-if>
+</div>
+</div>
+<p style="margin:10px 0 10px;font-size:16px;line-height:1.35">{{ selected.interpretation }}<sc-if value="{{ selected.retro }}" hint-placeholder-val="{{ true }}"> Va retrógrado: buen momento para revisar más que para empezar.</sc-if></p>
+<div role="group" aria-label="Aspectos" style="display:grid;border-top:1px solid rgba(75,45,66,.3)">
+<sc-for list="{{ selectedAspects }}" as="aspect" hint-placeholder-count="4">
+<button type="button" class="c-row" onClick="{{ aspect.pick }}" style="display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;min-height:44px;padding:0 2px;border:0;border-bottom:1px solid rgba(75,45,66,.3);background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 15px/1.25 'Inter Tight',system-ui,sans-serif">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ aspect.icon }}"></path></svg>
+<span>{{ aspect.label }}</span><span style="font:11px 'Space Mono',monospace">{{ aspect.orb }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ withoutAspects }}" hint-placeholder-val="{{ true }}"><p style="margin:0;padding:12px 0;font-size:15px">Sin aspectos exactos hoy.</p></sc-if>
+</div>
+</section>
+<section aria-labelledby="cielo-m-fases" style="margin-top:26px;padding-top:12px;border-top:1.5px solid #4B2D42">
+<h2 id="cielo-m-fases" style="margin:0;font-size:22px;font-weight:400;line-height:1;letter-spacing:-.04em">Fases de la Luna</h2>
+<p style="margin:6px 0 14px;font:11px/1.35 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase">{{ date.accessible }}</p>
+<div class="c-bars" style="position:relative;height:84px">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:stretch;pointer-events:none">
+<sc-for list="{{ dayGroups }}" as="days" hint-placeholder-count="2">
+<sc-for list="{{ days }}" as="day" hint-placeholder-count="60">
+<div style="position:relative;flex:1 1 0;min-width:0">
+<span style="position:absolute;left:50%;bottom:13px;width:70%;height:{{ day.height }}px;transform:translateX(-50%);background:#4B2D42"></span>
+<sc-if value="{{ day.hasMarker }}" hint-placeholder-val="{{ false }}">
+<span style="position:absolute;left:50%;bottom:2px;width:7px;height:7px;transform:translateX(-50%);border-radius:{{ day.radius }};background:{{ day.color }};outline:1px solid #4B2D42"></span>
+</sc-if>
+</div>
+</sc-for>
+</sc-for>
+</div>
+<div aria-hidden="true" style="position:absolute;left:{{ todayLeft }}%;top:0;bottom:0;border-left:1px solid #4B2D42;pointer-events:none">
+<span style="position:absolute;top:1px;left:4px;padding:0 3px;background:#A9C8D8;color:#4B2D42;font:10px 'Space Mono',monospace;letter-spacing:.14em">HOY</span>
+</div>
+<div aria-hidden="true" style="position:absolute;left:{{ cursorLeft }}%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#E5937F;pointer-events:none;transition:left {{ motion }}">
+<span style="position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #E5937F"></span>
+</div>
+<input id="cielo-m-fecha" type="range" min="0" max="2880" step="1" value="{{ rangeValue }}" aria-label="Fecha" aria-valuetext="{{ date.accessible }}" onInput="{{ scrub }}" onChange="{{ scrub }}" style="position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;opacity:0;cursor:ew-resize">
+</div>
+<div aria-hidden="true" style="position:relative;height:24px;border-top:1px solid rgba(75,45,66,.5);font:11px 'Space Mono',monospace;letter-spacing:.14em">
+<sc-for list="{{ months }}" as="month" hint-placeholder-count="4">
+<span style="position:absolute;left:{{ month.left }}%;top:0;height:20px;border-left:1px solid #4B2D42"></span>
+<span style="position:absolute;left:{{ month.left }}%;top:0;padding:4px 5px 0;transform:translateX(calc(-100% * clamp(0, ({{ month.left }} - 86) / 4, 1)))">{{ month.label }}</span>
+</sc-for>
+</div>
+<p style="margin:8px 0 0;font-size:13px;line-height:1.3">Desliza sobre las barras para moverte por los días.</p>
+</section>
+<section aria-label="Lo que viene" style="margin-top:26px;padding-top:12px;border-top:1.5px solid #4B2D42">
+<h2 style="margin:0 0 8px;font-size:22px;font-weight:400;line-height:1;letter-spacing:-.04em">Lo que viene</h2>
+<div style="display:grid;border-top:1px solid rgba(75,45,66,.3)">
+<sc-for list="{{ upcoming }}" as="event" hint-placeholder-count="4">
+<button type="button" class="c-row" onClick="{{ event.pick }}" style="display:grid;grid-template-columns:58px 1fr 14px;align-items:center;gap:8px;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(75,45,66,.3);background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 15px/1.25 'Inter Tight',system-ui,sans-serif">
+<span style="font:11px 'Space Mono',monospace;letter-spacing:.04em">{{ event.shortDate }}</span><span>{{ event.text }}</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5"></path></svg>
+</button>
+</sc-for>
+<sc-if value="{{ withoutUpcoming }}" hint-placeholder-val="{{ true }}"><p style="margin:0;padding:12px 0;font-size:15px">Sin más eventos en esta línea de tiempo.</p></sc-if>
+</div>
+</section>
+</main>
+<nav aria-label="Secciones" style="position:sticky;bottom:0;z-index:40;flex:0 0 64px;box-sizing:border-box;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#4B2D42;font-size:12px;font-weight:500">
+<a href="Cielo.dc.html" aria-current="page" class="nav-dark" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:#A9C8D8;color:#4B2D42;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h18M5.5 13a5.5 5.5 0 0 1 11 0M11 2v2.5M3 5l2 2m14-2-2 2M6 19h10"></path></svg>Hoy</a>
+<a href="Carta.dc.html" class="nav-dark" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="8.5"></circle><path d="M11 2.5v5m0 7v5m-8.5-8.5h5m7 0h5"></path></svg>Carta</a>
+<a href="Sinastria.dc.html" class="nav-dark" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="11" r="5.8"></circle><circle cx="14" cy="11" r="5.8"></circle></svg>Vínculos</a>
+<a href="BibliotecaAstro.dc.html" class="nav-dark" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"></path></svg>Biblioteca</a>
+<a href="AprenderAstro.dc.html" class="nav-dark" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"></path></svg>Aprender</a>
+</nav>
+</div>
+</x-dc>
+<!-- La lógica es la de Cielo.dc.html: astro-src/build.js la junta con esta plantilla. -->
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'></script>
+</body>
+</html>

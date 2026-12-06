@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aprender en el escritorio</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Noto+Sans+Symbols:wght@400..900&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#4B2D42}
+a{color:#F8E6EE}a:hover{color:#F2DC8F}
+.grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
+.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.b-nav:hover{background-color:rgba(248,230,238,.12)}
+.quiz-chip:not(:disabled):hover:not(:focus-visible){outline:1px solid currentColor;outline-offset:-4px}
+.lesson-name{transition:color .35s cubic-bezier(.2,.8,.2,1)}
+.lesson[aria-pressed='true'] .lesson-name{color:#F2DC8F}
+.lesson:not([aria-pressed='true']):hover .lesson-name{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.opt{font-size:20px}
+.opt.glyph{font-size:40px}
+.verdict-action:not(:disabled):hover{background:#4B2D42}
+:focus-visible{outline:2px solid #F2DC8F;outline-offset:3px}
+.verdict-action:focus-visible{outline-color:#2A1520}
+@keyframes reveal-verdict{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:1280px;height:744px;overflow:hidden;display:grid;grid-template-rows:64px minmax(0,1fr);background:#4B2D42;color:#F8E6EE;font-family:'Inter Tight',system-ui,sans-serif">
+<div class="grain"></div>
+<header style="position:relative;display:flex;align-items:center;gap:24px;box-sizing:border-box;padding:10px 28px">
+<a href="Mesa.dc.html" style="display:flex;align-items:center;gap:10px;min-height:44px;color:#F8E6EE;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><defs><clipPath id="learn-d-mark"><circle cx="13" cy="13" r="12"></circle></clipPath></defs><g clip-path="url(#learn-d-mark)" fill="#F8E6EE"><rect x="0" y="1" width="26" height="2.6"></rect><rect x="0" y="6" width="26" height="2.6"></rect><rect x="0" y="11" width="26" height="2.6"></rect><rect x="0" y="16" width="26" height="2.6"></rect><rect x="0" y="21" width="26" height="2.6"></rect></g></svg>
+Mesa de Tarot
+</a>
+<nav aria-label="Entornos" style="display:flex;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase">
+<a href="Mesa.dc.html" class="b-nav" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid #F8E6EE;color:#F8E6EE;text-decoration:none">Tarot</a>
+<a href="Cielo.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:36px;margin-left:-1.5px;padding:0 14px;border:1.5px solid #F8E6EE;background:#F8E6EE;color:#4B2D42;text-decoration:none">Astrología</a>
+</nav>
+<nav aria-label="Secciones de astrología" style="display:flex;gap:2px;margin-left:auto;font-size:15px;font-weight:500">
+<a href="Cielo.dc.html" class="b-nav" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none">Hoy</a>
+<a href="Carta.dc.html" class="b-nav" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none">Carta natal</a>
+<a href="Sinastria.dc.html" class="b-nav" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none">Vínculos</a>
+<a href="BibliotecaAstro.dc.html" class="b-nav" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#F8E6EE;text-decoration:none">Biblioteca</a>
+<a href="AprenderAstro.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#F8E6EE;color:#4B2D42;text-decoration:none">Aprender</a>
+</nav>
+</header>
+<div style="position:relative;display:grid;grid-template-columns:150px 256px minmax(0,1fr);column-gap:32px;box-sizing:border-box;min-height:0;padding:0 28px 0 0">
+<div aria-hidden="true" style="display:flex;align-items:center;justify-content:center;overflow:hidden">
+<span style="writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);flex:none;font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-size:180px;font-weight:900;line-height:.78;letter-spacing:-.02em;color:#F1C6DA;white-space:nowrap">APRENDER</span>
+</div>
+<div style="padding-top:30px">
+<h2 id="learn-d-lecciones" style="margin:0 0 6px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,230,238,.72)">Lecciones</h2>
+<div role="group" aria-labelledby="learn-d-lecciones" style="border-top:1px solid rgba(248,230,238,.22)">
+<sc-for list="{{ rail }}" as="item" hint-placeholder-count="6">
+<button type="button" class="lesson" onClick="{{ item.pick }}" aria-label="{{ item.aria }}" aria-pressed="{{ item.pressed }}" style="display:grid;grid-template-columns:40px minmax(0,1fr) 16px;align-items:center;gap:14px;width:100%;min-height:60px;box-sizing:border-box;padding:9px 0;border:0;border-bottom:1px solid rgba(248,230,238,.22);background:transparent;color:#F8E6EE;font:500 17px/1.15 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer">
+<span aria-hidden="true" style="display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1.5px solid {{ item.border }};background:{{ item.bg }};color:{{ item.ink }};font:400 14px 'Space Mono',monospace;transition:background-color .35s cubic-bezier(.2,.8,.2,1),color .35s cubic-bezier(.2,.8,.2,1)">{{ item.number }}</span>
+<span class="lesson-name">{{ item.name }}</span>
+<sc-if value="{{ item.complete }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#F1C6DA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+<p style="margin:22px 0 0;color:rgba(248,230,238,.72);font-size:15px;line-height:1.35">Diez preguntas por lección. Al responder verás la carta del tarot que va con cada signo y cada planeta.</p>
+</div>
+<main style="display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 330px auto;column-gap:28px;align-content:start;min-width:0;padding-top:28px">
+<div style="grid-column:1 / -1;margin-bottom:18px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:24px">
+<h1 style="margin:0;font-size:40px;line-height:1;font-weight:400;letter-spacing:-.045em;white-space:nowrap">{{ lessonName }}</h1>
+<p style="margin:0;font:400 12px/1.25 'Space Mono',monospace;letter-spacing:.14em;white-space:nowrap"><span aria-hidden="true">{{ score }}</span><span class="vh">{{ scoreDescription }}</span></p>
+</div>
+<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;height:12px;margin-top:16px">
+<sc-for list="{{ stripes }}" as="stripe" hint-placeholder-count="10">
+<span style="background:{{ stripe.fill }};transition:background-color .4s cubic-bezier(.2,.8,.2,1)"></span>
+</sc-for>
+</div>
+</div>
+<section aria-labelledby="learn-d-prompt" style="display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;min-width:0;padding:22px 24px;background:#2A1520">
+<h2 id="learn-d-prompt" style="margin:0;font:400 12px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase">{{ prompt }}</h2>
+<div style="display:grid;place-items:center;min-width:0;text-align:center">
+<sc-if value="{{ glyphStimulus }}" hint-placeholder-val="{{ true }}">
+<span role="img" aria-label="{{ stimulusLabel }}" class="glyph" style="display:block;color:#F2DC8F;font-size:176px;white-space:nowrap">{{ stimulus }}</span>
+</sc-if>
+<sc-if value="{{ numberStimulus }}" hint-placeholder-val="{{ false }}">
+<span style="color:#F2DC8F;font:900 168px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.02em">{{ stimulus }}</span>
+</sc-if>
+<sc-if value="{{ wordStimulus }}" hint-placeholder-val="{{ false }}">
+<span style="font-size:56px;line-height:.95;font-weight:400;letter-spacing:-.04em;text-wrap:balance">{{ stimulus }}</span>
+</sc-if>
+</div>
+<sc-if value="{{ isChart }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;text-align:center;font:400 11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">Martina · 14 mar 1992 · 08:30 · Rosario</p>
+</sc-if>
+</section>
+<div aria-live="polite" style="grid-row:2 / 4;grid-column:2;min-height:0">
+<sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}">
+<p aria-hidden="true" style="box-sizing:border-box;height:100%;margin:0;padding:22px 24px;border:1.5px solid rgba(248,230,238,.22);color:rgba(248,230,238,.66);font-size:20px;line-height:1.25;font-weight:500">Elige una y te digo si acertaste.</p>
+</sc-if>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Resultado" style="display:flex;flex-direction:column;box-sizing:border-box;height:100%;padding:22px;background:{{ verdictColor }};color:#2A1520;animation:reveal-verdict .35s cubic-bezier(.2,.8,.2,1) both">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font:900 96px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;text-transform:uppercase">{{ verdict }}</h2>
+<p style="margin:0;font:400 12px/1.25 'Space Mono',monospace;letter-spacing:.08em;white-space:nowrap">{{ finalScore }}</p>
+</div>
+<p style="margin:18px 0 0;font-size:17px;line-height:1.3;font-weight:500">{{ explanation }}</p>
+<sc-if value="{{ hasCard }}" hint-placeholder-val="{{ false }}">
+<figure style="display:flex;align-items:flex-end;gap:14px;margin:18px 0 0">
+<img src="{{ card.image }}" alt="" style="display:block;flex:none;width:78px;height:134px;object-fit:cover;border-radius:5px;box-shadow:0 18px 34px rgba(20,8,16,.45)">
+<figcaption style="display:grid;gap:6px"><span style="font:400 11px/1 'Space Mono',monospace;letter-spacing:.14em">{{ card.number }}</span><span style="font-size:17px;line-height:1.1;font-weight:600">{{ card.name }}</span></figcaption>
+</figure>
+</sc-if>
+<div style="display:flex;gap:8px;margin-top:auto;padding-top:16px">
+<sc-if value="{{ lessonInProgress }}" hint-placeholder-val="{{ true }}"><button type="button" class="verdict-action" onClick="{{ nextQuestion }}" style="flex:1;min-height:50px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Siguiente</button></sc-if>
+<sc-if value="{{ lessonFinished }}" hint-placeholder-val="{{ false }}"><button type="button" class="verdict-action" onClick="{{ repeatLesson }}" style="flex:1;min-height:50px;padding:0 8px;border:0;background:#2A1520;color:#F8E6EE;font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Repetir</button></sc-if>
+<sc-if value="{{ lessonFinished }}" hint-placeholder-val="{{ false }}"><button type="button" class="verdict-action" disabled="{{ lastLesson }}" onClick="{{ nextLesson }}" style="flex:1.6;min-height:50px;padding:0 8px;border:0;background:#2A1520;color:#F8E6EE;opacity:{{ nextLessonOpacity }};font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:{{ nextLessonCursor }}">Siguiente lección</button></sc-if>
+</div>
+</section>
+</sc-if>
+</div>
+<div role="group" aria-label="Respuestas" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,76px);gap:10px;margin-top:12px">
+<sc-for list="{{ options }}" as="option" hint-placeholder-count="4">
+<button type="button" class="quiz-chip" onClick="{{ option.pick }}" disabled="{{ answered }}" aria-label="{{ option.aria }}" style="display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-width:0;padding:4px 12px;border:1.5px solid {{ option.border }};background:{{ option.bg }};color:{{ option.ink }};opacity:{{ option.opacity }};font:600 20px/1.05 'Inter Tight',system-ui,sans-serif;text-align:center;cursor:{{ option.cursor }};transition:background-color .35s cubic-bezier(.2,.8,.2,1),opacity .35s cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{ option.hasMark }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:{{ option.markColor }}"><path d="{{ option.mark }}"></path></svg>
+</sc-if>
+<span class="opt {{ option.textClass }}">{{ option.name }}</span>
+</button>
+</sc-for>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<!-- La lógica es la de AprenderAstro.dc.html: astro-src/build.js la junta con esta plantilla. -->
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":744}}'></script>
+</body>
+</html>

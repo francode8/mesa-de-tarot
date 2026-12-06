@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aprender en el móvil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Noto+Sans+Symbols:wght@400..900&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#4B2D42}
+a{color:#F8E6EE}a:hover{color:#F2DC8F}
+.grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
+.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.quiz-chip:not(:disabled):hover:not(:focus-visible){outline:1px solid currentColor;outline-offset:-3px}
+.verdict-action:not(:disabled):hover{background:#4B2D42}
+:focus-visible{outline:2px solid #F2DC8F;outline-offset:3px}
+.verdict-action:focus-visible{outline-color:#2A1520}
+@keyframes reveal-verdict{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#4B2D42;color:#F8E6EE;font-family:'Inter Tight',system-ui,sans-serif">
+<div class="grain"></div>
+<header style="position:relative;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;height:54px;padding:6px 18px 0">
+<a href="Mesa.dc.html" style="display:flex;align-items:center;gap:8px;min-height:44px;color:#F8E6EE;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.03em">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><defs><clipPath id="learn-mark"><circle cx="13" cy="13" r="12"></circle></clipPath></defs><g clip-path="url(#learn-mark)" fill="currentColor"><rect x="0" y="1" width="26" height="2.6"></rect><rect x="0" y="6" width="26" height="2.6"></rect><rect x="0" y="11" width="26" height="2.6"></rect><rect x="0" y="16" width="26" height="2.6"></rect><rect x="0" y="21" width="26" height="2.6"></rect></g></svg>
+Mesa de Tarot
+</a>
+<nav aria-label="Entornos" style="display:flex;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase">
+<a href="Mesa.dc.html" class="quiz-chip" style="display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 8px;border:1.5px solid #F8E6EE;color:#F8E6EE;text-decoration:none">Tarot</a>
+<a href="AprenderAstro.dc.html" aria-current="page" style="display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 8px;border:1.5px solid #F8E6EE;background:#F8E6EE;color:#2A1520;text-decoration:none">Astrología</a>
+</nav>
+</header>
+<main style="position:relative;margin:12px 18px 0">
+<div role="group" aria-label="Lecciones" style="display:flex;justify-content:space-between;gap:8px">
+<sc-for list="{{ rail }}" as="item" hint-placeholder-count="6">
+<button type="button" class="quiz-chip" onClick="{{ item.pick }}" aria-label="{{ item.aria }}" aria-pressed="{{ item.pressed }}" style="box-sizing:border-box;width:44px;height:44px;padding:0;border:1.5px solid {{ item.border }};background:{{ item.bg }};color:{{ item.ink }};font:400 14px 'Space Mono',monospace;cursor:pointer;transition:background-color .35s cubic-bezier(.2,.8,.2,1),color .35s cubic-bezier(.2,.8,.2,1)">{{ item.number }}</button>
+</sc-for>
+</div>
+<h1 style="margin:12px 0 0;font-size:26px;line-height:.95;font-weight:400;letter-spacing:-.04em">{{ lessonName }}</h1>
+<div style="margin-top:12px">
+<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;height:10px">
+<sc-for list="{{ stripes }}" as="stripe" hint-placeholder-count="10">
+<span style="background:{{ stripe.fill }};transition:background-color .4s cubic-bezier(.2,.8,.2,1)"></span>
+</sc-for>
+</div>
+<p style="margin:6px 0 0;font:400 11px/14px 'Space Mono',monospace;letter-spacing:.14em"><span aria-hidden="true">{{ score }}</span><span class="vh">{{ scoreDescription }}</span></p>
+</div>
+<section aria-labelledby="quiz-prompt" style="position:relative;display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:10px;box-sizing:border-box;height:230px;margin-top:12px;padding:20px;background:#2A1520">
+<div style="display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0">
+<h2 id="quiz-prompt" style="margin:0;font:400 11px/1.2 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase">{{ prompt }}</h2>
+<div style="display:grid;place-items:center;min-width:0;text-align:center">
+<sc-if value="{{ glyphStimulus }}" hint-placeholder-val="{{ true }}">
+<span role="img" aria-label="{{ stimulusLabel }}" class="glyph" style="display:block;color:#F2DC8F;font-size:128px;white-space:nowrap">{{ stimulus }}</span>
+</sc-if>
+<sc-if value="{{ numberStimulus }}" hint-placeholder-val="{{ false }}">
+<span style="color:#F2DC8F;font:900 120px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:-.02em">{{ stimulus }}</span>
+</sc-if>
+<sc-if value="{{ wordStimulus }}" hint-placeholder-val="{{ false }}">
+<span style="font-size:44px;line-height:.95;font-weight:400;letter-spacing:-.04em;text-wrap:balance">{{ stimulus }}</span>
+</sc-if>
+</div>
+<sc-if value="{{ isChart }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;text-align:center;font:400 10px/1.2 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">Martina · 14 mar 1992 · 08:30 · Rosario</p>
+</sc-if>
+</div>
+<div aria-hidden="true" style="display:grid;place-items:center">
+<span style="writing-mode:vertical-rl;transform:rotate(180deg);font:900 32px/.78 'Big Shoulders Display','Arial Narrow',sans-serif;white-space:nowrap;text-transform:uppercase;color:rgba(248,230,238,.3)">Aprender</span>
+</div>
+</section>
+<div role="group" aria-label="Respuestas" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,64px);gap:8px;margin-top:10px">
+<sc-for list="{{ options }}" as="option" hint-placeholder-count="4">
+<button type="button" class="quiz-chip" onClick="{{ option.pick }}" disabled="{{ answered }}" aria-label="{{ option.aria }}" style="display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:0;min-height:64px;padding:3px 8px;border:1.5px solid {{ option.border }};background:{{ option.bg }};color:{{ option.ink }};opacity:{{ option.opacity }};font:600 18px/1.03 'Inter Tight',system-ui,sans-serif;text-align:center;cursor:{{ option.cursor }};transition:background-color .35s cubic-bezier(.2,.8,.2,1),opacity .35s cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{ option.hasMark }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:{{ option.markColor }}"><path d="{{ option.mark }}"></path></svg>
+</sc-if>
+<span class="{{ option.textClass }}" style="font-size:{{ option.textSize }}">{{ option.name }}</span>
+</button>
+</sc-for>
+</div>
+<div aria-live="polite" style="height:179px;margin-top:12px">
+<sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}">
+<p aria-hidden="true" style="display:flex;align-items:center;box-sizing:border-box;height:100%;margin:0;padding:14px 18px;border:1.5px solid rgba(248,230,238,.22);color:rgba(248,230,238,.66);font-size:15px;line-height:1.3;font-weight:500">Elige una y te digo si acertaste.</p>
+</sc-if>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Resultado" style="display:grid;grid-template-rows:minmax(0,1fr) 48px;gap:8px;box-sizing:border-box;height:100%;padding:12px;background:{{ verdictColor }};color:#2A1520;animation:reveal-verdict .35s cubic-bezier(.2,.8,.2,1) both">
+<div style="display:grid;grid-template-columns:60px minmax(0,1fr) {{ cardColumn }};align-items:start;gap:8px">
+<div>
+<h2 style="margin:2px 0 0;font:900 44px/.8 'Big Shoulders Display','Arial Narrow',sans-serif;text-transform:uppercase">{{ verdict }}</h2>
+<p style="margin:7px 0 0;font:400 10px/1.25 'Space Mono',monospace">{{ finalScore }}</p>
+</div>
+<p style="margin:1px 0 0;font-size:15px;line-height:1.17;font-weight:500">{{ explanation }}</p>
+<sc-if value="{{ hasCard }}" hint-placeholder-val="{{ false }}">
+<figure style="display:grid;justify-items:center;align-self:start;gap:5px;margin:0;padding-top:1px">
+<img src="{{ card.image }}" alt="" style="display:block;width:36px;height:62px;object-fit:cover;border-radius:4px;box-shadow:0 18px 34px rgba(20,8,16,.45)">
+<figcaption style="font:400 10px/1 'Space Mono',monospace;letter-spacing:.14em">{{ card.number }}</figcaption>
+</figure>
+</sc-if>
+</div>
+<div style="display:flex;gap:8px">
+<sc-if value="{{ lessonInProgress }}" hint-placeholder-val="{{ true }}"><button type="button" class="verdict-action" onClick="{{ nextQuestion }}" style="flex:1;min-height:48px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Siguiente</button></sc-if>
+<sc-if value="{{ lessonFinished }}" hint-placeholder-val="{{ false }}"><button type="button" class="verdict-action" onClick="{{ repeatLesson }}" style="flex:1;min-height:48px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Repetir</button></sc-if>
+<sc-if value="{{ lessonFinished }}" hint-placeholder-val="{{ false }}"><button type="button" class="verdict-action" disabled="{{ lastLesson }}" onClick="{{ nextLesson }}" style="flex:1.5;min-height:48px;padding:0 10px;border:0;background:#2A1520;color:#F8E6EE;opacity:{{ nextLessonOpacity }};font:600 16px 'Inter Tight',system-ui,sans-serif;cursor:{{ nextLessonCursor }}">Siguiente lección</button></sc-if>
+</div>
+</section>
+</sc-if>
+</div>
+</main>
+<nav aria-label="Secciones de astrología" style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 4px 10px;background:#2A1520;font-size:12px;font-weight:500">
+<a href="Cielo.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h18M5.5 16a5.5 5.5 0 0 1 11 0M11 5v2M4 8l1.5 1.5M18 8l-1.5 1.5"></path></svg>Hoy</a>
+<a href="Carta.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 2v18M2 11h18"></path></svg>Carta</a>
+<a href="Sinastria.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="11" r="5.75"></circle><circle cx="14" cy="11" r="5.75"></circle></svg>Vínculos</a>
+<a href="BibliotecaAstro.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:#F8E6EE;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h4v16H3zM8 3h4v16H8zM13.5 4l3.8-1 3.2 15.5-3.8 1z"></path></svg>Biblioteca</a>
+<a href="AprenderAstro.dc.html" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;background:#F1C6DA;color:#2A1520;text-decoration:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 17h6M9 20h4M11 2a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V15h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 11 2z"></path></svg>Aprender</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lesson: 1, q: 0, answers: [], done: {} };
+  }
+
+  static makeAstroEngine() {
+function makeAstro() {
+  'use strict';
+
+  const dayMs = 86400000;
+  const unixJD = 2440587.5;
+  const j2000 = 2451545;
+  const minute = 1 / 1440;
+  const returnTolerance = 1e-9;
+  const radians = degrees => degrees * (Math.PI / 180);
+  const degrees = radians => radians * (180 / Math.PI);
+  const sinDeg = angle => Math.sin(radians(angle));
+  const cosDeg = angle => Math.cos(radians(angle));
+  const atan2Deg = (y, x) => degrees(Math.atan2(y, x));
+
+  function norm(x) {
+    const remainder = x % 360;
+    const result = remainder < 0 ? remainder + 360 : remainder;
+    return result === 0 || result === 360 ? 0 : result;
+  }
+
+  function delta(a, b) {
+    const difference = norm(a - b);
+    return difference > 180 ? difference - 360 : difference;
+  }
+
+  function jd(date) {
+    return date.getTime() / dayMs + unixJD;
+  }
+
+  function fromJD(day) {
+    return new Date(Math.round((day - unixJD) * dayMs));
+  }
+
+  function utcDate(y, m, d, hh = 0, mi = 0, ss = 0) {
+    const date = new Date(0);
+    date.setUTCFullYear(y, m - 1, d);
+    date.setUTCHours(hh, mi, ss, 0);
+    return date;
+  }
+
+  const zoneFormatters = new Map();
+
+  function offsetMinutes(date, tz) {
+    if (!zoneFormatters.has(tz)) {
+      zoneFormatters.set(tz, new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn', {
+        timeZone: tz, hourCycle: 'h23', era: 'short', year: 'numeric', month: 'numeric', day: 'numeric',
+        hour: 'numeric', minute: 'numeric', second: 'numeric'
+      }));
+    }
+    const parts = {};
+    for (const { type, value } of zoneFormatters.get(tz).formatToParts(date)) {
+      parts[type] = value;
+    }
+    const year = parts.era === 'BC' ? 1 - Number(parts.year) : Number(parts.year);
+    const wall = utcDate(year, parts.month, parts.day, parts.hour, parts.minute, parts.second);
+    return (wall.getTime() - Math.floor(date.getTime() / 1000) * 1000) / 60000;
+  }
+
+  function localToUTC({ y, m, d, hh = 0, mi = 0, tz }) {
+    const wall = utcDate(y, m, d, hh, mi).getTime();
+    const offsets = new Set();
+    let guess = wall;
+    for (let i = 0; i < 2; i++) {
+      const offset = offsetMinutes(new Date(guess), tz);
+      offsets.add(offset);
+      guess = wall - Math.round(offset * 60000);
+    }
+
+    // Offsets on either side of the guessed instant expose both sides of a DST transition.
+    offsets.add(offsetMinutes(new Date(guess - dayMs), tz));
+    offsets.add(offsetMinutes(new Date(guess + dayMs), tz));
+    let earliest = Infinity;
+    let earliestMatch = Infinity;
+    for (const offset of offsets) {
+      const candidate = wall - Math.round(offset * 60000);
+      earliest = Math.min(earliest, candidate);
+      if (offsetMinutes(new Date(candidate), tz) === offset) {
+        earliestMatch = Math.min(earliestMatch, candidate);
+      }
+    }
+    // In a gap, the earlier offset-derived instant shifts the wall time backward by the gap.
+    return new Date(earliestMatch === Infinity ? earliest : earliestMatch);
+  }
+
+  const cities = [
+    ['buenos-aires-ar', 'Buenos Aires', 'Argentina', -34.60, -58.38, 'America/Argentina/Buenos_Aires'],
+    ['rosario-ar', 'Rosario', 'Argentina', -32.95, -60.64, 'America/Argentina/Cordoba'],
+    ['cordoba-ar', 'Córdoba', 'Argentina', -31.42, -64.18, 'America/Argentina/Cordoba'],
+    ['mendoza-ar', 'Mendoza', 'Argentina', -32.89, -68.84, 'America/Argentina/Mendoza'],
+    ['la-plata-ar', 'La Plata', 'Argentina', -34.92, -57.95, 'America/Argentina/Buenos_Aires'],
+    ['mar-del-plata-ar', 'Mar del Plata', 'Argentina', -38.00, -57.56, 'America/Argentina/Buenos_Aires'],
+    ['salta-ar', 'Salta', 'Argentina', -24.79, -65.41, 'America/Argentina/Salta'],
+    ['san-miguel-de-tucuman-ar', 'San Miguel de Tucumán', 'Argentina', -26.82, -65.22, 'America/Argentina/Tucuman'],
+    ['ushuaia-ar', 'Ushuaia', 'Argentina', -54.81, -68.31, 'America/Argentina/Ushuaia'],
+    ['sucre-bo', 'Sucre', 'Bolivia', -19.02, -65.26, 'America/La_Paz'],
+    ['la-paz-bo', 'La Paz', 'Bolivia', -16.50, -68.15, 'America/La_Paz'],
+    ['santiago-cl', 'Santiago', 'Chile', -33.45, -70.67, 'America/Santiago'],
+    ['valparaiso-cl', 'Valparaíso', 'Chile', -33.05, -71.62, 'America/Santiago'],
+    ['concepcion-cl', 'Concepción', 'Chile', -36.83, -73.05, 'America/Santiago'],
+    ['bogota-co', 'Bogotá', 'Colombia', 4.71, -74.07, 'America/Bogota'],
+    ['medellin-co', 'Medellín', 'Colombia', 6.24, -75.58, 'America/Bogota'],
+    ['cali-co', 'Cali', 'Colombia', 3.45, -76.53, 'America/Bogota'],
+    ['barranquilla-co', 'Barranquilla', 'Colombia', 10.96, -74.80, 'America/Bogota'],
+    ['san-jose-cr', 'San José', 'Costa Rica', 9.93, -84.08, 'America/Costa_Rica'],
+    ['la-habana-cu', 'La Habana', 'Cuba', 23.11, -82.37, 'America/Havana'],
+    ['quito-ec', 'Quito', 'Ecuador', -0.22, -78.51, 'America/Guayaquil'],
+    ['guayaquil-ec', 'Guayaquil', 'Ecuador', -2.19, -79.89, 'America/Guayaquil'],
+    ['san-salvador-sv', 'San Salvador', 'El Salvador', 13.69, -89.22, 'America/El_Salvador'],
+    ['madrid-es', 'Madrid', 'España', 40.42, -3.70, 'Europe/Madrid'],
+    ['barcelona-es', 'Barcelona', 'España', 41.39, 2.17, 'Europe/Madrid'],
+    ['sevilla-es', 'Sevilla', 'España', 37.39, -5.98, 'Europe/Madrid'],
+    ['valencia-es', 'Valencia', 'España', 39.47, -0.38, 'Europe/Madrid'],
+    ['bilbao-es', 'Bilbao', 'España', 43.26, -2.93, 'Europe/Madrid'],
+    ['zaragoza-es', 'Zaragoza', 'España', 41.65, -0.89, 'Europe/Madrid'],
+    ['malaga-es', 'Málaga', 'España', 36.72, -4.42, 'Europe/Madrid'],
+    ['las-palmas-es', 'Las Palmas de Gran Canaria', 'España', 28.12, -15.44, 'Atlantic/Canary'],
+    ['ciudad-de-guatemala-gt', 'Ciudad de Guatemala', 'Guatemala', 14.63, -90.51, 'America/Guatemala'],
+    ['ciudad-de-la-paz-gq', 'Ciudad de la Paz', 'Guinea Ecuatorial', 1.60, 10.82, 'Africa/Malabo'],
+    ['malabo-gq', 'Malabo', 'Guinea Ecuatorial', 3.75, 8.78, 'Africa/Malabo'],
+    ['tegucigalpa-hn', 'Tegucigalpa', 'Honduras', 14.08, -87.21, 'America/Tegucigalpa'],
+    ['ciudad-de-mexico-mx', 'Ciudad de México', 'México', 19.43, -99.13, 'America/Mexico_City'],
+    ['guadalajara-mx', 'Guadalajara', 'México', 20.66, -103.35, 'America/Mexico_City'],
+    ['monterrey-mx', 'Monterrey', 'México', 25.69, -100.32, 'America/Monterrey'],
+    ['puebla-mx', 'Puebla', 'México', 19.04, -98.20, 'America/Mexico_City'],
+    ['merida-mx', 'Mérida', 'México', 20.97, -89.62, 'America/Merida'],
+    ['tijuana-mx', 'Tijuana', 'México', 32.51, -117.04, 'America/Tijuana'],
+    ['managua-ni', 'Managua', 'Nicaragua', 12.11, -86.24, 'America/Managua'],
+    ['ciudad-de-panama-pa', 'Ciudad de Panamá', 'Panamá', 8.98, -79.52, 'America/Panama'],
+    ['asuncion-py', 'Asunción', 'Paraguay', -25.29, -57.64, 'America/Asuncion'],
+    ['lima-pe', 'Lima', 'Perú', -12.05, -77.04, 'America/Lima'],
+    ['cusco-pe', 'Cusco', 'Perú', -13.52, -71.97, 'America/Lima'],
+    ['san-juan-pr', 'San Juan', 'Puerto Rico', 18.47, -66.11, 'America/Puerto_Rico'],
+    ['santo-domingo-do', 'Santo Domingo', 'República Dominicana', 18.49, -69.93, 'America/Santo_Domingo'],
+    ['montevideo-uy', 'Montevideo', 'Uruguay', -34.90, -56.16, 'America/Montevideo'],
+    ['punta-del-este-uy', 'Punta del Este', 'Uruguay', -34.96, -54.95, 'America/Montevideo'],
+    ['caracas-ve', 'Caracas', 'Venezuela', 10.48, -66.90, 'America/Caracas'],
+    ['nueva-york-us', 'Nueva York', 'Estados Unidos', 40.71, -74.01, 'America/New_York'],
+    ['miami-us', 'Miami', 'Estados Unidos', 25.76, -80.19, 'America/New_York'],
+    ['los-angeles-us', 'Los Ángeles', 'Estados Unidos', 34.05, -118.24, 'America/Los_Angeles'],
+    ['londres-gb', 'Londres', 'Reino Unido', 51.51, -0.13, 'Europe/London'],
+    ['paris-fr', 'París', 'Francia', 48.86, 2.35, 'Europe/Paris'],
+    ['roma-it', 'Roma', 'Italia', 41.90, 12.50, 'Europe/Rome'],
+    ['berlin-de', 'Berlín', 'Alemania', 52.52, 13.41, 'Europe/Berlin'],
+    ['lisboa-pt', 'Lisboa', 'Portugal', 38.72, -9.14, 'Europe/Lisbon'],
+    ['tokio-jp', 'Tokio', 'Japón', 35.68, 139.69, 'Asia/Tokyo'],
+    ['sidney-au', 'Sídney', 'Australia', -33.87, 151.21, 'Australia/Sydney']
+  ].map(([id, name, country, lat, lon, tz]) => ({ id, name, country, lat, lon, tz }));
+
+  const SIGNS = [
+    ['aries', 'Aries', 'mars', 'mars', '21 mar – 19 abr', 'iniciativa', 'valor', 'impulso'],
+    ['tauro', 'Tauro', 'venus', 'venus', '20 abr – 20 may', 'constancia', 'placer', 'estabilidad'],
+    ['geminis', 'Géminis', 'mercury', 'mercury', '21 may – 20 jun', 'curiosidad', 'diálogo', 'ingenio'],
+    ['cancer', 'Cáncer', 'moon', 'moon', '21 jun – 22 jul', 'cuidado', 'memoria', 'refugio'],
+    ['leo', 'Leo', 'sun', 'sun', '23 jul – 22 ago', 'creatividad', 'calidez', 'orgullo'],
+    ['virgo', 'Virgo', 'mercury', 'mercury', '23 ago – 22 sep', 'detalle', 'método', 'servicio'],
+    ['libra', 'Libra', 'venus', 'venus', '23 sep – 22 oct', 'equilibrio', 'belleza', 'acuerdo'],
+    ['escorpio', 'Escorpio', 'pluto', 'mars', '23 oct – 21 nov', 'intensidad', 'profundidad', 'transformación'],
+    ['sagitario', 'Sagitario', 'jupiter', 'jupiter', '22 nov – 21 dic', 'aventura', 'humor', 'sentido'],
+    ['capricornio', 'Capricornio', 'saturn', 'saturn', '22 dic – 19 ene', 'ambición', 'paciencia', 'responsabilidad'],
+    ['acuario', 'Acuario', 'uranus', 'saturn', '20 ene – 18 feb', 'originalidad', 'libertad', 'comunidad'],
+    ['piscis', 'Piscis', 'neptune', 'jupiter', '19 feb – 20 mar', 'empatía', 'imaginación', 'entrega']
+  ].map(([id, name, ruler, rulerTrad, dates, ...keywords], i) => ({
+    i, id, name, glyph: String.fromCharCode(0x2648 + i) + '\uFE0E',
+    element: ['fuego', 'tierra', 'aire', 'agua'][i % 4],
+    modality: ['cardinal', 'fija', 'mutable'][i % 3],
+    polarity: i % 2 === 0 ? 'activo' : 'receptivo',
+    ruler, rulerTrad, dates, keywords
+  }));
+
+  const BODIES = [
+    ['sun', 'Sol', '☉', 'Sol', 'un año'],
+    ['moon', 'Luna', '☽', 'Luna', '27 días y un tercio'],
+    ['mercury', 'Mercurio', '☿', 'Mer', 'un año, cerca del Sol'],
+    ['venus', 'Venus', '♀', 'Ven', 'un año, cerca del Sol'],
+    ['mars', 'Marte', '♂', 'Mar', 'unos dos años'],
+    ['jupiter', 'Júpiter', '♃', 'Júp', '12 años'],
+    ['saturn', 'Saturno', '♄', 'Sat', '29 años y medio'],
+    ['uranus', 'Urano', '♅', 'Ura', '84 años'],
+    ['neptune', 'Neptuno', '♆', 'Nep', '165 años'],
+    ['pluto', 'Plutón', '♇', 'Plu', '248 años'],
+    ['node', 'Nodo norte', '☊', 'Nodo', '18 años y medio']
+  ].map(([id, name, glyph, short, period]) => ({ id, name, glyph: glyph + '\uFE0E', short, period }));
+
+  const ASPECTS = [
+    ['conjunction', 'Conjunción', 0, 8, 'neutro'],
+    ['sextile', 'Sextil', 60, 4, 'armónico'],
+    ['square', 'Cuadratura', 90, 7, 'tenso'],
+    ['trine', 'Trígono', 120, 7, 'armónico'],
+    ['quincunx', 'Quincuncio', 150, 2.5, 'ajuste'],
+    ['opposition', 'Oposición', 180, 8, 'tenso']
+  ].map(([id, name, angle, orb, nature]) => ({ id, name, angle, orb, nature }));
+
+  function fmt(lon) {
+    const totalMinutes = Math.floor(norm(lon) * 60);
+    const sign = Math.floor(totalMinutes / 1800);
+    const { name: signName, glyph } = SIGNS[sign];
+    const deg = Math.floor(totalMinutes / 60) % 30;
+    const min = totalMinutes % 60;
+    const short = deg + '°' + String(min).padStart(2, '0') + '′';
+    return { sign, signName, glyph, deg, min, text: short + ' ' + signName, short };
+  }
+
+  function positionRecord(id, lon, lat, speed) {
+    const { sign, deg, min } = fmt(lon);
+    return { id, lon, lat, speed, retro: id !== 'node' && speed < 0, sign, deg, min };
+  }
+
+  // Espenak–Meeus piecewise ΔT polynomials (seconds).
+  function deltaT(year) {
+    const u = (year - 1820) / 100;
+    if (year < -500 || year >= 2150) return -20 + 32 * u ** 2;
+    if (year >= 2050) return -20 + 32 * u ** 2 - 0.5628 * (2150 - year);
+    if (year < 500) {
+      const t = year / 100;
+      return 10583.6 - 1014.41 * t + 33.78311 * t ** 2 - 5.952053 * t ** 3
+        - 0.1798452 * t ** 4 + 0.022174192 * t ** 5 + 0.0090316521 * t ** 6;
+    }
+    if (year < 1600) {
+      const t = (year - 1000) / 100;
+      return 1574.2 - 556.01 * t + 71.23472 * t ** 2 + 0.319781 * t ** 3
+        - 0.8503463 * t ** 4 - 0.005050998 * t ** 5 + 0.0083572073 * t ** 6;
+    }
+    if (year < 1700) {
+      const t = year - 1600;
+      return 120 - 0.9808 * t - 0.01532 * t ** 2 + t ** 3 / 7129;
+    }
+    if (year < 1800) {
+      const t = year - 1700;
+      return 8.83 + 0.1603 * t - 0.0059285 * t ** 2 + 0.00013336 * t ** 3 - t ** 4 / 1174000;
+    }
+    if (year < 1860) {
+      const t = year - 1800;
+      return 13.72 - 0.332447 * t + 0.0068612 * t ** 2 + 0.0041116 * t ** 3
+        - 0.00037436 * t ** 4 + 0.0000121272 * t ** 5 - 0.0000001699 * t ** 6 + 0.000000000875 * t ** 7;
+    }
+    if (year < 1900) {
+      const t = year - 1860;
+      return 7.62 + 0.5737 * t - 0.251754 * t ** 2 + 0.01680668 * t ** 3
+        - 0.0004473624 * t ** 4 + t ** 5 / 233174;
+    }
+    if (year < 1920) {
+      const t = year - 1900;
+      return -2.79 + 1.494119 * t - 0.0598939 * t ** 2 + 0.0061966 * t ** 3 - 0.000197 * t ** 4;
+    }
+    if (year < 1941) {
+      const t = year - 1920;
+      return 21.20 + 0.84493 * t - 0.076100 * t ** 2 + 0.0020936 * t ** 3;
+    }
+    if (year < 1961) {
+      const t = year - 1950;
+      return 29.07 + 0.407 * t - t ** 2 / 233 + t ** 3 / 2547;
+    }
+    if (year < 1986) {
+      const t = year - 1975;
+      return 45.45 + 1.067 * t - t ** 2 / 260 - t ** 3 / 718;
+    }
+    const t = year - 2000;
+    if (year < 2005) {
+      return 63.86 + 0.3345 * t - 0.060374 * t ** 2 + 0.0017275 * t ** 3
+        + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5;
+    }
+    return 62.92 + 0.32217 * t + 0.005589 * t ** 2;
+  }
+
+  function ttCenturies(day) {
+    const date = fromJD(day);
+    const year = date.getUTCFullYear();
+    date.setUTCMonth(0, 1);
+    date.setUTCHours(0, 0, 0, 0);
+    const firstDay = jd(date);
+    date.setUTCFullYear(year + 1);
+    const decimalYear = year + (day - firstDay) / (jd(date) - firstDay);
+    return (day - j2000 + deltaT(decimalYear) / 86400) / 36525;
+  }
+
+  // JPL approximate positions, Table 1 (1800–2050). Each pair of rows gives
+  // a, e, I, L, longitude of perihelion and longitude of ascending node,
+  // followed by their rates per Julian century.
+  const orbitalElements = {
+    mercury: [
+      [0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593],
+      [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081]
+    ],
+    venus: [
+      [0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255],
+      [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418]
+    ],
+    emb: [
+      [1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0],
+      [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0]
+    ],
+    mars: [
+      [1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891],
+      [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343]
+    ],
+    jupiter: [
+      [5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909],
+      [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106]
+    ],
+    saturn: [
+      [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448],
+      [-0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794]
+    ],
+    uranus: [
+      [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503],
+      [-0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589]
+    ],
+    neptune: [
+      [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574],
+      [0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664]
+    ],
+    pluto: [
+      [39.48211675, 0.24882730, 17.14001206, 238.92903833, 224.06891629, 110.30393684],
+      [-0.00031596, 0.00005170, 0.00004818, 145.20780515, -0.04062942, -0.01183482]
+    ]
+  };
+  const ephemerisIds = BODIES.map(body => body.id);
+  const lightDaysPerAU = 0.005775518331436995;
+
+  function heliocentricVector(id, time) {
+    const [element, rate] = orbitalElements[id];
+    const a = element[0] + rate[0] * time;
+    const e = element[1] + rate[1] * time;
+    const inclination = radians(element[2] + rate[2] * time);
+    const meanLon = element[3] + rate[3] * time;
+    const perihelion = element[4] + rate[4] * time;
+    const node = element[5] + rate[5] * time;
+    const argument = radians(perihelion - node);
+    const meanAnomaly = radians(delta(meanLon, perihelion));
+    let eccentricAnomaly = meanAnomaly + e * Math.sin(meanAnomaly);
+    for (let i = 0; i < 10; i++) {
+      const correction = (eccentricAnomaly - e * Math.sin(eccentricAnomaly) - meanAnomaly)
+        / (1 - e * Math.cos(eccentricAnomaly));
+      eccentricAnomaly -= correction;
+      if (Math.abs(correction) < 1e-12) break;
+    }
+    const xOrbit = a * (Math.cos(eccentricAnomaly) - e);
+    const yOrbit = a * Math.sqrt(1 - e * e) * Math.sin(eccentricAnomaly);
+    const alongNode = xOrbit * Math.cos(argument) - yOrbit * Math.sin(argument);
+    const acrossNode = xOrbit * Math.sin(argument) + yOrbit * Math.cos(argument);
+    const projected = acrossNode * Math.cos(inclination);
+    const nodeCos = cosDeg(node);
+    const nodeSin = sinDeg(node);
+    return [
+      alongNode * nodeCos - projected * nodeSin,
+      alongNode * nodeSin + projected * nodeCos,
+      acrossNode * Math.sin(inclination)
+    ];
+  }
+
+  function sphericalPosition(x, y, z, longitudeCorrection, includeLatitude) {
+    return {
+      lon: norm(atan2Deg(y, x) + longitudeCorrection),
+      lat: includeLatitude ? atan2Deg(z, Math.sqrt(x * x + y * y)) : 0
+    };
+  }
+
+  function planetAt(id, time, earth, longitudeCorrection, includeLatitude) {
+    const [x0, y0, z0] = heliocentricVector(id, time);
+    const dx = x0 - earth[0];
+    const dy = y0 - earth[1];
+    const dz = z0 - earth[2];
+    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const [x, y, z] = heliocentricVector(id, time - distance * lightDaysPerAU / 36525);
+    return sphericalPosition(x - earth[0], y - earth[1], z - earth[2], longitudeCorrection, includeLatitude);
+  }
+
+  // Meeus 47.A (longitude) and 47.B (latitude). Coefficients are in
+  // millionths of a degree, with argument multipliers D, M, M′, F.
+  const lunarLongitudeTerms = [
+    [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314],
+    [0, 0, 2, 0, 213618], [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332],
+    [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066], [2, 0, 1, 0, 53322],
+    [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+    [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528],
+    [0, 0, 1, -2, 10980], [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034],
+    [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888], [2, 1, 0, 0, -6766],
+    [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+    [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665],
+    [0, 1, -2, 0, -2689], [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390],
+    [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236], [0, 1, 2, 0, -2120],
+    [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
+    [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110],
+    [3, 0, -1, 0, -892], [2, 1, 1, 0, -810], [4, -1, -2, 0, 759],
+    [0, 2, -1, 0, -713], [2, 2, -1, 0, -700], [2, 1, -2, 0, 691],
+    [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
+    [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399],
+    [0, 0, 2, -2, -381], [1, 1, 1, 0, 351], [3, 0, -2, 0, -340],
+    [4, 0, -3, 0, 330], [2, -1, 2, 0, 327], [0, 2, 1, 0, -323],
+    [1, 1, -1, 0, 299], [2, 0, 3, 0, 294]
+  ];
+  const lunarLatitudeTerms = [
+    [0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693],
+    [2, 0, 0, -1, 173237], [2, 0, -1, 1, 55413], [2, 0, -1, -1, 46271],
+    [2, 0, 0, 1, 32573], [0, 0, 2, 1, 17198], [2, 0, 1, -1, 9266],
+    [0, 0, 2, -1, 8822], [2, -1, 0, -1, 8216], [2, 0, -2, -1, 4324],
+    [2, 0, 1, 1, 4200], [2, 1, 0, -1, -3359], [2, -1, -1, 1, 2463],
+    [2, -1, 0, 1, 2211], [2, -1, -1, -1, 2065], [0, 1, -1, -1, -1870],
+    [4, 0, -1, -1, 1828], [0, 1, 0, 1, -1794], [0, 0, 0, 3, -1749],
+    [0, 1, -1, 1, -1565], [1, 0, 0, 1, -1491], [0, 1, 1, 1, -1475],
+    [0, 1, 1, -1, -1410], [0, 1, 0, -1, -1344], [1, 0, 0, -1, -1335],
+    [0, 0, 3, 1, 1107], [4, 0, 0, -1, 1021], [4, 0, -1, 1, 833],
+    [0, 0, 1, -3, 777], [4, 0, -2, 1, 671], [2, 0, 0, -3, 607],
+    [2, 0, 2, -1, 596], [2, -1, 1, -1, 491], [2, 0, -2, 1, -451],
+    [0, 0, 3, -1, 439], [2, 0, 2, 1, 422], [2, 0, -3, -1, 421],
+    [2, 1, -1, 1, -366], [2, 1, 0, 1, -351], [4, 0, 0, 1, 331],
+    [2, -1, 1, 1, 315], [2, -2, 0, -1, 302], [0, 0, 1, 3, -283],
+    [2, 1, 1, -1, -229], [1, 1, 0, -1, 223], [1, 1, 0, 1, 223],
+    [0, 1, -2, -1, -220], [2, 1, -1, -1, -220], [1, 0, 1, 1, -185],
+    [2, -1, -2, -1, 181], [0, 1, 2, 1, -177], [4, 0, -2, -1, 176],
+    [4, -1, -1, -1, 166], [1, 0, 1, -1, -164], [4, 0, 1, -1, 132],
+    [1, 0, -1, -1, -119], [4, -1, 0, -1, 115], [2, -2, 0, 1, 107]
+  ];
+
+  function lunarSeries(terms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity) {
+    const factors = [1, eccentricity, eccentricity * eccentricity];
+    let sum = 0;
+    for (const term of terms) {
+      const solarMultiple = term[1];
+      const angle = term[0] * elongation + solarMultiple * solarAnomaly
+        + term[2] * lunarAnomaly + term[3] * latitudeArg;
+      sum += term[4] * factors[Math.abs(solarMultiple)] * sinDeg(angle);
+    }
+    return sum;
+  }
+
+  function moonAt(t, meanLon, nutation, includeLatitude) {
+    const elongation = norm(297.8501921 + 445267.1114034 * t - 0.0018819 * t ** 2
+      + t ** 3 / 545868 - t ** 4 / 113065000);
+    const solarAnomaly = norm(357.5291092 + 35999.0502909 * t - 0.0001536 * t ** 2 + t ** 3 / 24490000);
+    const lunarAnomaly = norm(134.9633964 + 477198.8675055 * t + 0.0087414 * t ** 2
+      + t ** 3 / 69699 - t ** 4 / 14712000);
+    const latitudeArg = norm(93.2720950 + 483202.0175233 * t - 0.0036539 * t ** 2
+      - t ** 3 / 3526000 + t ** 4 / 863310000);
+    const eccentricity = 1 - 0.002516 * t - 0.0000074 * t ** 2;
+    const a1 = 119.75 + 131.849 * t;
+    const a2 = 53.09 + 479264.290 * t;
+    const longitude = lunarSeries(lunarLongitudeTerms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity)
+      + 3958 * sinDeg(a1) + 1962 * sinDeg(meanLon - latitudeArg) + 318 * sinDeg(a2);
+    let latitude = 0;
+    if (includeLatitude) {
+      const a3 = 313.45 + 481266.484 * t;
+      latitude = lunarSeries(lunarLatitudeTerms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity)
+        - 2235 * sinDeg(meanLon) + 382 * sinDeg(a3)
+        + 175 * sinDeg(a1 - latitudeArg) + 175 * sinDeg(a1 + latitudeArg)
+        + 127 * sinDeg(meanLon - lunarAnomaly) - 115 * sinDeg(meanLon + lunarAnomaly);
+    }
+    return { lon: norm(meanLon + longitude / 1e6 + nutation), lat: latitude / 1e6 };
+  }
+
+  function ephemerisAt(day, ids, includeLatitude = true) {
+    const t = ttCenturies(day);
+    const meanLunarLon = norm(218.3164477 + 481267.88123421 * t - 0.0015786 * t ** 2
+      + t ** 3 / 538841 - t ** 4 / 65194000);
+    const meanNode = norm(125.0445479 - 1934.1362891 * t + 0.0020754 * t ** 2
+      + t ** 3 / 467441 - t ** 4 / 60616000);
+    const meanSolarLon = 280.4665 + 36000.7698 * t;
+    const nutation = (-17.20 * sinDeg(meanNode) - 1.32 * sinDeg(2 * meanSolarLon)
+      - 0.23 * sinDeg(2 * meanLunarLon) + 0.21 * sinDeg(2 * meanNode)) / 3600;
+    const longitudeCorrection = (5028.796 * t + 1.105 * t ** 2) / 3600 + nutation;
+    const result = {};
+    let earth;
+    for (const id of ids) {
+      if (id === 'moon') {
+        result[id] = moonAt(t, meanLunarLon, nutation, includeLatitude);
+      } else if (id === 'node') {
+        result[id] = { lon: meanNode, lat: 0 };
+      } else {
+        if (!earth) earth = heliocentricVector('emb', t);
+        if (id === 'sun') {
+          const [x, y, z] = earth;
+          const aberration = -20.4898 / (3600 * Math.sqrt(x * x + y * y + z * z));
+          result[id] = sphericalPosition(-x, -y, -z, longitudeCorrection + aberration, includeLatitude);
+        } else {
+          result[id] = planetAt(id, t, earth, longitudeCorrection, includeLatitude);
+        }
+      }
+    }
+    return result;
+  }
+
+  function speedAt(day, id) {
+    const ids = [id];
+    const earlier = ephemerisAt(day - 0.25, ids, false);
+    const later = ephemerisAt(day + 0.25, ids, false);
+    return delta(later[id].lon, earlier[id].lon) / 0.5;
+  }
+
+  function positions(date) {
+    const day = typeof date === 'number' ? date : jd(date);
+    const current = ephemerisAt(day, ephemerisIds);
+    const earlier = ephemerisAt(day - 0.25, ephemerisIds, false);
+    const later = ephemerisAt(day + 0.25, ephemerisIds, false);
+    const result = {};
+    for (const id of ephemerisIds) {
+      const { lon, lat } = current[id];
+      const speed = delta(later[id].lon, earlier[id].lon) / 0.5;
+      result[id] = positionRecord(id, lon, lat, speed);
+    }
+    return result;
+  }
+
+  function obliquity(day) {
+    const t = (day - j2000) / 36525;
+    return (84381.448 + t * (-46.815 + t * (-0.00059 + t * 0.001813))) / 3600;
+  }
+
+  function gmst(day) {
+    const elapsed = day - j2000;
+    const t = elapsed / 36525;
+    return norm(280.46061837 + 360.98564736629 * elapsed
+      + t * t * (0.000387933 - t / 38710000));
+  }
+
+  function lst(day, lonEast) {
+    return norm(gmst(day) + lonEast);
+  }
+
+  function eclipticAtRA(ra, cosEps) {
+    return norm(atan2Deg(sinDeg(ra), cosDeg(ra) * cosEps));
+  }
+
+  function ascAfterMC(asc, mc) {
+    const arc = norm(asc - mc);
+    return arc > 0 && arc < 180 ? asc : norm(asc + 180);
+  }
+
+  function angles(date, lat, lonEast) {
+    const day = jd(date);
+    const ramc = lst(day, lonEast);
+    const eps = obliquity(day);
+    const cosEps = cosDeg(eps);
+    const mc = eclipticAtRA(ramc, cosEps);
+    const horizon = -(sinDeg(ramc) * cosEps + Math.tan(radians(lat)) * sinDeg(eps));
+    const asc = ascAfterMC(norm(atan2Deg(cosDeg(ramc), horizon)), mc);
+    return { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180), ramc };
+  }
+
+  function porphyry(asc, ic, dsc, mc) {
+    const axes = [asc, ic, dsc, mc];
+    return axes.flatMap((start, i) => {
+      const third = norm(axes[(i + 1) % 4] - start) / 3;
+      return [start, norm(start + third), norm(start + 2 * third)];
+    });
+  }
+
+  function bisect(low, high, atLow, evaluate, tolerance) {
+    if (atLow === 0) return low;
+    if (evaluate(high) === 0) return high;
+    const negativeAtLow = atLow < 0;
+    while (high - low > tolerance) {
+      const mid = (low + high) / 2;
+      const value = evaluate(mid);
+      if (value === 0) return mid;
+      if ((value < 0) === negativeAtLow) low = mid;
+      else high = mid;
+    }
+    return (low + high) / 2;
+  }
+
+  function placidusCusps(axes, lat, eps) {
+    const { asc, ic, dsc, mc, ramc } = axes;
+    const cosEps = cosDeg(eps);
+    const tangentProduct = Math.tan(radians(lat)) * Math.tan(radians(eps));
+
+    function solve(fraction, nocturnal) {
+      function residual(raOffset) {
+        // On the ecliptic, tan(declination) = tan(obliquity) × sin(right ascension).
+        const dsa = degrees(Math.acos(-tangentProduct * sinDeg(ramc + raOffset)));
+        return raOffset - (nocturnal ? 180 - fraction * (180 - dsa) : fraction * dsa);
+      }
+      const low = residual(0);
+      const high = residual(180);
+      if (!(low < 0 && high > 0)) return NaN;
+      const offset = bisect(0, 180, low, residual, 1e-8);
+      if (!(Math.abs(residual(offset)) < 1e-7)) return NaN;
+      return eclipticAtRA(ramc + offset, cosEps);
+    }
+
+    const h11 = solve(1 / 3, false);
+    const h12 = solve(2 / 3, false);
+    const h2 = solve(2 / 3, true);
+    const h3 = solve(1 / 3, true);
+    const cusps = [asc, h2, h3, ic, norm(h11 + 180), norm(h12 + 180),
+      dsc, norm(h2 + 180), norm(h3 + 180), mc, h11, h12];
+    let previous = 0;
+    for (const cusp of cusps.slice(1)) {
+      const offset = norm(cusp - asc);
+      if (!(offset > previous)) return null;
+      previous = offset;
+    }
+    return cusps;
+  }
+
+  function houses(date, lat, lonEast, system = 'placidus') {
+    const axes = angles(date, lat, lonEast);
+    const { asc, ic, dsc, mc } = axes;
+    if (system === 'equal' || system === 'whole') {
+      const start = system === 'equal' ? asc : Math.floor(asc / 30) * 30;
+      const cusps = Array.from({ length: 12 }, (_, i) => norm(start + i * 30));
+      return { cusps, system, fallback: false };
+    }
+    if (system === 'placidus' && Math.abs(lat) <= 66) {
+      const cusps = placidusCusps(axes, lat, obliquity(jd(date)));
+      if (cusps) return { cusps, system, fallback: false };
+    }
+    if (system === 'placidus' || system === 'porphyry') {
+      return { cusps: porphyry(asc, ic, dsc, mc), system: 'porphyry', fallback: system === 'placidus' };
+    }
+    throw new RangeError('Sistema de casas desconocido: ' + system);
+  }
+
+  function houseOf(lon, cusps) {
+    const offset = norm(lon - cusps[0]);
+    for (let i = 11; i > 0; i--) {
+      if (offset >= norm(cusps[i] - cusps[0])) return i + 1;
+    }
+    return 1;
+  }
+
+  function aspects(listA, listB, opts) {
+    if (listB && !Array.isArray(listB)) {
+      opts = listB;
+      listB = undefined;
+    }
+    const scale = opts && opts.orbScale != null ? opts.orbScale : 1;
+    const other = listB || listA;
+    const result = [];
+    for (let i = 0; i < listA.length; i++) {
+      const a = listA[i];
+      for (let j = listB ? 0 : i + 1; j < other.length; j++) {
+        const b = other[j];
+        const separation = delta(a.lon, b.lon);
+        const angle = Math.abs(separation);
+        const node = a.id === 'node' || b.id === 'node';
+        const luminary = a.id === 'sun' || a.id === 'moon' || b.id === 'sun' || b.id === 'moon';
+        for (const type of ASPECTS) {
+          if (node && type.angle !== 0) continue;
+          const allowed = node ? 3 : type.orb + (luminary ? 1 : 0);
+          const error = angle - type.angle;
+          const orb = Math.abs(error);
+          if (orb <= allowed * scale) {
+            const angleRate = Math.sign(separation) * (a.speed - b.speed);
+            result.push({ a: a.id, b: b.id, type: type.id, angle, orb, applying: error * angleRate < 0 });
+          }
+        }
+      }
+    }
+    return result.sort((a, b) => a.orb - b.orb);
+  }
+
+  const phaseNames = [
+    'Luna nueva', 'Creciente', 'Cuarto creciente', 'Gibosa creciente',
+    'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Menguante'
+  ];
+  const phaseTypes = ['newmoon', 'firstquarter', 'fullmoon', 'lastquarter'];
+  const sunOnly = ['sun'];
+  const moonOnly = ['moon'];
+  const luminaries = ['sun', 'moon'];
+  const slowBodies = BODIES.filter(body => body.id !== 'node' && body.id !== 'moon');
+  const slowIds = slowBodies.map(body => body.id);
+  const planetIds = slowIds.slice(1);
+
+  function moonPhase(date) {
+    const { sun, moon } = ephemerisAt(jd(date), luminaries, false);
+    const elong = norm(moon.lon - sun.lon);
+    const name = phaseNames[Math.floor((elong + 22.5) / 45) % phaseNames.length];
+    return { elong, illum: (1 - cosDeg(elong)) / 2, name, waxing: elong < 180 };
+  }
+
+  function angularCrossing(left, right, before, after, spacing, evaluate, visit, tolerance = minute) {
+    const motion = delta(after, before);
+    if (motion === 0) return;
+    const forward = motion > 0;
+    const boundary = spacing * (forward ? Math.floor(before / spacing) + 1 : Math.ceil(before / spacing) - 1);
+    const end = before + motion;
+    if (forward ? end < boundary : end > boundary) return;
+    const time = bisect(left, right, delta(before, boundary), day => delta(evaluate(day), boundary), tolerance);
+    visit(time, norm(boundary), forward);
+  }
+
+  function findEvents(dateStart, dateEnd, opts = {}) {
+    const start = jd(dateStart);
+    const end = jd(dateEnd);
+    const result = [];
+
+    function emit(day, type, body, sign, text, details) {
+      result.push({ date: fromJD(day), jd: day, type, body, sign, text, ...details });
+    }
+
+    function phase(day, boundary) {
+      const index = boundary / 90;
+      const { moon } = ephemerisAt(day, moonOnly);
+      const sign = Math.floor(moon.lon / 30);
+      const inSign = ' en ' + SIGNS[sign].name;
+      emit(day, phaseTypes[index], 'moon', sign, phaseNames[index * 2] + inSign);
+      if (index === 0 && Math.abs(moon.lat) < 1.5) {
+        emit(day, 'eclipse', 'sun', sign, 'Eclipse solar' + inSign);
+      }
+      if (index === 2 && Math.abs(moon.lat) < 1) {
+        emit(day, 'eclipse', 'moon', sign, 'Eclipse lunar' + inSign);
+      }
+    }
+
+    function ingress(body, day, boundary, forward) {
+      const sign = (boundary / 30 + (forward ? 0 : 11)) % 12;
+      const name = body.id === 'sun' ? 'El Sol' : body.id === 'moon' ? 'La Luna' : body.name;
+      emit(day, 'ingress', body.id, sign, name + ' entra en ' + SIGNS[sign].name);
+    }
+
+    function moonSample(day) {
+      const { sun, moon } = ephemerisAt(day, luminaries, false);
+      return { elong: norm(moon.lon - sun.lon), lon: moon.lon };
+    }
+
+    function scanMoon() {
+      let left = start;
+      let before = moonSample(left);
+      if (before.elong % 90 === 0) phase(left, before.elong);
+      if (opts.moon && before.lon % 30 === 0) ingress(BODIES[1], left, before.lon, true);
+      while (left < end) {
+        const right = Math.min(left + 0.25, end);
+        const after = moonSample(right);
+        angularCrossing(left, right, before.elong, after.elong, 90, day => moonSample(day).elong, phase);
+        if (opts.moon) {
+          angularCrossing(left, right, before.lon, after.lon, 30,
+            day => ephemerisAt(day, moonOnly, false).moon.lon,
+            (day, boundary, forward) => ingress(BODIES[1], day, boundary, forward));
+        }
+        left = right;
+        before = after;
+      }
+    }
+
+    function dailySample(day) {
+      const now = ephemerisAt(day, slowIds, false);
+      const prev = ephemerisAt(day - 0.25, planetIds, false);
+      const next = ephemerisAt(day + 0.25, planetIds, false);
+      for (const id of planetIds) {
+        now[id].speed = delta(next[id].lon, prev[id].lon) / 0.5;
+      }
+      return now;
+    }
+
+    function scanPlanets() {
+      let left = start;
+      let before = dailySample(left);
+      while (left < end) {
+        const right = Math.min(left + 1, end);
+        const after = dailySample(right);
+        for (const body of slowBodies) {
+          const id = body.id;
+          const read = day => ephemerisAt(day, [id], false)[id].lon;
+          const report = (day, boundary, forward) => ingress(body, day, boundary, forward);
+          const a = before[id];
+          const b = after[id];
+          if (left === start && a.lon % 30 === 0) {
+            report(left, a.lon, a.speed == null || a.speed >= 0);
+          }
+          if ((a.speed < 0 && b.speed >= 0) || (a.speed > 0 && b.speed <= 0)) {
+            const turn = bisect(left, right, a.speed, day => speedAt(day, id), minute);
+            const lon = read(turn);
+            const sign = Math.floor(lon / 30);
+            const dir = a.speed > 0 ? 'R' : 'D';
+            const suffix = dir === 'R' ? ' se pone retrógrado en ' + SIGNS[sign].name : ' retoma el movimiento directo';
+            emit(turn, 'station', id, sign, body.name + suffix, { dir });
+            angularCrossing(left, turn, a.lon, lon, 30, read, report);
+            angularCrossing(turn, right, lon, b.lon, 30, read, report);
+          } else {
+            angularCrossing(left, right, a.lon, b.lon, 30, read, report);
+          }
+        }
+        left = right;
+        before = after;
+      }
+    }
+
+    if (end >= start) {
+      scanMoon();
+      scanPlanets();
+    }
+    return result.sort((a, b) => a.jd - b.jd);
+  }
+
+  function returnDates(read, target, start, end, step) {
+    const matches = [];
+    let left = start;
+    let before = norm(read(left) - target);
+    if (before === 0) matches.push(fromJD(left));
+    while (left < end) {
+      const right = Math.min(left + step, end);
+      const after = norm(read(right) - target);
+      angularCrossing(left, right, before, after, 360, day => norm(read(day) - target),
+        day => matches.push(fromJD(day)), returnTolerance);
+      left = right;
+      before = after;
+    }
+    return matches;
+  }
+
+  function solarReturn(natalSunLon, year, nearMonthDay) {
+    const start = jd(utcDate(year, 1, 1));
+    const end = jd(new Date(utcDate(year + 1, 1, 1).getTime() - 1));
+    const matches = returnDates(day => ephemerisAt(day, sunOnly, false).sun.lon, natalSunLon, start, end, 5);
+    if (matches.length < 2 || !nearMonthDay) return matches[0] || new Date(NaN);
+
+    let monthDay = nearMonthDay;
+    if (nearMonthDay instanceof Date) {
+      monthDay = [nearMonthDay.getUTCMonth() + 1, nearMonthDay.getUTCDate()];
+    } else if (typeof nearMonthDay === 'string') {
+      monthDay = nearMonthDay.split('-').map(Number);
+    } else if (!Array.isArray(nearMonthDay)) {
+      monthDay = [nearMonthDay.m || nearMonthDay.month, nearMonthDay.d || nearMonthDay.day];
+    }
+    const [month, day] = monthDay;
+    const hint = utcDate(year, month, day);
+    return matches.reduce((best, date) => Math.abs(date - hint) < Math.abs(best - hint) ? date : best);
+  }
+
+  function lunarReturn(natalMoonLon, afterDate) {
+    const start = jd(afterDate);
+    const read = day => ephemerisAt(day, moonOnly, false).moon.lon;
+    const matches = returnDates(read, natalMoonLon, start, start + 32, 1);
+    for (let date of matches) {
+      // Round to the first millisecond on or after the crossing so a subsequent search advances a cycle.
+      if (delta(read(jd(date)), natalMoonLon) < 0) date = new Date(date.getTime() + 1);
+      if (date > afterDate) return date;
+    }
+    return new Date(NaN);
+  }
+
+  function midpoint(a, b) {
+    return norm(b + delta(a, b) / 2);
+  }
+
+  function composite(posA, posB) {
+    const result = {};
+    for (const id of Object.keys(posA)) {
+      const a = posA[id];
+      const b = posB[id];
+      if (b) {
+        result[id] = positionRecord(id, midpoint(a.lon, b.lon), (a.lat + b.lat) / 2, (a.speed + b.speed) / 2);
+      }
+    }
+    return result;
+  }
+
+  function compositeAngles(angA, angB) {
+    const mc = midpoint(angA.mc, angB.mc);
+    const asc = ascAfterMC(midpoint(angA.asc, angB.asc), mc);
+    const result = { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180) };
+    if (Number.isFinite(angA.ramc) && Number.isFinite(angB.ramc)) {
+      result.ramc = midpoint(angA.ramc, angB.ramc);
+    }
+    return result;
+  }
+
+  function chart({ y, m, d, hh, mi, tz, lat, lon, system }) {
+    const date = localToUTC({ y, m, d, hh, mi, tz });
+    const pos = positions(date);
+    const chartAngles = angles(date, lat, lon);
+    const chartHouses = houses(date, lat, lon, system);
+    const list = Object.values(pos);
+    const houseOfBody = Object.fromEntries(list.map(body => [body.id, houseOf(body.lon, chartHouses.cusps)]));
+    return { date, jd: jd(date), positions: pos, angles: chartAngles, houses: chartHouses,
+      aspects: aspects(list), houseOfBody };
+  }
+
+  const api = {
+    jd, fromJD, offsetMinutes, localToUTC, deltaT,
+    cities, SIGNS, BODIES, ASPECTS, positions,
+    obliquity, gmst, lst, angles, houses, houseOf,
+    aspects, moonPhase, findEvents, solarReturn, lunarReturn,
+    midpoint, composite, compositeAngles, fmt, chart, norm, delta
+  };
+  return api;
+}
+    return makeAstro();
+  }
+
+  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  astro() {
+    if (!this._astro) this._astro = Component.makeAstroEngine();
+    return this._astro;
+  }
+
+  tarotCards() {
+    const cards = {
+      aries: ['IV', 'El Emperador', '4c7d311c9f9536276b508c2be13a0b58'],
+      tauro: ['V', 'El Hierofante', 'bd7e5a8ebc85ed8fc4c253a6d7ef7823'],
+      geminis: ['VI', 'Los Enamorados', 'da570a2621e5b9e8606bd47963336c85'],
+      cancer: ['VII', 'El Carro', 'fbf552f936f6dbf9bb34c26648e04bd1'],
+      leo: ['VIII', 'La Fuerza', 'b10234a78019263a9e1c1afd67385808'],
+      virgo: ['IX', 'El Ermitaño', 'cff7805d1288fa0e4393f90a2540fc55'],
+      libra: ['XI', 'La Justicia', '9bd4e2f58b155344bd1eeac6e15a9beb'],
+      escorpio: ['XIII', 'La Muerte', 'fcf720759bde48464aaf0266e8f53082'],
+      sagitario: ['XIV', 'La Templanza', '080f083ef297169115136a6ddfdf4f51'],
+      capricornio: ['XV', 'El Diablo', '0f3ca5f37a033c8b2dd4f15442a31f82'],
+      acuario: ['XVII', 'La Estrella', '3bb46d7c8eeee77486f4d1b9415c9ffc'],
+      piscis: ['XVIII', 'La Luna', '2233cfa84281db9f4fdb1ef0a3b87b95'],
+      sun: ['XIX', 'El Sol', 'f794bd31a6c39d2c87bce1f8d12e75c9'],
+      moon: ['II', 'La Sacerdotisa', 'b1711080e5edb4bc0c4f6883c60f0a30'],
+      mercury: ['I', 'El Mago', 'df03aeb1a079af1afbeb39b8dd00bf3b'],
+      venus: ['III', 'La Emperatriz', '6a03b320b9432d7e186fed6f86d2c384'],
+      mars: ['XVI', 'La Torre', 'fc2c35371ccaa653cc9959cac3f19506'],
+      jupiter: ['X', 'La Rueda de la Fortuna', '9dc8aa1859a32f587feb5307c1185669'],
+      saturn: ['XXI', 'El Mundo', 'eb05b821a4afe22109ce1bc2a9c5b571'],
+      uranus: ['0', 'El Loco', '7e340e4e92542f3473dbaa2967a69530'],
+      neptune: ['XII', 'El Colgado', '95192c671c9019dd01573eddb74106df'],
+      pluto: ['XX', 'El Juicio', '9eb70170b31325042458fbda9a660559']
+    };
+    return Object.fromEntries(Object.entries(cards).map(([id, [number, name, image]]) =>
+      [id, { number, name, image: '/_blob/' + image }]));
+  }
+
+  houseTopics() {
+    return [
+      ['la identidad y el cuerpo', 'cómo empiezas las cosas'],
+      ['el dinero y lo que valoras', 'los recursos propios'],
+      ['la comunicación y el entorno cercano', 'hermanos, vecinos y estudios básicos'],
+      ['el hogar y las raíces', 'la familia y lo íntimo'],
+      ['la creatividad y el placer', 'el romance, el juego y los hijos'],
+      ['la rutina y la salud', 'el trabajo diario y los hábitos'],
+      ['la pareja y los socios', 'los acuerdos con otras personas'],
+      ['la intimidad y las crisis', 'lo compartido y las herencias'],
+      ['los viajes y las creencias', 'los estudios superiores y la filosofía'],
+      ['la vocación y la imagen pública', 'la carrera y la reputación'],
+      ['las amistades y los proyectos', 'los grupos y el futuro'],
+      ['lo oculto y el descanso', 'el inconsciente y el retiro']
+    ].map(([area, keywords], index) => ({
+      area: { name: area }, number: { name: String(index + 1) },
+      explanation: 'La casa ' + (index + 1) + ' abarca ' + area + '. Sus temas incluyen ' + keywords + '.'
+    }));
+  }
+
+  glyphDescriptions() {
+    return {
+      aries: 'Dos cuernos curvos unidos en la base',
+      tauro: 'Un círculo coronado por dos cuernos',
+      geminis: 'Dos trazos verticales unidos por curvas arriba y abajo',
+      cancer: 'Dos curvas enfrentadas, cada una con un círculo',
+      leo: 'Un círculo pequeño unido a una curva de cola larga',
+      virgo: 'Una eme cuyo extremo se curva hacia dentro',
+      libra: 'Dos líneas horizontales, la de arriba con un arco',
+      escorpio: 'Una eme cuyo último trazo acaba en una flecha',
+      sagitario: 'Una flecha diagonal atravesada por una raya',
+      capricornio: 'Un trazo angular unido a una curva con un lazo',
+      acuario: 'Dos líneas quebradas paralelas',
+      piscis: 'Dos arcos enfrentados unidos por una línea horizontal',
+      sun: 'Un círculo con un punto en el centro',
+      moon: 'Una media luna',
+      mercury: 'Un círculo con cuernos arriba y una cruz abajo',
+      venus: 'Un círculo con una cruz debajo',
+      mars: 'Un círculo con una flecha hacia arriba y a la derecha',
+      jupiter: 'Una curva unida a un trazo en forma de cuatro',
+      saturn: 'Una cruz con una curva que baja hacia la derecha',
+      uranus: 'Una hache estilizada con un círculo debajo',
+      neptune: 'Un tridente con una cruz en el mango',
+      pluto: 'Un monograma con una pe y una ele'
+    };
+  }
+
+  question(prompt, stimulus, answer, choices, explanation, display = {}) {
+    return { prompt, stimulus, answer, choices, explanation, kind: 'word', ...display };
+  }
+
+  lessonData() {
+    if (this._lessons) return this._lessons;
+
+    const { SIGNS, BODIES, ASPECTS } = this.astro();
+    const cards = this.tarotCards();
+    const glyphLabels = this.glyphDescriptions();
+    const elementById = {
+      fuego: { name: 'Fuego', suit: 'Bastos', color: '#E5937F', mark: 'M6 1.5L11 10.5H1Z' },
+      tierra: { name: 'Tierra', suit: 'Oros', color: '#C2D1A9', mark: 'M1 1.5h10L6 10.5ZM3.2 5h5.6' },
+      aire: { name: 'Aire', suit: 'Espadas', color: '#F2DC8F', mark: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
+      agua: { name: 'Agua', suit: 'Copas', color: '#A9C8D8', mark: 'M1 1.5h10L6 10.5Z' }
+    };
+    const elements = Object.values(elementById);
+    const modalities = [...new Set(SIGNS.map(sign => sign.modality))].map(name => ({ name }));
+    const bodies = new Map(BODIES.map(body => [body.id, body]));
+    const planets = BODIES.filter(body => cards[body.id]);
+    const glyphOptions = SIGNS.map(sign => ({ name: sign.glyph, aria: glyphLabels[sign.id] }));
+    const houses = this.houseTopics();
+    const areas = houses.map(house => house.area);
+    const numbers = houses.map(house => house.number);
+    const natures = [...new Set(ASPECTS.map(aspect => aspect.nature))].map(name => ({ name }));
+    const verbs = {
+      conjunction: 'funden su energía',
+      opposition: 'tiran hacia lados opuestos y piden equilibrio',
+      square: 'chocan y te obligan a moverte',
+      trine: 'fluyen juntos sin esfuerzo',
+      sextile: 'se ayudan si les das una oportunidad',
+      quincunx: 'piden ajustes constantes'
+    };
+
+    const signStyle = sign => sign.element + ' (' + elementById[sign.element].suit + ')';
+    const signDetail = sign => {
+      const modern = bodies.get(sign.ruler).name;
+      const traditional = bodies.get(sign.rulerTrad).name;
+      const rulers = modern === traditional ? this.art(modern) : this.art(modern) + ' y, en la tradición, ' + this.art(traditional);
+      return sign.name + ' es de ' + signStyle(sign) + ' y de modalidad ' + sign.modality
+        + '. Lo rige ' + rulers + '. Su carta es ' + cards[sign.id].name + '.';
+    };
+    const planetDetail = body => {
+      const ruled = SIGNS.filter(sign => sign.ruler === body.id).map(sign => sign.name).join(' y ');
+      return this.Art(body.name) + ' rige ' + ruled + ' en la astrología moderna. Su arcano es ' + cards[body.id].name + '.';
+    };
+    const aspectDetail = aspect => {
+      const nature = aspect.nature === 'ajuste' ? 'de ajuste' : aspect.nature;
+      return aspect.name + ' es un aspecto ' + nature + ' de ' + aspect.angle
+        + '°. Los astros ' + verbs[aspect.id] + '.';
+    };
+    const glyph = body => ({ kind: 'glyph', glyphLabel: glyphLabels[body.id], card: cards[body.id] });
+    const question = (...args) => this.question(...args);
+
+    this._lessons = [
+      { name: 'Los signos', pools: [
+        SIGNS.map(sign => question('¿Qué signo es?', sign.glyph, sign, SIGNS, signDetail(sign), glyph(sign))),
+        SIGNS.map(sign => question('¿Cuál es su glifo?', sign.name, glyphOptions[sign.i], glyphOptions,
+          signDetail(sign), { glyphAnswers: true, card: cards[sign.id] })),
+        SIGNS.map(sign => question('¿A qué signo corresponden estas fechas?', sign.dates, sign, SIGNS,
+          sign.name + ' va del ' + sign.dates.replace(' – ', ' al ') + '. Es de ' + signStyle(sign)
+          + '. Su carta es ' + cards[sign.id].name + '.', { card: cards[sign.id] }))
+      ] },
+      { name: 'Elementos y modalidades', pools: [
+        SIGNS.map(sign => question('¿Cuál es su elemento?', sign.name, elementById[sign.element], elements,
+          signDetail(sign), { card: cards[sign.id] })),
+        SIGNS.map(sign => question('¿Cuál es su modalidad?', sign.name,
+          modalities.find(option => option.name === sign.modality), modalities, signDetail(sign),
+          { card: cards[sign.id] })),
+        SIGNS.map(sign => question('¿Qué signo pertenece a este elemento?', elementById[sign.element].name, sign,
+          SIGNS.filter(option => option === sign || option.element !== sign.element), signDetail(sign),
+          { card: cards[sign.id] }))
+      ] },
+      { name: 'Planetas', pools: [
+        planets.map(body => question('¿Qué astro es?', body.glyph, body, planets, planetDetail(body), glyph(body))),
+        SIGNS.map(sign => {
+          const body = bodies.get(sign.ruler);
+          const choices = SIGNS.filter(option => option === sign || option.ruler !== body.id);
+          return question('¿Qué signo rige en la astrología moderna?', body.name, sign, choices, planetDetail(body),
+            { card: cards[body.id] });
+        }),
+        planets.map(body => question('¿Qué arcano le corresponde?', body.name, cards[body.id],
+          planets.map(planet => cards[planet.id]), planetDetail(body), { card: cards[body.id] }))
+      ] },
+      { name: 'Casas', pools: [
+        houses.map(house => question('¿Qué área abarca esta casa?', house.number.name, house.area, areas,
+          house.explanation, { kind: 'number' })),
+        houses.map(house => question('¿Qué casa abarca esta área?', house.area.name, house.number, numbers,
+          house.explanation))
+      ] },
+      { name: 'Aspectos', pools: [
+        ASPECTS.map(aspect => question('¿Qué aspecto tiene este ángulo?', aspect.angle + '°', aspect, ASPECTS,
+          aspectDetail(aspect), { kind: 'number' })),
+        ASPECTS.map(aspect => question('¿Cuál es la naturaleza de este aspecto?', aspect.name,
+          natures.find(option => option.name === aspect.nature), natures, aspectDetail(aspect)))
+      ] },
+      { name: 'Leer una carta', pools: this.chartQuestions(cards, glyphLabels, houses, signStyle)
+        .map(chartQuestion => [chartQuestion]) }
+    ];
+    return this._lessons;
+  }
+
+  chartQuestions(cards, glyphLabels, houses, signStyle) {
+    const astro = this.astro();
+    const { SIGNS, BODIES, ASPECTS } = astro;
+    const rosario = astro.cities.find(city => city.id === 'rosario-ar');
+    const chart = astro.chart({ ...rosario, y: 1992, m: 3, d: 14, hh: 8, mi: 30, system: 'placidus' });
+    const [sun, moon, venus] = ['sun', 'moon', 'venus'].map(id => BODIES.find(body => body.id === id));
+    const venusHouse = houses[chart.houseOfBody.venus - 1];
+    const sunMoon = chart.aspects.find(aspect => aspect.a === sun.id && aspect.b === moon.id);
+    const aspect = ASPECTS.find(option => option.id === sunMoon.type);
+    const orb = sunMoon.orb.toFixed(2).replace('.', ',');
+    const placement = (prompt, label, longitude, body) => {
+      const position = astro.fmt(longitude);
+      const sign = SIGNS[position.sign];
+      const card = cards[sign.id];
+      const display = body ? { kind: 'glyph', glyphLabel: glyphLabels[body.id], card } : { card };
+      const detail = label + ' está en ' + sign.name + ' a ' + position.short + '. '
+        + sign.name + ' es de ' + signStyle(sign) + ' y su carta es ' + card.name + '.';
+      return this.question(prompt, body ? body.glyph : 'ASC', sign, SIGNS, detail, display);
+    };
+
+    return [
+      placement('¿En qué signo está su Sol?', 'El Sol', chart.positions.sun.lon, sun),
+      placement('¿Y su Luna?', 'La Luna', chart.positions.moon.lon, moon),
+      placement('¿Qué signo asciende?', 'El ascendente', chart.angles.asc),
+      this.question('¿En qué casa está su Venus?', venus.glyph, venusHouse.number, houses.map(house => house.number),
+        'Venus está en la casa ' + venusHouse.number.name + ', la de ' + venusHouse.area.name
+        + '. Su arcano es ' + cards.venus.name + '.',
+        { kind: 'glyph', glyphLabel: glyphLabels[venus.id], card: cards.venus }),
+      this.question('¿Qué aspecto forman el Sol y la Luna?', sun.glyph + ' ' + moon.glyph, aspect, ASPECTS,
+        'El Sol y la Luna forman un ' + aspect.name.toLowerCase() + ', un aspecto ' + aspect.nature + ' de '
+        + aspect.angle + '°. El orbe es de ' + orb + '°.',
+        { kind: 'glyph', glyphLabel: glyphLabels[sun.id] + ' junto a una media luna' })
+    ];
+  }
+
+  mulberry32(seed) {
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  shuffle(items, random) {
+    const result = items.slice();
+    for (let index = result.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(random() * (index + 1));
+      [result[index], result[swap]] = [result[swap], result[index]];
+    }
+    return result;
+  }
+
+  questions(lesson) {
+    if (!this._questions) this._questions = new Map();
+    if (!this._questions.has(lesson)) {
+      const { pools } = this.lessonData()[lesson - 1];
+      const used = new Set();
+      const questions = Array.from({ length: 10 }, (_, index) => {
+        const pool = pools[index % pools.length];
+        const available = pool.filter(item => !used.has(item));
+        const random = this.mulberry32(lesson * 100 + index);
+        const bank = available.length ? available : pool;
+        const item = bank[Math.floor(random() * bank.length)];
+        used.add(item);
+        const distractors = item.choices.filter(option => option !== item.answer);
+        const choices = this.shuffle([item.answer, ...this.shuffle(distractors, random).slice(0, 3)], random);
+        return { ...item, choices, correct: choices.indexOf(item.answer) };
+      });
+      this._questions.set(lesson, questions);
+    }
+    return this._questions.get(lesson);
+  }
+
+  startLesson(lesson) {
+    this.setState({ lesson, q: 0, answers: [] });
+  }
+
+  pickAnswer(lesson, q, choice) {
+    const state = this.state;
+    if (lesson !== state.lesson || q !== state.q || state.answers[q] !== undefined) return;
+    const answers = [...state.answers, choice];
+    const done = answers.length === this.questions(lesson).length
+      ? { ...state.done, [lesson]: true }
+      : state.done;
+    this.setState({ answers, done });
+  }
+
+  renderVals() {
+    const { lesson, q, answers, done } = this.state;
+    const lessons = this.lessonData();
+    const questions = this.questions(lesson);
+    const item = questions[q];
+    const picked = answers[q];
+    const answered = picked !== undefined;
+    const lessonFinished = answers.length === questions.length;
+    const lastLesson = lesson === lessons.length;
+
+    const tint = '#2A1520';
+    const ink = '#F8E6EE';
+    const mustard = '#F2DC8F';
+    const pink = '#F1C6DA';
+    const coral = '#E5937F';
+    let correct = 0;
+    let streak = 0;
+
+    const stripes = questions.map((question, index) => {
+      if (answers[index] === undefined) {
+        return { fill: index === q ? mustard : 'rgba(248,230,238,.2)' };
+      }
+      const right = answers[index] === question.correct;
+      correct += Number(right);
+      streak = right ? streak + 1 : 0;
+      return { fill: right ? pink : coral };
+    });
+    const rail = lessons.map((entry, index) => {
+      const number = index + 1;
+      const current = number === lesson;
+      const complete = Boolean(done[number]);
+      return {
+        number, name: entry.name, complete,
+        aria: number + '. ' + entry.name + (complete ? ', completada' : ''),
+        pressed: String(current),
+        bg: current ? mustard : complete ? 'rgba(248,230,238,.3)' : 'transparent',
+        border: current ? mustard : complete ? 'transparent' : ink,
+        ink: current ? tint : ink,
+        pick: () => { if (number !== this.state.lesson) this.startLesson(number); }
+      };
+    });
+    const options = item.choices.map((option, index) => {
+      const right = answered && index === item.correct;
+      const wrong = answered && index === picked && !right;
+      const highlight = right || wrong;
+      const bg = right ? pink : wrong ? coral : 'transparent';
+      const aria = (option.aria || option.name)
+        + (right ? ', respuesta correcta' : wrong ? ', tu respuesta' : '');
+      return {
+        name: option.name, aria, bg,
+        border: highlight ? bg : ink,
+        ink: highlight ? tint : ink,
+        opacity: answered && !highlight ? .4 : 1,
+        cursor: answered ? 'default' : 'pointer',
+        textClass: item.glyphAnswers ? 'glyph' : '',
+        textSize: item.glyphAnswers ? '34px' : '18px',
+        hasMark: Boolean(option.mark),
+        mark: option.mark || '',
+        markColor: highlight ? tint : option.color || ink,
+        pick: () => this.pickAnswer(lesson, q, index)
+      };
+    });
+
+    const right = picked === item.correct;
+    const score = correct + ' de ' + questions.length;
+    return {
+      rail, stripes, options, answered, lessonFinished, lastLesson,
+      lessonInProgress: !lessonFinished,
+      waiting: !answered,
+      lessonName: lesson + '. ' + lessons[lesson - 1].name,
+      score: score + ' · racha ' + streak,
+      scoreDescription: 'Pregunta ' + (q + 1) + ' de ' + questions.length + '. ' + score
+        + ' aciertos. Racha de ' + streak + '.',
+      finalScore: lessonFinished ? score : '',
+      prompt: item.prompt,
+      stimulus: item.stimulus,
+      stimulusLabel: item.glyphLabel || '',
+      glyphStimulus: item.kind === 'glyph',
+      numberStimulus: item.kind === 'number',
+      wordStimulus: item.kind === 'word',
+      isChart: lastLesson,
+      verdict: right ? 'Bien' : 'No',
+      verdictColor: right ? pink : coral,
+      explanation: item.explanation,
+      card: item.card || {},
+      hasCard: Boolean(item.card),
+      cardColumn: item.card ? '42px' : '',
+      nextQuestion: () => {
+        const state = this.state;
+        if (state.lesson === lesson && state.q === q && state.answers[q] !== undefined && q + 1 < questions.length) {
+          this.setState({ q: q + 1 });
+        }
+      },
+      repeatLesson: () => {
+        if (lessonFinished && this.state.lesson === lesson) this.startLesson(lesson);
+      },
+      nextLesson: () => {
+        if (lessonFinished && !lastLesson && this.state.lesson === lesson) this.startLesson(lesson + 1);
+      },
+      nextLessonOpacity: lastLesson ? .5 : 1,
+      nextLessonCursor: lastLesson ? 'default' : 'pointer'
+    };
+  }
+}
+</script>
+</body>
+</html>
