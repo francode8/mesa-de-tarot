@@ -1,0 +1,209 @@
+{
+  "moon-moon": {
+    "conjuncion": {
+      "texto": [
+        "Cuando las Lunas de {1} y {2} coinciden, un estado de ánimo puede contagiarse enseguida. Cada Luna habla de cómo se busca consuelo y de lo que se aprendió en casa sobre el cuidado. Al coincidir esas respuestas instintivas, hay gestos que dan una sensación inmediata de pertenencia. La alegría que siente una persona puede cobrar fuerza en compañía, y con la inquietud puede pasar lo mismo.",
+        "En la convivencia pueden reconocer enseguida qué les da calma al final del día. Ante un problema familiar, esa sensibilidad compartida les permite darse apoyo pronto, aunque también pueden alimentar la preocupación sin darse cuenta. La familiaridad hace tentador dar por hecho que sienten lo mismo. Contarse qué les pasa y qué les vendría bien en ese momento les permite conservar la cercanía sin perder de vista lo que necesita cada quien."
+      ],
+      "pregunta": "¿Cómo se dan cuenta de que comparten un estado de ánimo y cuándo necesitan cuidados distintos?"
+    },
+    "armonia": {
+      "texto": [
+        "Hay descanso en compañía cuando la Luna de {1} y la Luna de {2} se apoyan. Cada Luna muestra qué rutinas y formas de cuidado ayudan a recuperar la calma. Aquí esas necesidades pueden ser distintas y encajar bien. Quien busca cercanía suele poder pedirla sin que eso quite a la otra persona el tiempo que necesita para descansar. Esa facilidad para acomodarse al ritmo de cada quien hace más llevaderos los cambios.",
+        "Se nota al ponerse de acuerdo sobre los horarios o al decidir cómo mantener el contacto en épocas de mucho trabajo. En un desacuerdo, pueden darse tiempo para procesar lo que pasó y volver a hablar sin que la pausa ponga en duda el afecto. Con el tiempo, pueden dar por hecho que ciertas costumbres siguen sirviendo. Decirse qué gesto les hizo bien y preguntar qué ha cambiado mantiene vivo ese cuidado."
+      ],
+      "pregunta": "¿Qué costumbre de la otra persona les da calma y cómo podrían hacerle espacio en una semana difícil?"
+    },
+    "tension": {
+      "texto": [
+        "Ante una discusión, la Luna de {1} y la Luna de {2} pueden pedir respuestas distintas. Cada Luna reúne hábitos emocionales y maneras de recuperar la seguridad. Cuando una persona busca silencio para calmarse y la otra necesita hablar para saber que el vínculo sigue bien, lo que alivia a una aumenta la inquietud de la otra. Así, una diferencia de ritmo acaba pareciendo una diferencia de cariño.",
+        "También se nota al decidir cuánto tiempo pasar en compañía o cómo repartirse el cuidado en la familia. Una costumbre que da tranquilidad a una persona puede resultar exigente para la otra. El roce ayuda a reconocer que cada quien aprendió a dar y pedir afecto de manera distinta. En las discusiones, acordar cuándo retomar el tema le pone un final claro a la pausa y da tiempo para pensar qué quiere decir cada quien."
+      ],
+      "pregunta": "¿Qué necesita cada quien durante una discusión para que una pausa se sienta como cuidado?"
+    }
+  },
+  "moon-mercury": {
+    "conjuncion": {
+      "texto": [
+        "A veces basta una palabra para que aparezca un recuerdo entero. La Luna natal de {1} coincide con el Mercurio de {2}, así que lo que {1} siente enseguida encuentra palabras en boca de {2}. La Luna guarda la memoria afectiva y responde al tono. Mercurio observa y relaciona detalles que por separado pueden pasar inadvertidos. De ahí la rapidez con que una frase de {2} puede cambiarle el ánimo a {1} o ayudarle a entender qué le pasa.",
+        "Al hablar de la familia o de una preocupación, {2} suele captar qué detalle tiene más peso para {1}. Esa misma rapidez puede hacer que {2} termine una historia que {1} aún quiere seguir contando. En una discusión, a {2} le puede sorprender la huella que deja un comentario que hizo de pasada. Les sirve preguntar si entendieron bien y dejar que cada quien encuentre sus propias palabras."
+      ],
+      "pregunta": "¿Cuándo les alivia que la otra persona ponga algo en palabras y cuándo prefieren encontrar su propia manera de contarlo?"
+    },
+    "armonia": {
+      "texto": [
+        "El Mercurio de {2} da cauce a lo que necesita expresar la Luna en la carta de {1}. La Luna busca confianza para hablar de lo que siente y guarda memoria de cómo se vivieron las cosas. Mercurio aporta curiosidad, preguntas y facilidad para ordenar ideas. {2} puede ayudar a que {1} explique una necesidad sin apresurarse, y {1} ayuda a {2} a entender por qué una frase o una costumbre puede tener tanto peso.",
+        "Al repartir responsabilidades o decidir cuánto tiempo pasar en compañía, {1} suele notar dónde hay cansancio o preocupación y {2} puede hacer preguntas que ayuden a ajustar el acuerdo. También les resulta más fácil retomar una conversación pendiente porque encuentran maneras de preguntar sin acorralar. El riesgo está en confundir la facilidad para hablar con haber resuelto el asunto. Vale la pena volver a lo acordado y comprobar cómo le funciona a cada quien."
+      ],
+      "pregunta": "¿Qué necesidad les resulta más fácil explicar en compañía y en qué acuerdo podría reflejarse?"
+    },
+    "tension": {
+      "texto": [
+        "Lo que para una persona es una aclaración puede sonar a reproche para la otra. La Luna de {1}, que responde al tono y busca señales de confianza, puede chocar con el Mercurio de {2}, que quiere entender los hechos y precisar lo que se dijo. {1} puede oír distancia en una pregunta que para {2} era una forma de acercarse. A su vez, {2} puede sentir que se le atribuye una intención que nunca tuvo.",
+        "Esto se nota en los mensajes breves y al recordar una discusión. Mientras {2} intenta reconstruir lo que pasó, {1} puede seguir pendiente de cómo se sintió y dejar de explicar qué necesita. Cuando logran escucharse, la conversación aclara tanto el efecto de las palabras como el asunto que quieren resolver. Ayuda reconocer primero qué dolió y dar después espacio para aclarar qué quiso decir cada quien."
+      ],
+      "pregunta": "¿Cómo pueden reconocer lo que sintió cada quien y aclarar qué quiso decir?"
+    }
+  },
+  "moon-venus": {
+    "conjuncion": {
+      "texto": [
+        "El gusto de una persona puede volverse pronto una costumbre querida para la otra. Cuando la Luna de {1} coincide con la Venus de {2}, la necesidad de cobijo de {1} y el placer que {2} encuentra en dar y recibir afecto se intensifican en los mismos gestos. La Luna reconoce como familiar lo que Venus ofrece con gusto. De ahí que una atención pequeña pueda pesar más que una larga declaración de cariño.",
+        "La cercanía se nota en el día a día y en el alivio de volver a verse. A {1} le da seguridad la manera en que {2} muestra afecto, y a {2} le resulta grato que ese cariño tenga un lugar en la vida diaria de {1}. Si cambian los horarios o hay menos contacto, la falta de un gesto habitual puede sentirse como distancia. Decirse qué les hace sentir cariño permite conservar la cercanía mientras cambian las costumbres."
+      ],
+      "pregunta": "¿Qué gesto les hace sentir cariño y de qué otra manera podrían expresarlo cuando cambien sus rutinas?"
+    },
+    "armonia": {
+      "texto": [
+        "La Venus de {2} expresa cariño a través del disfrute y la consideración. Ese modo de acercarse se entiende bien con la Luna natal de {1}, que busca confianza y atiende a los ritmos cotidianos. {2} aporta maneras de hacer agradable un encuentro, y {1} aporta el sosiego que permite disfrutarlo. Lo que a una persona le da gusto suele dejar espacio para lo que la otra necesita.",
+        "Al decidir cuándo verse o qué gastos valen la pena, a {2} le resulta natural incluir las preferencias de {1}, y {1} puede mostrar afecto dando a {2} espacio para elegir. Esa soltura también suaviza el trato cuando hay desacuerdos. A veces se cede por amabilidad y la preferencia de una persona termina imponiéndose por costumbre. Decir qué disfruta cada quien, incluso en las decisiones pequeñas, mantiene el gusto de compartir."
+      ],
+      "pregunta": "¿En qué decisiones cotidianas les gustaría que cada quien dijera con más libertad lo que disfruta?"
+    },
+    "tension": {
+      "texto": [
+        "La Luna de {1} y la Venus de {2} pueden buscar cercanía de formas que se estorban. La Luna pide la clase de cuidado que devuelve la calma y deja espacio para mostrar lo que se siente. Venus expresa cariño a través del disfrute, de un gesto amable o del esfuerzo por llevarse bien. {1} puede tomar una atención de {2} como un intento de cambiar de tema, mientras que {2} puede sentir que su manera de mostrar afecto pasa inadvertida.",
+        "Después de una discusión o durante una época de estrés, a {1} puede aliviarle hablar de lo que pasó y a {2} recuperar el buen trato compartiendo algo agradable. Si la diferencia se repite, {2} puede perder las ganas de proponer y {1} dejar de pedir compañía. La sensibilidad de {1} ayuda a reconocer lo pendiente y la cordialidad de {2} facilita el acercamiento. Conviene preguntar qué clase de compañía hace falta en ese momento."
+      ],
+      "pregunta": "¿Cómo pueden averiguar qué clase de compañía les sirve cuando una muestra de cariño llega a destiempo?"
+    }
+  },
+  "moon-mars": {
+    "conjuncion": {
+      "texto": [
+        "Una emoción puede convertirse en acción en cuestión de segundos cuando la Luna de {1} coincide con el Marte de {2}. La Luna reacciona por instinto y señala qué necesita cuidado. Marte toma la iniciativa, defiende y pone límites. La preocupación de {1} le da a {2} una razón para intervenir, y la reacción de {2} puede intensificar lo que {1} ya venía sintiendo. Esa rapidez puede dar valor o avivar un enojo.",
+        "En un desacuerdo familiar o ante una urgencia, a {1} puede darle alivio que {2} esté tan cerca de lo que pasa y tenga ganas de hacer algo. A {2} le puede salir defender a {1} incluso antes de entender qué necesita. Si hay atracción, esa intensidad también puede avivar el deseo. Preguntar qué ayuda hace falta y quién quiere tomar la iniciativa evita que proteger se convierta en decidir por alguien."
+      ],
+      "pregunta": "¿Cómo saben cuándo intervenir en defensa de la otra persona y cuándo darle espacio para que responda?"
+    },
+    "armonia": {
+      "texto": [
+        "En la carta de {1}, la Luna muestra qué le da seguridad y cuándo necesita bajar el ritmo. El Marte de {2}, que habla del deseo y de la iniciativa, le ofrece una salida práctica a lo que siente. A {2} le resulta más fácil saber dónde vale la pena actuar, y {1} puede recuperar el ánimo cuando una preocupación encuentra una respuesta concreta. El impulso y el cuidado se sostienen mutuamente.",
+        "Al repartir tareas o sacar adelante un proyecto, {1} suele detectar cuándo alguien necesita una pausa y {2} puede tomar la iniciativa para ajustar el reparto. También hay margen para decir lo que apetece y disfrutar de una propuesta sin sentirse bajo presión. Lo fácil es que {1} termine siempre pendiente de cómo se sienten y {2} a cargo de actuar. Alternar quién pide un cambio y quién lo pone en marcha reparte ese trabajo."
+      ],
+      "pregunta": "¿Cuándo les ayuda pasar de una preocupación a la acción y cómo deciden qué esfuerzo puede asumir cada quien?"
+    },
+    "tension": {
+      "texto": [
+        "Con prisa, un cambio de tono puede pesar más que el asunto en discusión. El Marte de {2} se orienta a la acción y afirma lo que quiere, mientras que la Luna natal de {1} registra primero el clima emocional y busca seguridad. {1} puede oír un reproche donde {2} intenta resolver algo. Y cuando {1} se toma tiempo para responder, {2} puede leer esa pausa como resistencia y aumentar la presión.",
+        "El roce aparece al tomar decisiones con poco tiempo o al coordinar tareas cuando ya hay cansancio. En la intimidad, también puede haber diferencias entre las ganas de acercarse y el momento en que ese acercamiento se siente bien. Esta fricción puede ayudarles a decir con franqueza qué quieren y qué les molesta. Cuando sube el tono, conviene hacer una pausa y retomar con una petición concreta que deje margen para responder."
+      ],
+      "pregunta": "¿Cómo pueden expresar la urgencia o pedir tiempo sin que la conversación se convierta en un forcejeo?"
+    }
+  },
+  "moon-jupiter": {
+    "conjuncion": {
+      "texto": [
+        "El Júpiter de {2} amplifica lo que mueve a la Luna de {1}. Al coincidir en el mismo punto, el impulso de Júpiter por abrir posibilidades se funde con la necesidad lunar de cuidar y sentir que se pertenece. Para {1}, recibir el aliento de {2} puede volver más fácil pedir apoyo o mostrar alegría. A {2}, la confianza de {1} le da ganas de ofrecer más. La generosidad se contagia y también pueden crecer las expectativas de cuánto debe dar cada quien.",
+        "Esa disposición a dar puede hacer más llevadero el cuidado en la familia o sumar apoyos a un proyecto. A la hora de decidir cuánto tiempo o dinero dedicarle, el entusiasmo puede llevarles a prometer demasiado. {1} puede tomar esa promesa como señal de cercanía, mientras que {2} la hace al calor del momento y después descubre un límite. Decir desde el principio cuánto pueden ofrecer ayuda a que la confianza se sostenga con hechos."
+      ],
+      "pregunta": "¿Cómo saben cuándo una muestra de generosidad empieza a convertirse en un compromiso difícil de sostener?"
+    },
+    "armonia": {
+      "texto": [
+        "Aprender algo nuevo puede resultar más fácil cuando hay una presencia familiar cerca. El Júpiter de {2} anima a la Luna natal de {1} a explorar con confianza. Júpiter aporta curiosidad y perspectiva, mientras que la Luna reconoce qué costumbres dan seguridad y cuándo hace falta descansar. El aliento de {2} le da a {1} margen para probar cambios, y la atención de {1} al ritmo cotidiano hace que las ideas de {2} tengan sitio en la vida que ya comparten.",
+        "En los cambios de rutina y en las decisiones sobre el futuro, {2} suele ver alternativas que le quitan peso a la incertidumbre. {1} reconoce qué condiciones permitirían probarlas con calma. Como hablar de posibilidades resulta agradable, algunas pueden quedarse en conversación. Les ayuda elegir un cambio que de verdad les interese y reservar tiempo para hablar de cómo les está sentando."
+      ],
+      "pregunta": "¿Qué cambio les gustaría probar y qué hábito les daría confianza mientras se acostumbran?"
+    },
+    "tension": {
+      "texto": [
+        "El intento de levantar el ánimo puede dejar poco espacio para el desahogo. El Júpiter de {2} busca posibilidades donde la Luna de {1} todavía registra el golpe emocional. Júpiter tiende a buscarle un sentido más amplio a lo sucedido, mientras que la Luna necesita tiempo para asimilar lo que sintió. {1} puede encontrar alivio en la perspectiva de {2} cuando ya tiene espacio para escucharla. A su vez, {2} puede aprender a tomar en serio señales de malestar que el entusiasmo pasa por alto.",
+        "Después de un desacuerdo o de un cambio de planes, {1} puede necesitar hablar de lo que le dolió y {2} preferir pensar en lo que aún pueden hacer. A {1} tanta prisa por buscar salidas puede parecerle indiferencia, y a {2} una pausa puede parecerle falta de esperanza. Preguntar si hace falta escucha o ayuda para decidir permite que cada forma de responder tenga su momento."
+      ],
+      "pregunta": "¿Cómo distinguen el momento de escuchar una decepción del momento de pensar en lo que viene?"
+    }
+  },
+  "moon-saturn": {
+    "conjuncion": {
+      "texto": [
+        "Un compromiso cotidiano puede volverse una forma intensa de expresar afecto. En el mismo punto coinciden el Saturno de {2}, con su sentido del deber y de los límites, y la Luna natal de {1}, que busca protección, cercanía y continuidad. Cuando {2} se hace cargo de algo y cumple, {1} siente que tiene dónde apoyarse. Saber cuánto significa su presencia puede animar a {2} a sostener el acuerdo y también despertar el temor de que cualquier cambio ponga en duda su cariño.",
+        "En el cuidado familiar, la convivencia o el trabajo compartido, la regularidad da confianza. Con el tiempo, {1} puede empezar a medir el afecto por las obligaciones que {2} asume, y {2} seguir cumpliendo aunque le falten ganas o tiempo. Mantener el contacto fuera de las tareas que comparten les ayuda a sentir el cariño por otras vías y hace más fácil decir qué compromiso les pesa."
+      ],
+      "pregunta": "¿Qué compromiso les transmite afecto y cómo podrían hablar de él cuando necesiten cambiarlo?"
+    },
+    "armonia": {
+      "texto": [
+        "Un acuerdo que se cumple da tranquilidad. La Luna de {1} aporta atención al ambiente emocional y el Saturno de {2} ayuda a sostener en el tiempo las costumbres que les hacen bien. {1} nota cuándo el cansancio o la incertidumbre empiezan a pesar, y {2} puede proponer horarios, límites o compromisos que den estabilidad. La sensibilidad de {1} ayuda a que esos acuerdos respondan a necesidades reales, y la constancia de {2} da confianza para expresar lo que hace falta.",
+        "Al repartir responsabilidades de la casa o poner límites al trabajo compartido, les suele resultar posible cuidar el descanso a la vez que cumplen lo acordado. Esa facilidad para organizarse también puede acabar llenando cada rato disponible con una obligación. Pueden usar la misma constancia para proteger el tiempo libre y dejar margen para decidir en el momento qué les haría bien."
+      ],
+      "pregunta": "¿Qué acuerdo les permite descansar y qué tiempo les gustaría dejar libre de compromisos?"
+    },
+    "tension": {
+      "texto": [
+        "Pedir una excepción puede dar más pudor del que parece. El Saturno de {2} busca un criterio que se sostenga y la Luna de {1} registra lo que hace falta para sentir alivio en el momento. La necesidad lunar de encontrar apoyo tropieza con la preocupación de Saturno por el esfuerzo y las consecuencias de asumir más. Esta fricción señala tanto los límites que hacen viable el cuidado como las necesidades que un acuerdo demasiado rígido puede dejar fuera.",
+        "Al distribuir tareas o discutir por falta de tiempo, a {1} puede costarle pedir ayuda por temor a un reproche. {2} puede oír una petición de cercanía como una obligación sin límite y refugiarse en lo acordado. Ayuda que {1} diga qué apoyo necesita y que {2} conteste qué puede ofrecer y cuándo. Acordar de antemano cómo revisar un reparto ante un imprevisto evita que cada petición vuelva a poner a prueba el compromiso."
+      ],
+      "pregunta": "¿Qué margen quisieran dejar en sus acuerdos para pedir ayuda sin tener que demostrar que la necesitan?"
+    }
+  },
+  "moon-uranus": {
+    "conjuncion": {
+      "texto": [
+        "Cuando coinciden el Urano de {2} y la Luna natal de {1}, la necesidad de cobijo de {1} se mezcla con el impulso de {2} de probar algo distinto. La Luna busca seguridad en lo familiar y Urano despierta ganas de cambiar lo que se ha vuelto automático. En este contacto, la cercanía puede animar a {2} a romper con una costumbre, y la iniciativa de {2} despierta en {1} emociones que llevan tiempo sin expresarse.",
+        "Un cambio en la convivencia o en la forma de mantenerse en contacto puede renovar las ganas de compartir. A {1} le puede entusiasmar descubrir que hay más de una manera de sentirse en casa, aunque un cambio repentino también cause sobresalto. Para {2}, abrir espacio a lo inesperado es una forma de mantener vivo el vínculo. Les sirve probar cambios reversibles y hablar de qué hábitos les dan tranquilidad antes de decidir cuáles quieren cambiar."
+      ],
+      "pregunta": "¿Qué les gustaría cambiar en su manera de estar cerca y qué costumbres les dan tranquilidad?"
+    },
+    "armonia": {
+      "texto": [
+        "El Urano de {2} le abre opciones a la Luna de {1}. Urano busca libertad para cambiar las reglas, mientras que la Luna reconoce qué gestos y hábitos hacen que un vínculo se sienta acogedor. La confianza de {1} facilita que {2} proponga cambios, y esas propuestas le dan a {1} más de una manera de cuidar lo que le importa. Así pueden encontrar formas de darse apoyo que se ajusten a cómo vive cada quien.",
+        "Al organizar horarios o repartirse responsabilidades, {2} suele ver alternativas donde {1} reconoce lo que vale la pena conservar. Un acuerdo flexible permite que cada quien tenga su espacio y siga contando con apoyo. Como adaptarse suele resultar fácil, pueden pasar por alto el esfuerzo que hace una persona para que funcione. Al hablar de un cambio, conviene que cada quien diga qué libertad gana y qué parte del cuidado puede sostener."
+      ],
+      "pregunta": "¿Qué costumbre les gustaría conservar y qué ajuste les permitiría sostenerla con más libertad?"
+    },
+    "tension": {
+      "texto": [
+        "El silencio después de un cambio de planes puede pesar más que el cambio mismo. La Luna de {1} se orienta por señales de continuidad y puede inquietarse ante el Urano de {2}, que necesita margen para actuar por su cuenta. La independencia de {2} puede resultarle estimulante a {1}, aunque en momentos delicados esa misma libertad se viva como falta de respaldo. A {2}, las preguntas de {1} pueden sonarle a un intento de decidir cuánto espacio puede tener.",
+        "La fricción se nota en los horarios, en la frecuencia del contacto y en lo que cada quien espera cuando pide apoyo. Ante un cambio sin aviso, {1} puede pedir más confirmaciones, y {2} puede tomar distancia al sentir que tiene que explicar cada decisión. Esa diferencia les permite descubrir dónde necesitan certeza y dónde les conviene más libertad. Ayuda acordar qué cambios requieren aviso y qué decisiones puede tomar cada quien por su cuenta."
+      ],
+      "pregunta": "¿Qué compromisos necesitan aviso previo si cambian y en cuáles se pueden dar más margen?"
+    }
+  },
+  "moon-neptune": {
+    "conjuncion": {
+      "texto": [
+        "Cuesta separar lo que siente cada quien cuando la Luna de {1} coincide con el Neptuno de {2}. La Luna aporta memoria afectiva y necesidad de amparo. Neptuno acentúa la intuición y la imaginación, de modo que un gesto puede despertar en {1} sentimientos ligados a su historia y hacer que {2} crea saber lo que ocurre sin que nadie lo haya dicho. Esa mezcla puede darles una sensación intensa de cercanía y hacer que una impresión parezca una certeza compartida.",
+        "En una conversación difícil, {1} puede sentir alivio al recibir comprensión sin tener que explicar todo, y {2} puede percibir un malestar antes de que se hable de él. En la convivencia o al retomar el contacto, esa receptividad puede llevar a cualquiera a tomar como propio un ánimo ajeno. Comprobar la intuición con una pregunta les permite aprovechar esa sensibilidad y dejar que cada quien cuente qué siente o qué necesita."
+      ],
+      "pregunta": "¿Cuándo les ayuda captar algo sin palabras y cómo pueden comprobar lo que entendieron?"
+    },
+    "armonia": {
+      "texto": [
+        "Un recuerdo puede encontrar una forma nueva de contarse. La Luna natal de {1} guarda la huella de lo vivido y el Neptuno de {2} aporta la imaginación que permite acercarse a una experiencia ajena. Cuando se apoyan, ese recuerdo puede despertar compasión donde antes había vergüenza. A {1} le resulta más fácil aceptar una emoción que le costaba reconocer. La confianza de {1} anima a {2} a mostrar también su propia sensibilidad.",
+        "Ante un duelo familiar o al hablar de un distanciamiento, pueden darse compañía sin exigir que el malestar se resuelva enseguida. {2} puede ayudar a {1} a mirar con más ternura una reacción que hasta entonces le pesaba. La facilidad para comprender también puede llevar a pasar por alto una molestia. Pueden dar espacio a lo que sintió cada quien y hablar con claridad de lo que haría falta reparar."
+      ],
+      "pregunta": "¿En qué conversación pendiente les ayudaría escuchar con más ternura lo que sintió cada quien?"
+    },
+    "tension": {
+      "texto": [
+        "Una promesa hecha para aliviar un mal momento puede pesar más de lo previsto. La Luna de {1} busca cuidado que se pueda reconocer en hechos y el Neptuno de {2} tiende a imaginar cómo podrían mejorar las cosas. A {1} puede conmoverle esa esperanza, hasta que descubre que estaba contando con un respaldo que {2} ofreció sin pensar qué le exigiría cumplirlo. A {2} puede costarle reconocer el límite de lo que puede hacer cuando le afecta de cerca el dolor de {1}.",
+        "Al hablar de un problema familiar o repartirse responsabilidades, {1} puede dar por acordada una ayuda que {2} mencionó con la intención de dar ánimo. El desencuentro puede dejar decepción en {1} y culpa en {2}, y volver más difícil pedir apoyo la próxima vez. La sensibilidad del contacto sirve para acompañar momentos que no tienen remedio inmediato. Les ayuda preguntar qué tipo de apoyo se necesita y confirmar qué disponibilidad hay antes de asumir un compromiso."
+      ],
+      "pregunta": "¿Cómo pueden darse ánimo en un momento difícil y quedar de acuerdo en qué ayuda cabe esperar?"
+    }
+  },
+  "moon-pluto": {
+    "conjuncion": {
+      "texto": [
+        "Cuando la Luna de {1} coincide con el Plutón de {2}, una confidencia puede cobrar mucho peso. La Luna reúne recuerdos, afectos y necesidades de cuidado. Plutón concentra la atención en lo que cuesta admitir y en el poder que adquiere quien lo sabe. A {1} puede darle alivio que {2} se interese por una parte de su historia que rara vez comparte. A {2} le puede conmover esa confianza y querer saber más de lo que {1} desea contar.",
+        "En las conversaciones sobre la familia o en la intimidad pueden salir a la luz temores que antes era más fácil guardar. Darles espacio puede estrechar el vínculo. También puede hacer que una pregunta pese más de lo que {2} imagina o que a {1} le cueste poner un límite por temor a perder esa cercanía. Acordar qué queda en privado y dejar que cada quien decida hasta dónde hablar hace más fácil sostener la confianza."
+      ],
+      "pregunta": "¿Cómo les gustaría pedir permiso para seguir hablando cuando una confidencia abre un tema delicado?"
+    },
+    "armonia": {
+      "texto": [
+        "Un hábito de cuidado puede cambiar sin que se pierda la cercanía cuando se apoyan la Luna de {1} y el Plutón de {2}. La Luna muestra qué costumbres le dan seguridad a {1}. Plutón ayuda a reconocer cuándo esas costumbres siguen en pie por miedo, culpa o lealtad a una historia familiar. El cuidado de {1} también le permite a {2} mirar asuntos delicados sin sentir que urge resolverlos de una vez.",
+        "Al repartir responsabilidades en la familia o atravesar una crisis, {2} puede ayudar a reconocer una carga que {1} asumía por costumbre. {1} suele saber qué parte de esa costumbre todavía vale la pena conservar. Así pueden cambiar un acuerdo sin que el cambio se viva como abandono. Aun con confianza, revisar cada gesto en busca de un motivo oculto puede cansar. Dejar que quien lleva la carga decida qué quiere cambiar vuelve esa ayuda más respetuosa."
+      ],
+      "pregunta": "¿Qué forma de cuidarse les gustaría cambiar sin perder lo que esa costumbre significa para ustedes?"
+    },
+    "tension": {
+      "texto": [
+        "La necesidad de cercanía puede convertirse en un pulso cuando chocan la Luna de {1} y el Plutón de {2}. La Luna busca la seguridad de poder contar cómo se siente sin medir cada palabra. Plutón presta atención a lo que se calla y a quién tiene el control. A {1} tanta insistencia puede darle ganas de callar, precisamente cuando {2} toma ese silencio como señal de que queda algo por saber.",
+        "En una discusión sobre el dinero compartido o la privacidad, la preocupación de {2} puede convertirse en preguntas que a {1} le suenan a vigilancia. El roce puede servir para hablar de temores y acuerdos que hasta entonces quedaban implícitos. Ayuda que {2} diga qué le preocupa y pida un acuerdo concreto, y que {1} pueda poner un límite a lo que comparte. La confianza también depende de que ese límite se respete después de la conversación."
+      ],
+      "pregunta": "¿Cómo pueden pedir tranquilidad sobre un asunto sin convertir la privacidad de la otra persona en una prueba de confianza?"
+    }
+  }
+}

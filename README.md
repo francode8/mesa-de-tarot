@@ -29,6 +29,8 @@ Las pantallas de astrología se escriben en `astro-src/boards` y se generan con 
 
 Los significados largos de las cartas se escriben en `detalle-src/*.json`, un archivo por grupo de cartas. `node detalle-src/check.js detalle-src/<archivo>.json` revisa la extensión y el estilo de un archivo, y `node detalle-src/build.js` los junta en `js/data-detalle.js`. Las pautas de redacción están en `detalle-src/ENCARGO.md` y `detalle-src/REVISION.md`.
 
+Las lecturas de Vínculos (aspectos entre dos personas, planetas por signo y por casa, y la carta compuesta) se escriben en `vinculos-src/*.json`, un archivo por lote. `node vinculos-src/check.js vinculos-src/<lote>.json` revisa la extensión y el estilo de un lote, y `node vinculos-src/build.js` los junta en `js/data-vinculos.js`. Las pautas de redacción están en `vinculos-src/ENCARGO.md`.
+
 ## Créditos
 
 - Cartas: mazo Rider-Waite-Smith de 1909, ilustrado por Pamela Colman Smith. Escaneos de dominio público de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)).

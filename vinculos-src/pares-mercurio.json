@@ -1,0 +1,186 @@
+{
+  "mercury-mercury": {
+    "conjuncion": {
+      "texto": [
+        "A veces basta media frase. El Mercurio de {1} y el Mercurio de {2} se encuentran en el mismo punto, de modo que la manera de hilvanar ideas, encontrar palabras y hacer preguntas de cada quien activa enseguida la de la otra persona. Una observación puede abrir una conversación que les cuesta interrumpir. Con la misma rapidez con que se entienden, también pueden dar por sabidas cosas que siguen abiertas.",
+        "En los mensajes aparece un humor que se entiende con pocas palabras. Al tomar decisiones, el hábito de completar lo que la otra persona está diciendo puede hacer que pasen por alto una duda que nadie llegó a nombrar. También es fácil que una discusión se acelere si cada respuesta suma objeciones antes de aclarar la anterior. Cuando haya algo que decidir, les sirve cerrar el intercambio con una frase completa sobre lo que acordaron y lo que queda pendiente."
+      ],
+      "pregunta": "¿Qué les gusta entender con pocas palabras y qué acuerdos prefieren explicar hasta el final?"
+    },
+    "armonia": {
+      "texto": [
+        "Pensar en voz alta resulta fácil cuando el Mercurio de {1} y el Mercurio de {2} se apoyan. Cada Mercurio muestra cómo una persona recoge información, ordena lo que sabe y pone en palabras lo que todavía está tratando de entender. Una pregunta a tiempo puede aclarar algo que llevaba días dando vueltas. Hay margen para cambiar de parecer sin que de ahí salga una discusión sobre quién tenía razón.",
+        "Al revisar un plan o preparar una conversación delicada, la forma de preguntar de cada quien ayuda a la otra persona a encontrar palabras más precisas. En un desacuerdo pueden considerar una interpretación nueva sin sentir que tienen que defender la primera. A veces, la facilidad para intercambiar ideas hace que sigan buscando soluciones cuando lo que una persona necesita es que la escuchen. Les sirve decir qué clase de ayuda buscan antes de empezar."
+      ],
+      "pregunta": "¿Qué clase de escucha ayuda a cada quien a ordenar una idea que aún está tomando forma?"
+    },
+    "tension": {
+      "texto": [
+        "Una misma frase puede llevar la conversación por caminos distintos. Las posiciones de Mercurio en las cartas de {1} y {2} ponen en fricción dos formas de procesar lo que oyen y comunicar lo que saben. Una persona puede necesitar conocer la conclusión primero y la otra, reconstruir qué pasó. Lo que para una es un detalle puede ser la clave para que la otra entienda el asunto. Esa diferencia revela huecos que cada quien pasaría por alto por su cuenta.",
+        "En los mensajes, una sugerencia puede leerse como un acuerdo. Al discutir una decisión, pedir más contexto puede sonar a evasiva para quien ya quiere resolverla, mientras que ir directo al punto puede parecer un salto a quien aún tiene preguntas. El malentendido pesa más cuando se convierte en un juicio sobre si la otra persona prestó atención o si le importa el asunto. Les ayuda resumir lo que entendieron y preguntar qué información le falta a cada quien antes de sacar conclusiones."
+      ],
+      "pregunta": "¿En qué conversación reciente entendieron cosas distintas y qué información le faltó a cada quien?"
+    }
+  },
+  "mercury-venus": {
+    "conjuncion": {
+      "texto": [
+        "Mercurio ocupa en la carta de {1} el mismo punto que la Venus de {2}, y conversar puede volverse una forma de dar afecto. Mercurio pone palabras a la experiencia y Venus señala lo que da placer, merece cuidado o tiene valor. A {1} le sale nombrar detalles que tienen un encanto especial para {2}, y lo que {2} disfruta influye en el tono y los temas que {1} elige.",
+        "En los mensajes, {2} puede sentir que sus gustos cuentan cuando {1} los recuerda y los nombra. En los reencuentros, el humor y las muestras de aprecio pueden devolverles la cercanía con facilidad. Como el tono de una frase pesa mucho en este contacto, {2} puede suavizar una diferencia por consideración y {1} tomar esa delicadeza como señal de que coinciden. La confianza crece cuando en ese lenguaje compartido también caben las peticiones directas y el desacuerdo."
+      ],
+      "pregunta": "¿Qué palabras les hacen sentir aprecio y qué les cuesta decir cuando quieren conservar la cercanía?"
+    },
+    "armonia": {
+      "texto": [
+        "Da gusto elegir algo en compañía cuando el Mercurio de {1} y la Venus de {2} se apoyan. Mercurio distingue opciones y explica sus consecuencias. Venus da peso al gusto y a lo que cada quien considera valioso. {1} ayuda a ordenar lo posible y {2} aporta un criterio para elegir entre alternativas igualmente razonables. Así, las preferencias de cada persona encuentran lugar en la decisión sin que haga falta defenderlas.",
+        "Al organizar el tiempo o decidir un gasto común, {1} puede aclarar qué implica cada opción y {2} señalar qué vale la pena cuidar al hacer ajustes. También les resulta más fácil negociar cambios sin perder la cordialidad. El punto débil aparece cuando confunden una conversación agradable con un acuerdo que de verdad les sirve. Al cerrar una decisión, ayuda que cada quien nombre qué le gusta de ella y qué concesión le pesa."
+      ],
+      "pregunta": "¿Qué les gustaría que pesara más en sus decisiones compartidas y cómo podrían darle lugar?"
+    },
+    "tension": {
+      "texto": [
+        "Una observación hecha con ánimo de aclarar algo puede sentirse como una falta de tacto cuando entran en fricción el Mercurio de {1} y la Venus de {2}. Mercurio distingue y compara para entender algo con precisión. Venus percibe cuánto aprecio hay en el trato y qué valor tiene una elección, incluso cuando cuesta explicarlo. Cuando {1} insiste en discutir las razones de una elección, {2} puede sentir que está en cuestión su manera de querer o de disfrutar.",
+        "Al hablar de gastos o de planes, {1} puede pedir razones para entender qué hace valiosa una opción, mientras {2} siente que tiene que defender sus gustos. En una discusión, la reserva de {2} para cuidar el trato puede dejar a {1} sin saber qué molestó. Esa fricción les permite afinar cómo dicen lo difícil. Antes de dar una opinión, ayuda preguntar qué respuesta se espera y reconocer la intención que hubo detrás de la elección."
+      ],
+      "pregunta": "¿Cómo les gustaría recibir un comentario crítico sobre algo que eligieron o hicieron con especial cuidado?"
+    }
+  },
+  "mercury-mars": {
+    "conjuncion": {
+      "texto": [
+        "Basta una frase para que algo se ponga en marcha cuando coinciden el Mercurio de {1} y el Marte de {2}. Mercurio observa, pregunta y encuentra palabras para una posibilidad. Marte representa el impulso de actuar y afirmarse. Con los planetas en el mismo punto, una idea de {1} despierta enseguida las ganas de intervenir de {2}, y esa reacción puede llevar a {1} a pensar más rápido o a hablar con más vehemencia.",
+        "Al organizar un proyecto, esa rapidez les ayuda a salir de la indecisión. En los gastos o el reparto de tareas, {2} puede actuar antes de que {1} haya terminado de pensar qué implica la propuesta. En una discusión, una objeción puede provocar una respuesta tan inmediata que queda poco espacio para precisar lo que se quiso decir. Les ayuda distinguir en voz alta entre una ocurrencia, una propuesta y una decisión antes de comprometer tiempo o dinero."
+      ],
+      "pregunta": "¿Cómo se avisan de que una idea todavía necesita conversación antes de ponerla en práctica?"
+    },
+    "armonia": {
+      "texto": [
+        "En la carta de {1}, Mercurio aporta la capacidad de encontrar alternativas a medida que cambian las circunstancias. Con el apoyo del Marte de {2}, que da iniciativa y decisión, esas opciones se pueden probar sobre la marcha. A {1} le sale ajustar lo que propone a partir de lo que {2} descubre al actuar. El contacto favorece ese intercambio continuo entre la observación y la práctica.",
+        "Cuando cambian los plazos de un proyecto, {1} puede aclarar qué sigue pendiente y {2} tomar la iniciativa para resolver lo urgente. En las responsabilidades cotidianas, lo que {2} aprende al actuar puede ayudar a {1} a explicar mejor cómo repartirse el trabajo. La coordinación se resiente cuando se espera siempre que una persona piense y la otra ejecute. Les sirve turnarse al proponer el siguiente paso y confirmar quién puede asumirlo."
+      ],
+      "pregunta": "¿Qué les ayuda a decidir con rapidez y cómo pueden compartir la iniciativa cuando hay presión?"
+    },
+    "tension": {
+      "texto": [
+        "El Mercurio de {1} puede poner en duda el modo en que el Marte de {2} quiere actuar. Mercurio necesita preguntar y comparar antes de decidir. Marte empuja a tomar posición y responder a lo que ocurre. {2} puede oír un desafío en una pregunta, y {1} puede percibir una orden donde {2} buscaba resolver algo sobre la marcha. En ese roce, las preguntas de {1} pueden advertir de un paso en falso y el empuje de {2} puede poner fin a una discusión circular.",
+        "Al repartir responsabilidades o responder a un imprevisto, la urgencia de {2} puede cortar una explicación que {1} aún necesita completar. En los mensajes, una respuesta breve puede reabrir el desacuerdo cuando queda sin aclarar si están revisando lo ocurrido o decidiendo qué hacer ahora. Ponerle nombre a esa diferencia les ayuda a bajar el tono. Cuando haga falta una pausa, conviene acordar cuándo retomar el tema y volver con una pregunta concreta."
+      ],
+      "pregunta": "¿Cómo pueden darse tiempo para escuchar una pregunta cuando sienten presión por tomar una decisión?"
+    }
+  },
+  "mercury-jupiter": {
+    "conjuncion": {
+      "texto": [
+        "Una pregunta pequeña puede abrir una conversación enorme. Cuando el Mercurio de {1} coincide con el Júpiter de {2}, la curiosidad por saber cómo funcionan las cosas se une a las ganas de encontrarles un sentido más amplio. Una pregunta de {1} puede llevar a {2} a relacionar el tema con una creencia que da sentido a sus decisiones. El entusiasmo de {2} le da a {1} ganas de seguir preguntando, y un tema que parecía menor puede cambiar lo que las dos personas quieren explorar.",
+        "Al hablar del futuro o de lo que quieren aprender, es fácil contagiarse las ganas. {1} puede pasar de hacer preguntas a hablar como si ya hubiera una decisión, y {2}, de imaginar posibilidades a ofrecer más tiempo o apoyo del que tiene. También pueden dar por hecho que comparten una convicción porque les entusiasma hablar del tema. Les ayuda volver sobre lo dicho con calma y confirmar qué quieren explorar y a qué se compromete cada quien."
+      ],
+      "pregunta": "¿Qué idea les entusiasma explorar y qué compromiso pueden asumir por ahora?"
+    },
+    "armonia": {
+      "texto": [
+        "En la carta de {1}, Mercurio ordena la información y detecta qué conviene averiguar, con el apoyo de la perspectiva y la confianza del Júpiter de {2}. Júpiter busca sentido y abre posibilidades a partir de lo que ya saben. Las preguntas de Mercurio les permiten examinar qué implica cada opción. Así, {1} puede salir de una duda que ocupa demasiado espacio y {2} puede desarrollar una convicción gracias a detalles que, por su cuenta, quizá habría pasado por alto.",
+        "Al estudiar un asunto, la confianza de {2} anima a {1} a profundizar en lo que le despierta curiosidad. Cuando hay una decisión pendiente, las preguntas de {1} ayudan a {2} a ver qué opción merece tiempo. Como conversar ya da cierta sensación de avance, lo que queda por averiguar puede pasar a segundo plano. Al cerrar la charla, vale la pena elegir qué información buscar y decidir cuándo les conviene revisar lo que encuentren."
+      ],
+      "pregunta": "¿En qué decisión necesitan mirar más lejos y qué dato les ayudaría a avanzar?"
+    },
+    "tension": {
+      "texto": [
+        "A veces difieren en lo que consideran una buena razón. El Mercurio de {1} busca precisión y quiere saber en qué se apoya una afirmación, mientras que el Júpiter de {2} mira el alcance de una idea y la defiende a partir de lo que considera valioso. {1} puede oír una promesa difícil de sostener donde {2} apenas empieza a explorar una posibilidad. Bien llevada, esa diferencia les permite revisar tanto los datos que manejan como las convicciones que orientan sus decisiones.",
+        "Al hablar de dinero o de planes compartidos, {2} puede tomar una pregunta sobre el costo como falta de confianza. A {1} le puede molestar que una duda concreta reciba una respuesta sobre lo mucho que valdría la pena intentarlo. En temas de creencias, ese roce puede llevar a que cada quien se empeñe en convencer. Antes de decidir, les ayuda poner en común qué esperan conseguir y qué información necesita cada quien para comprometerse."
+      ],
+      "pregunta": "¿Qué esperan conseguir con una decisión compartida y qué necesitan comprobar antes de tomarla?"
+    }
+  },
+  "mercury-saturn": {
+    "conjuncion": {
+      "texto": [
+        "Hay contactos en los que una palabra pesa tanto como una firma. Aquí Mercurio ocupa en la carta de {1} el mismo punto que el Saturno de {2}, de modo que la manera de pensar, preguntar y nombrar de {1} se une al sentido del deber de {2}. {1} pone en palabras responsabilidades que hasta entonces podían darse por sentadas, y {2} les da continuidad al recordar lo hablado y cuidar que se cumpla.",
+        "En los acuerdos sobre horarios o tareas, esa seriedad les permite saber con qué cuentan y construir confianza a medida que sostienen lo que prometen. También puede hacer que una sugerencia se convierta en obligación. {1} podría reservarse una idea por temor a que se tome al pie de la letra, y {2} podría contar con una ayuda que aún estaba por confirmarse. Al terminar una conversación, les sirve decir qué queda acordado y qué pueden retomar o renegociar cuando cambien las circunstancias."
+      ],
+      "pregunta": "¿Qué acuerdo les da tranquilidad y qué margen necesitan para volver a conversarlo?"
+    },
+    "armonia": {
+      "texto": [
+        "El Saturno de {2} aporta paciencia y noción de los plazos al Mercurio de {1}, que examina la información y ensaya maneras de resolver un problema. Saturno da estructura para sostener el esfuerzo en el tiempo. Mercurio ayuda a entender dónde hace falta esa estructura y cómo explicarla. {1} suele encontrar espacio para hacer preguntas, y a {2} le resulta más fácil explicar por qué existe cada límite y distinguir cuáles se pueden revisar.",
+        "Cuando se acumulan tareas o hay que retomar una conversación pendiente, {1} suele aclarar qué está por resolver y {2} ayuda a distribuir las tareas y acordar plazos realistas. En decisiones que afectan a las dos personas, esa coordinación facilita cumplir lo que acordaron. Les puede costar hablar de una inquietud que todavía no tiene nombre o solución. Vale la pena hacerle sitio en la conversación, incluso cuando lo único posible por ahora sea escucharla y retomarla con tiempo."
+      ],
+      "pregunta": "¿Qué asunto pendiente se volvería manejable si lo revisaran por partes y con tiempo?"
+    },
+    "tension": {
+      "texto": [
+        "A {1} le puede costar terminar una idea si a mitad de frase ya le están pidiendo pruebas. El Mercurio de {1} necesita preguntar y formular ideas que todavía pueden cambiar, y el Saturno de {2} busca saber qué es viable y a quién le toca responder. La fricción puede ayudarles a detectar límites reales y a revisar reglas que seguían aplicando por costumbre. Cuando toda idea se recibe como una propuesta definitiva, {1} empieza a medir sus palabras y {2} siente que le toca poner todos los límites.",
+        "Al renegociar una tarea o hablar de un incumplimiento, {2} puede insistir en lo que salió mal por temor a repetirlo. {1} puede escuchar ese repaso como un juicio sobre su capacidad y dejar de plantear opciones. Les ayuda acordar un momento para escuchar las propuestas completas y otro para revisarlas. En esa revisión, vale la pena explicar quién asumiría cada tarea y qué límite concreto les preocupa."
+      ],
+      "pregunta": "¿Cómo pueden plantear una idea y revisar sus consecuencias sin que la conversación parezca un examen?"
+    }
+  },
+  "mercury-uranus": {
+    "conjuncion": {
+      "texto": [
+        "Cuando hablan, a veces una pregunta basta para cambiar el rumbo de la conversación. El Mercurio de {1}, que busca entender y poner en palabras lo que observa, coincide con el Urano de {2}, que cuestiona lo establecido y abre posibilidades inesperadas. {1} puede nombrar una intuición que {2} apenas empezaba a explorar, y una observación de {2} puede cambiar en el acto la manera en que {1} entiende el asunto.",
+        "En una discusión, ese intercambio puede hacer que revisen en minutos una certeza de hace años. Al resolver un problema compartido, {2} puede animarse a cuestionar una costumbre y {1} encontrar enseguida opciones que antes ni se le ocurrían. También puede pasar que cambien de tema tan rápido que se pierda una pregunta que merecía respuesta. Les sirve hacer una pausa para decir qué les sorprendió y qué quedó pendiente de aclarar."
+      ],
+      "pregunta": "¿Cómo se dan espacio para explorar una idea nueva sin perder el hilo de lo que estaban hablando?"
+    },
+    "armonia": {
+      "texto": [
+        "El Urano de {2} aporta ganas de experimentar con métodos poco habituales. Mercurio, en la carta de {1}, le ayuda a explicar cómo ponerlos a prueba. La curiosidad de {1} hace que las propuestas de {2} tengan espacio en la conversación. A su vez, {2} puede aprovechar las preguntas de {1} para afinar una idea. Así pueden disentir sobre el método y seguir trabajando con un propósito común.",
+        "Al repartir responsabilidades o ajustar la forma de comunicarse, {2} puede imaginar otra forma de hacer las cosas y {1} traducir el cambio en acuerdos que se entiendan. La facilidad para encontrar alternativas puede dejar buenas ideas sin probar. Ensayar un cambio a la vez y revisar después qué resolvió les da margen para experimentar sin complicar lo que ya funciona."
+      ],
+      "pregunta": "¿Qué costumbre de comunicación cambiarían a modo de prueba y cómo sabrían si les sirve?"
+    },
+    "tension": {
+      "texto": [
+        "El Mercurio de {1} quiere seguir una idea hasta entenderla, y el Urano de {2} tiende a romper ese recorrido cuando ve otra posibilidad o una regla que merece discutirse. A {1} le puede irritar que cada respuesta abra un tema distinto, mientras que {2} puede tomar una petición de detalles como un intento de cerrar la discusión. La fricción también despierta curiosidad por maneras de pensar que cada quien suele pasar por alto.",
+        "Los desacuerdos se agudizan cuando {1} pide confirmar un plan y {2} ya piensa en cambiarlo. En una discusión sobre hábitos compartidos, una observación de {2} también puede sonarle a {1} como una crítica a su criterio. Distinguir lo que ya está acordado de lo que aún se puede revisar deja sitio para la sorpresa sin obligar a nadie a improvisar."
+      ],
+      "pregunta": "¿Cómo pueden proponer un cambio de planes sin que la otra persona sienta que el acuerdo perdió valor?"
+    }
+  },
+  "mercury-neptune": {
+    "conjuncion": {
+      "texto": [
+        "Con el Mercurio de {1} en el mismo punto que el Neptuno de {2}, pensar y conversar se entrelazan con la imaginación, la intuición y los anhelos. {1} puede encontrar palabras para una impresión que {2} apenas alcanza a distinguir. A su vez, {2} le hace notar a {1} cuánto pueden decir un silencio o un cambio de tono. Esa sintonía permite hablar de deseos y temores que cuesta explicar de manera literal.",
+        "En un reencuentro o al hablar de una pérdida, una alusión breve puede devolverles la sensación de estar cerca. La misma facilidad para completar lo que queda implícito puede hacer que un mensaje parezca confirmar un deseo que solo una persona tenía. A {1} le ayuda preguntar qué quiso decir {2}, y a {2}, aclarar cuándo está imaginando una posibilidad y cuándo está haciendo una propuesta."
+      ],
+      "pregunta": "¿Qué les resulta fácil decir por alusiones y qué expectativas necesitan conversar de forma explícita?"
+    },
+    "armonia": {
+      "texto": [
+        "El Neptuno de {2} aporta oído para lo que apenas se insinúa. El Mercurio de {1} recoge esos matices y los vuelve preguntas o palabras sencillas. La sensibilidad de Neptuno amplía lo que Mercurio puede captar en una conversación, y la curiosidad de Mercurio permite explorar una impresión sin tomarla por cierta de entrada. Así pueden acompañarse cuando cuesta explicar qué les pasa y dejar que cada quien lo cuente a su manera.",
+        "En una conversación delicada, {2} puede notar que hace falta bajar el tono y {1} encontrar una pregunta que dé espacio para responder. En un proyecto, esa misma combinación permite captar la intención detrás de una propuesta y expresarla de un modo que puedan discutir. El riesgo es hablar en nombre de alguien por creer que ya se entendió lo que siente o desea. Les ayuda compartir lo que perciben y dar tiempo para que la otra persona pueda confirmarlo o corregirlo."
+      ],
+      "pregunta": "¿Cómo se dan espacio para hablar de algo que todavía les cuesta poner en palabras?"
+    },
+    "tension": {
+      "texto": [
+        "Lo que para el Mercurio de {1} es una pregunta concreta puede sonar distinto al pasar por el Neptuno de {2}, que tiende a escuchar el tono e imaginar lo que hay detrás. Mercurio intenta precisar el sentido para orientarse. Neptuno responde al clima de la conversación y puede completar lo ambiguo con lo que teme o espera escuchar. El roce puede ayudar a {1} a advertir el peso del tono y a {2} a reconocer cuánto añade al mensaje.",
+        "En los mensajes y al hacer planes, {1} puede contar con una respuesta que {2} pensaba dejar abierta. Cuando hay un desacuerdo, {2} puede oír un reproche en una petición de detalles, y {1} interpretar la vacilación como falta de interés. Les ayuda preguntar qué entendió cada quien y decir si están hablando de una impresión, una intención o un compromiso. Si aún falta una respuesta, pueden acordar cuándo confirmarla."
+      ],
+      "pregunta": "¿Cómo pueden aclarar una frase ambigua antes de atribuirle una intención a la otra persona?"
+    }
+  },
+  "mercury-pluto": {
+    "conjuncion": {
+      "texto": [
+        "Con el Plutón de {2} en el mismo punto que el Mercurio de {1}, una pregunta casual puede abrir una conversación que cambie lo que saben de su historia. Mercurio da palabras a lo que observa y Plutón dirige la atención hacia los temores, las lealtades y las necesidades de control que rara vez se reconocen en voz alta. {1} pone nombre a lo que {2} percibe y {2} lleva a {1} a seguir preguntando cuando una explicación se queda corta.",
+        "Al intentar entender un conflicto familiar o hablar de intimidad, pueden llegar rápidamente a asuntos que hasta entonces cada quien se reservaba. Ponerles palabras permite entender reacciones que parecían desproporcionadas. La intensidad del intercambio también puede hacer que {1} insista con una pregunta o que {2} sienta que tiene que contarlo todo para sostener esa cercanía. Les ayuda preguntar hasta dónde quieren hablar en ese momento y acordar qué se queda entre ustedes."
+      ],
+      "pregunta": "¿Qué les ayuda a decidir hasta dónde quieren llegar cuando una charla toca algo muy personal?"
+    },
+    "armonia": {
+      "texto": [
+        "Las preguntas del Mercurio de {1} encuentran apoyo en el Plutón de {2} cuando hace falta entender por qué un problema vuelve. Mercurio compara versiones y distingue hechos. Plutón dirige esa atención hacia los intereses y los silencios que organizan una situación. A {1} puede resultarle más fácil seguir el hilo de un asunto incómodo con esa perspectiva, y {2} puede encontrar palabras para una dinámica de poder que hasta entonces solo intuía.",
+        "Al revisar el reparto del dinero o de las responsabilidades, {2} puede señalar dónde se concentra la capacidad de decidir y {1} precisar qué acuerdos sostienen ese reparto. Esa forma de investigar en común les permite cambiar una costumbre desde la raíz. El riesgo es entusiasmarse con una explicación y pasar por alto la versión de quienes intervienen. Les conviene contrastar lo que sospechan con lo que ocurre y elegir un cambio que puedan evaluar después."
+      ],
+      "pregunta": "¿Qué acuerdo les gustaría revisar para entender quién puede decidir y quién asume las consecuencias?"
+    },
+    "tension": {
+      "texto": [
+        "Una pregunta directa puede sentirse como una forma de tomar el control. El Mercurio de {1} quiere aclarar qué se dijo o qué ocurrió, y el Plutón de {2} presta atención a lo que se calla y a lo que está en juego al revelarlo. Cuando se tensan, {1} puede pedir detalles para recuperar claridad y {2} reservarlos para conservar margen de decisión. La fricción puede sacar a la luz un desacuerdo sobre quién tiene derecho a saber qué.",
+        "En los desacuerdos sobre dinero compartido o confidencialidad, una pregunta adicional puede sonar a interrogatorio para {2}, mientras que su reserva despierta más sospechas en {1}. También puede ocurrir que {2} dé por conocidos los motivos de {1} y que {1} termine defendiéndose de una interpretación. Les conviene decir qué necesitan saber para resolver el asunto, admitir lo que desconocen y respetar la decisión de cada quien sobre lo que pertenece a su vida privada."
+      ],
+      "pregunta": "¿Cómo pueden pedir claridad sobre un acuerdo y respetar a la vez lo que cada quien quiere mantener en privado?"
+    }
+  }
+}

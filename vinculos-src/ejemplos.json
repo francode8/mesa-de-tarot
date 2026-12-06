@@ -1,0 +1,62 @@
+{
+  "pares": {
+    "sun-moon": {
+      "conjuncion": {
+        "texto": [
+          "El Sol de {1} cae justo sobre la Luna de {2}, uno de los contactos más valorados entre dos cartas. Lo que {1} es y quiere llegar a ser toca de lleno lo que {2} necesita para sentirse en casa. Suele haber reconocimiento inmediato, la sensación de conocerse de antes y una ternura que aparece sin esfuerzo.",
+          "{1} ilumina y da dirección; {2} aporta calidez, memoria y cuidado. La combinación funciona muy bien para convivir, criar o sostener proyectos a largo plazo, porque lo que una persona propone la otra lo siente propio. En una amistad o en la familia se nota en la facilidad para acompañarse en los cambios importantes. El riesgo es que {2} se adapte demasiado al ritmo de {1}: conviene que las necesidades emocionales también marquen el rumbo."
+        ],
+        "pregunta": "¿En qué momentos sienten que el vínculo es un hogar, y qué hace cada quien para que lo sea?"
+      },
+      "armonia": {
+        "texto": [
+          "El Sol de {1} y la Luna de {2} se apoyan: la voluntad de {1} y el mundo emocional de {2} se llevan bien. Es uno de los contactos que más ayudan a convivir, porque lo que una persona quiere hacer rara vez choca con lo que la otra necesita sentir. Hay respeto por el modo de ser de cada quien.",
+          "Se nota en la facilidad para ponerse de acuerdo en lo cotidiano: horarios, la casa, cómo descansar o cómo celebrar. {2} encuentra en {1} una presencia que da calma, y {1} recibe de {2} un apoyo que no pide explicaciones. Cuando hay un problema, suelen sumar fuerzas en lugar de buscar culpables. Para que no se vuelva rutina, vale la pena cuidar los gestos que al principio salían solos."
+        ],
+        "pregunta": "¿Qué gestos cotidianos les hacen sentir apoyo mutuo, y cuáles les gustaría recuperar?"
+      },
+      "tension": {
+        "texto": [
+          "El Sol de {1} y la Luna de {2} se tensan: lo que {1} quiere hacer o mostrar choca a veces con lo que {2} necesita para estar en calma. No falta cariño, falta sintonía. {1} puede vivir como exigencia lo que para {2} es una necesidad, y {2} puede sentir que {1} no ve lo que le pasa.",
+          "En la convivencia aparece en los ritmos, en cómo se cuida la casa o en cómo reacciona cada quien ante un problema. En el trabajo o en la familia puede verse como una persona que empuja y otra que pide tiempo. Esta fricción enseña mucho si la escuchan: {1} aprende a mirar las emociones y {2} a nombrar lo que necesita en lugar de esperar que se adivine. Con paciencia, el vínculo madura."
+        ],
+        "pregunta": "¿Qué necesita {2} para estar en calma, y cómo puede {1} dárselo sin dejar de ser quien es?"
+      }
+    },
+    "venus-mars": {
+      "conjuncion": {
+        "texto": [
+          "La Venus de {1} y el Marte de {2} se juntan en el mismo punto: es uno de los contactos clásicos de la atracción. Lo que {1} encuentra bello o deseable coincide con la forma en que {2} desea y se acerca, así que la química suele notarse pronto. En una pareja enciende el deseo; en una amistad o un equipo, las ganas de hacer cosas en compañía.",
+          "El reto es el ritmo. {2} tiende a avanzar con impulso y {1} necesita sentir gusto y cuidado en ese avance. Cuando el impulso de {2} respeta los tiempos de {1}, la conexión se vuelve cálida y creativa; cuando no, aparecen roces por quién propone y quién cede. Hablar de lo que cada quien disfruta mantiene viva la chispa."
+        ],
+        "pregunta": "¿Qué ritmo les deja disfrutar del deseo sin que nadie sienta que todo va demasiado rápido?"
+      },
+      "armonia": {
+        "texto": [
+          "La Venus de {1} y el Marte de {2} se entienden con facilidad: el deseo de {2} y el gusto de {1} van en la misma dirección. Hay atracción sin urgencia, una química que se disfruta y que no necesita peleas para mantenerse viva. {2} sabe cómo acercarse y {1} recibe ese impulso con agrado.",
+          "En el día a día se nota en planes que salen sin forzarlos, en el humor compartido y en una forma natural de tocarse, ayudarse o proponer cosas. Si son pareja, el encuentro físico tiende a ser alegre y sin tensiones; si son amistades o colegas, se nota en lo fácil que es entusiasmarse con un plan común. El único riesgo es darlo por hecho: hasta lo que fluye solo agradece un poco de iniciativa y de sorpresa."
+        ],
+        "pregunta": "¿Qué planes les salen solos, y cuál les gustaría proponer para sorprenderse otra vez?"
+      },
+      "tension": {
+        "texto": [
+          "La Venus de {1} y el Marte de {2} se atraen y se desafían a la vez. Hay deseo, pero también desajuste: lo que {1} entiende por cuidado o por buen gusto no siempre coincide con la forma directa en que {2} quiere y actúa. Esa diferencia enciende la atracción tanto como las discusiones.",
+          "Suele notarse en el ritmo, en los celos o en la sensación de que una persona presiona mientras la otra se repliega. {2} puede vivir como frialdad lo que en {1} es necesidad de tiempo, y {1} puede leer como brusquedad lo que en {2} es entusiasmo. Si lo convierten en juego y en conversación, esta tensión da mucha vida al vínculo. Les ayuda decir en voz alta qué les gusta y qué les molesta antes de que el enojo hable por ustedes."
+        ],
+        "pregunta": "¿Cómo podrían decir lo que desean y lo que les molesta antes de que la tensión estalle?"
+      }
+    }
+  },
+  "signos": {
+    "venus.acuario": "Busca un afecto con aire: amistad, libertad y complicidad mental antes que fusión. Le atrae lo diferente y lo auténtico, y se enfría ante los celos o las normas impuestas. Necesita espacio propio, proyectos en común y la certeza de que se está por elección y no por obligación.",
+    "moon.cancer": "Está en su signo y se nota: necesita hogar, rutinas afectivas y la seguridad de pertenecer. Siente mucho y recuerda todo, protege a quien quiere y se repliega cuando percibe una amenaza. Pide cuidado concreto, presencia constante y un lugar donde mostrarse vulnerable sin miedo a la burla."
+  },
+  "casas": {
+    "venus.7": "Es una de las superposiciones más típicas del enamoramiento y de las sociedades que funcionan. {c} ve en {p} a alguien con quien comprometerse, y {p} encuentra en {c} un lugar natural para dar afecto. Favorece los acuerdos, la convivencia y las alianzas duraderas, siempre que el encanto inicial se acompañe de hechos.",
+    "saturn.4": "{p} aporta estructura, compromiso y sentido de responsabilidad a la vida privada de {c}, algo muy útil para construir una casa o sostener a una familia. Con el tiempo, la presencia de {p} se vuelve un cimiento. Si pesa demasiado, {c} puede sentir que en su propio hogar hay reglas que no eligió."
+  },
+  "compuesta": {
+    "sun.10": "La relación tiene vocación pública: se nota, se muestra y suele organizarse alrededor de metas, proyectos o una imagen compartida. Puede ser un vínculo que crece trabajando en algo común y que otras personas toman como referencia. El desafío es que el logro no ocupe el lugar de la intimidad.",
+    "moon.4": "Hace de la relación un refugio: lo más importante sucede puertas adentro, en la convivencia, la familia y los rituales íntimos. Hay una necesidad fuerte de pertenecer y de cuidarse mutuamente. Les conviene tener un espacio propio y proteger la vida en común de las opiniones ajenas."
+  }
+}

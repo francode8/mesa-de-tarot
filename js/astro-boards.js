@@ -1162,7 +1162,9 @@ class Component extends DCLogic {
 
   constructor(props) {
     super(props);
-    this.state = { mode: 'sin', swapped: false, page: 0, sel: 0 };
+    // filter: cuadro elegido (armonía, tensión… o un elemento en la compuesta); focus: planeta tocado en la rueda;
+    // open: aspecto o planeta desplegado en la lista; more: lista completa en vez de los primeros.
+    this.state = { mode: 'sin', swapped: false, filter: null, focus: null, open: null, more: false };
     this._defaultPeople = {
       a: { name: 'Martina', dateStr: '1992-03-14', timeStr: '08:30', cityId: 'rosario-ar', noTime: false },
       b: { name: 'Joaquín', dateStr: '1990-09-02', timeStr: '22:15', cityId: 'montevideo-uy', noTime: false }
@@ -1172,10 +1174,115 @@ class Component extends DCLogic {
     this._cities = new Map(cities.map(city => [city.id, city]));
     this._cityOptions = cities.map(({ id, name, country }) => ({ id, label: name + ', ' + country }));
     this._rotations = new Map();
+    this._order = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+    this._colors = { a: '#F8E6EE', b: '#F2DC8F', composite: '#F8E6EE' };
+    this._houseAreas = [
+      'la identidad y el cuerpo', 'el dinero y lo que se valora', 'la comunicación y el entorno cercano',
+      'el hogar y las raíces', 'la creatividad, el juego y el romance', 'la rutina, el trabajo diario y la salud',
+      'la pareja y los socios', 'la intimidad, lo compartido y las crisis', 'los viajes, los estudios y las creencias',
+      'la vocación y la imagen pública', 'las amistades y los proyectos', 'lo oculto, el descanso y lo que no se dice'
+    ];
+    // Frases cortas por si faltan los textos largos de js/data-vinculos.js (por ejemplo, en el lienzo).
+    this._signStyles = [
+      'de forma directa, impulsiva y valiente', 'con calma, constancia y sensualidad', 'con curiosidad, rapidez y ganas de conversar',
+      'con sensibilidad, memoria y ganas de cuidar', 'con calidez, orgullo y ganas de brillar', 'con detalle, método y espíritu de servicio',
+      'buscando equilibrio, belleza y acuerdos', 'con intensidad, profundidad y control', 'con entusiasmo, humor y sed de sentido',
+      'con ambición, paciencia y responsabilidad', 'con originalidad, distancia y sentido de grupo', 'con empatía, imaginación y entrega'
+    ];
+    this._functions = {
+      sun: ['la identidad de %s', 'la identidad de la relación'],
+      moon: ['las emociones de %s', 'su clima emocional'],
+      mercury: ['cómo se comunica %s', 'la manera de hablar y entenderse'],
+      venus: ['cómo ama %s', 'el afecto y el placer compartido'],
+      mars: ['cómo desea y actúa %s', 'el deseo y la iniciativa'],
+      jupiter: ['cómo crece %s', 'la confianza y las ganas de crecer'],
+      saturn: ['los límites de %s', 'los compromisos y los límites'],
+      uranus: ['la libertad que busca %s', 'la libertad y los cambios'],
+      neptune: ['lo que inspira a %s', 'los sueños y la idealización'],
+      pluto: ['lo que transforma a %s', 'la intensidad y las crisis que transforman']
+    };
+    this._verbs = {
+      conjuncion: ['funden su energía', 'se funden y se potencian'],
+      armonia: ['fluyen sin esfuerzo', 'se apoyan sin esfuerzo'],
+      tension: ['chocan y los obligan a moverse', 'se tensan y piden ajustes']
+    };
+    this._aspectIcons = {
+      conjunction: 'M9.5 4.5 13 1M10.5 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+      opposition: 'M5.4 8.6 8.6 5.4M6 10.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M13 3.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+      square: 'M2.5 2.5h9v9h-9Z',
+      trine: 'M7 2 12.5 11.5h-11Z',
+      sextile: 'M7 1.5v11M2.2 4.25l9.6 5.5m0-5.5-9.6 5.5'
+    };
+    this._aspectGlyphs = { conjunction: '☌', opposition: '☍', square: '□', trine: '△', sextile: '⚹' };
+    // Cómo se dibuja cada aspecto en la rueda.
+    this._lineStyles = {
+      opposition: { stroke: '#E5937F', dash: 'none' },
+      square: { stroke: '#E5937F', dash: '5 4' },
+      trine: { stroke: '#A9C8D8', dash: 'none' },
+      sextile: { stroke: '#C2D1A9', dash: '3 3' }
+    };
+    this._typeNotes = {
+      conjunction: 'Es una conjunción: los dos planetas ocupan casi el mismo punto, así que sus temas se mezclan y se notan mucho.',
+      sextile: 'Es un sextil: una afinidad suave, que rinde cuando la usan a propósito.',
+      trine: 'Es un trígono: el apoyo sale solo, casi sin esfuerzo, y por eso mismo conviene no darlo por sentado.',
+      square: 'Es una cuadratura: los roces se repiten hasta que encuentran una forma nueva de hacer las cosas.',
+      opposition: 'Es una oposición: cada quien se ubica en un extremo; hay atracción y espejo, y el trabajo es encontrar el punto medio.'
+    };
+    this._categoryOrder = ['armonia', 'tension', 'fusion', 'chispa'];
+    this._categories = {
+      armonia: {
+        label: 'Armonía', bg: '#A9C8D8', ink: '#2A1520',
+        text: 'Trígonos y sextiles: los puntos donde se entienden sin esfuerzo y donde la relación descansa. Son el apoyo con el que cuentan cuando lo demás se complica.'
+      },
+      tension: {
+        label: 'Tensión', bg: '#4B2D42', ink: '#F8E6EE',
+        text: 'Cuadraturas y oposiciones: los roces, las diferencias y también la atracción por contraste. Piden trabajo, y a la vez son lo que hace crecer el vínculo y lo mantiene vivo.'
+      },
+      fusion: {
+        label: 'Fusión', bg: '#F2DC8F', ink: '#2A1520',
+        text: 'Conjunciones: un planeta de cada persona en el mismo punto. Lo que tocan se vuelve intenso y central en la relación, para bien o para mal según los planetas.'
+      },
+      chispa: {
+        label: 'Chispa', bg: '#F1C6DA', ink: '#2A1520',
+        text: 'Contactos de Venus o Marte con el Sol, la Luna, Venus o Marte de la otra persona: la atracción, el deseo y la química, sean armónicos o tensos.'
+      }
+    };
+    this._elementOrder = ['fuego', 'tierra', 'aire', 'agua'];
+    this._elements = {
+      fuego: {
+        label: 'Fuego', bg: '#E5937F', icon: 'M6 1.5L11 10.5H1Z',
+        text: 'El fuego habla de entusiasmo, iniciativa y pasión: las ganas de vivir cosas y de ir por ellas.',
+        many: 'Hay mucho fuego: una relación con empuje y ganas de aventura, que se enciende rápido y también se impacienta. Le hacen bien las metas en común y los desafíos.',
+        some: 'El fuego está presente: hay entusiasmo y empuje cuando hace falta, sin que la relación viva acelerada.',
+        none: 'Hay poco fuego: a la relación le puede costar arrancar o entusiasmarse. Les ayuda proponer planes, juegos y desafíos que la enciendan.'
+      },
+      tierra: {
+        label: 'Tierra', bg: '#C2D1A9', icon: 'M1 1.5h10L6 10.5ZM3.2 5h5.6',
+        text: 'La tierra habla de lo práctico y lo concreto: el cuerpo, el dinero, las rutinas y lo que se construye con constancia.',
+        many: 'Hay mucha tierra: una relación estable y práctica, que se demuestra con hechos y proyectos materiales. El riesgo es la rigidez o una rutina sin sorpresas.',
+        some: 'La tierra está presente: hay sentido práctico para sostener lo que construyen.',
+        none: 'Hay poca tierra: lo cotidiano, el dinero o los planes concretos pueden quedar en el aire. Les ayuda acordar rutinas y objetivos que se puedan tocar.'
+      },
+      aire: {
+        label: 'Aire', bg: '#F2DC8F', icon: 'M6 1.5L11 10.5H1ZM2.8 7h6.4',
+        text: 'El aire habla de las ideas, la conversación y la amistad: entenderse, compartir puntos de vista y tener espacio.',
+        many: 'Hay mucho aire: una relación de diálogo, curiosidad y libertad, muy cercana a la amistad. Puede quedarse en la cabeza y costarle bajar a las emociones.',
+        some: 'El aire está presente: hay diálogo y ganas de entenderse.',
+        none: 'Hay poco aire: hablar de lo que pasa no sale solo. Les ayuda poner en palabras lo que sienten y tomar distancia para ver las cosas con perspectiva.'
+      },
+      agua: {
+        label: 'Agua', bg: '#A9C8D8', icon: 'M1 1.5h10L6 10.5Z',
+        text: 'El agua habla de las emociones, la intuición y la intimidad: lo que se siente sin decirlo.',
+        many: 'Hay mucha agua: una relación emocional, intuitiva y profunda, con empatía y memoria afectiva. Puede volverse sensible a los cambios de ánimo y costarle poner límites.',
+        some: 'El agua está presente: hay sensibilidad y cuidado mutuo.',
+        none: 'Hay poca agua: las emociones pueden quedar sin decir. Les ayuda crear momentos de intimidad y preguntarse cómo están.'
+      }
+    };
   }
 
   art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
   Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
+  capitalize(text) { return text ? text[0].toUpperCase() + text.slice(1) : ''; }
 
   astro() {
     if (!this._astro) this._astro = Component.makeAstroEngine();
@@ -1197,7 +1304,7 @@ class Component extends DCLogic {
   editPerson(slot, field, value) {
     const person = this.person(slot);
     const next = { ...person, [field]: field === 'noTime' ? !person.noTime : value };
-    this.setState({ [slot]: next, sel: 0, page: 0 });
+    this.setState({ [slot]: next, focus: null, open: null });
     const store = typeof window !== 'undefined' && window.AstroStore;
     if (store) store.set('vinculos.' + slot, next);
   }
@@ -1263,7 +1370,7 @@ class Component extends DCLogic {
     const result = this.localChart(slot, date, time, this._cities.get(cityId), noTime);
     const person = {
       name: input.name.trim() || (slot === 'a' ? 'Persona 1' : 'Persona 2'),
-      color: slot === 'a' ? '#F8E6EE' : '#F2DC8F', noTime
+      color: this._colors[slot], noTime
     };
     return {
       input, person, date, result,
@@ -1313,80 +1420,45 @@ class Component extends DCLogic {
     const { person: personB, result: b } = birthB;
     const key = [a.key, b.key, personA.noTime, personB.noTime].join('|');
     if (this._dataKey !== key) {
-      this._data = this.chartData(a.chart, b.chart, !personA.noTime && !personB.noTime);
+      this._data = this.chartData(a.chart, b.chart, personA.noTime, personB.noTime);
       this._dataKey = key;
-      this._rows = null;
       this._fans = null;
-    } else if (this._data.personA.name !== personA.name || this._data.personB.name !== personB.name) {
-      this._rows = null;
     }
     this._data.personA = personA;
     this._data.personB = personB;
     return this._data;
   }
 
-  chartData(chartA, chartB, showCompositeHouses) {
+  chartData(chartA, chartB, noTimeA, noTimeB) {
     const astro = this.astro();
     const bodies = astro.BODIES.filter(body => body.id !== 'node');
     const byId = Object.fromEntries(bodies.map(body => [body.id, body]));
-    const planetFunctions = {
-      sun: ['la identidad de %s', 'la identidad del vínculo'],
-      moon: ['las emociones de %s', 'la seguridad emocional'],
-      mercury: ['cómo se comunica %s', 'la forma de pensar y comunicarse'],
-      venus: ['cómo ama %s', 'el afecto y los valores compartidos'],
-      mars: ['cómo desea y actúa %s', 'el deseo y la iniciativa'],
-      jupiter: ['cómo crece %s', 'la confianza y el crecimiento'],
-      saturn: ['los límites de %s', 'los límites y la madurez'],
-      uranus: ['la libertad que busca %s', 'la libertad y el cambio'],
-      neptune: ['lo que inspira a %s', 'los sueños y la inspiración'],
-      pluto: ['lo que transforma a %s', 'los cambios profundos']
-    };
-    const aspectDrawings = {
-      conjunction: ['M9.5 4.5 13 1M10.5 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0', '☌', 'funden su energía'],
-      opposition: ['M5.4 8.6 8.6 5.4M6 10.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M13 3.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0', '☍', 'tiran hacia lados opuestos y piden equilibrio'],
-      square: ['M2.5 2.5h9v9h-9Z', '□', 'chocan y los obligan a moverse'],
-      trine: ['M7 2 12.5 11.5h-11Z', '△', 'fluyen juntos sin esfuerzo'],
-      sextile: ['M7 1.5v11M2.2 4.25l9.6 5.5m0-5.5-9.6 5.5', '⚹', 'se ayudan si se dan una oportunidad'],
-      quincunx: ['M1.5 10.5h11M3 3.5l4 7 4-7', '⚻', 'piden ajustes constantes']
-    };
-    const aspectTypes = Object.fromEntries(astro.ASPECTS.map(type => {
-      const [icon, glyph, verb] = aspectDrawings[type.id];
-      return [type.id, { name: type.name.toLowerCase(), icon, glyph: glyph + '\uFE0E', verb }];
-    }));
-    const elements = {
-      fuego: { label: 'Fuego', bg: '#E5937F', icon: 'M6 1.5L11 10.5H1Z' },
-      tierra: { label: 'Tierra', bg: '#C2D1A9', icon: 'M1 1.5h10L6 10.5ZM3.2 5h5.6' },
-      aire: { label: 'Aire', bg: '#F2DC8F', icon: 'M6 1.5L11 10.5H1ZM2.8 7h6.4' },
-      agua: { label: 'Agua', bg: '#A9C8D8', icon: 'M1 1.5h10L6 10.5Z' }
-    };
     const listA = bodies.map(body => chartA.positions[body.id]);
     const listB = bodies.map(body => chartB.positions[body.id]);
+    // Urano, Neptuno y Plutón entre sí son aspectos de generación: los comparte casi toda la gente de esos años.
+    const slow = new Set(['uranus', 'neptune', 'pluto']);
     const personal = new Set(['sun', 'moon', 'mercury', 'venus', 'mars']);
-    const importance = aspect => Number(personal.has(aspect.a)) + Number(personal.has(aspect.b));
-    const synastry = astro.aspects(listA, listB, { orbScale: .8 })
-      .filter(aspect => aspect.type !== 'quincunx')
-      .sort((a, b) => importance(b) - importance(a) || a.orb - b.orb);
     const sparks = new Set(['venus', 'mars']);
     const sparkPartners = new Set(['sun', 'moon', 'venus', 'mars']);
-    const hasSpark = ({ a, b }) => (sparks.has(a) && sparkPartners.has(b)) || (sparks.has(b) && sparkPartners.has(a));
-    const scores = [
-      { label: 'Armonía', num: synastry.filter(aspect => aspect.type === 'trine' || aspect.type === 'sextile').length, bg: '#A9C8D8', ink: '#2A1520', icon: '' },
-      { label: 'Tensión', num: synastry.filter(aspect => aspect.type === 'square' || aspect.type === 'opposition').length, bg: '#4B2D42', ink: '#F8E6EE', icon: '' },
-      { label: 'Chispa', num: synastry.filter(hasSpark).length, bg: '#F1C6DA', ink: '#2A1520', icon: '' }
-    ];
+    const family = type => type === 'conjunction' ? 'conjuncion' : type === 'trine' || type === 'sextile' ? 'armonia' : 'tension';
+    const keep = aspect => aspect.type !== 'quincunx' && !(slow.has(aspect.a) && slow.has(aspect.b));
+    const importance = aspect => Number(personal.has(aspect.a)) + Number(personal.has(aspect.b));
+    const synastry = astro.aspects(listA, listB, { orbScale: .8 })
+      .filter(keep)
+      .sort((x, y) => importance(y) - importance(x) || x.orb - y.orb)
+      .map(aspect => ({
+        ...aspect, key: 's-' + aspect.a + '-' + aspect.b, family: family(aspect.type),
+        spark: (sparks.has(aspect.a) && sparkPartners.has(aspect.b)) || (sparks.has(aspect.b) && sparkPartners.has(aspect.a))
+      }));
 
     const composite = astro.composite(chartA.positions, chartB.positions);
     const compositeList = bodies.map(body => composite[body.id]);
-    const compositeAspects = astro.aspects(compositeList);
-    const compositeAngles = showCompositeHouses ? astro.compositeAngles(chartA.angles, chartB.angles) : null;
+    const compositeAspects = astro.aspects(compositeList).filter(keep).map(aspect => ({ ...aspect, family: family(aspect.type) }));
+    const compositeAngles = !noTimeA && !noTimeB ? astro.compositeAngles(chartA.angles, chartB.angles) : null;
     const houses = compositeAngles ? this.compositeHouses(chartA, chartB, compositeAngles) : null;
-    const balance = Object.entries(elements).map(([id, element]) => ({
-      ...element, ink: '#2A1520', num: compositeList.filter(body => astro.SIGNS[body.sign].element === id).length
-    }));
-
     return {
-      byId, planetFunctions, aspectTypes, elements, chartA, chartB, listA, listB,
-      synastry, scores, composite, compositeList, compositeAspects, compositeAngles, houses, balance
+      byId, chartA, chartB, listA, listB, synastry, composite, compositeList, compositeAspects, compositeAngles, houses,
+      cuspsA: noTimeA ? null : chartA.houses.cusps, cuspsB: noTimeB ? null : chartB.houses.cusps
     };
   }
 
@@ -1395,51 +1467,196 @@ class Component extends DCLogic {
     return Math.floor(minutes / 60) + '°' + String(minutes % 60).padStart(2, '0') + '′';
   }
 
-  capitalize(text) {
-    return text[0].toUpperCase() + text.slice(1);
+  orbNote(orb) {
+    if (orb < 1) return 'Con menos de un grado de orbe, es de los contactos que más se sienten.';
+    if (orb < 3) return 'El orbe es cerrado: se nota con claridad.';
+    return 'El orbe es amplio: se nota, pero con menos fuerza.';
   }
 
-  rows(synastry, data) {
-    const { byId, planetFunctions, aspectTypes, personA, personB } = data;
-    if (synastry) return data.synastry.map(aspect => {
-      const type = aspectTypes[aspect.type];
-      const leading = byId[aspect.a].name + ' de ' + personA.name;
-      const trailing = byId[aspect.b].name + ' de ' + personB.name;
-      const relation = this.Art(leading) + ' y ' + this.art(trailing) + ' en ' + type.name.toLowerCase();
-      const first = planetFunctions[aspect.a][0].replace('%s', () => personA.name);
-      const second = planetFunctions[aspect.b][0].replace('%s', () => personB.name);
-      const orb = this.formatOrb(aspect.orb);
-      return {
-        aspect, leading, middle: type.glyph, trailing, icon: type.icon, orb,
-        label: relation + ', orbe ' + orb, detailTitle: relation,
-        detail: relation + '. ' + this.capitalize(first) + ' y ' + second + ' ' + type.verb + '.'
-      };
-    });
+  /* ---------- Textos largos (js/data-vinculos.js) ---------- */
+  texts() { return (typeof window !== 'undefined' && window.VINCULOS) || null; }
+  names(text, map) { return text.replace(/\{(\w)\}/g, (m, k) => (k in map ? map[k] : m)); }
+  owned(id, name, data) { return data.byId[id].name + ' de ' + name; }
+  compositeName(id, data) { return data.byId[id].name + (id === 'moon' || id === 'venus' ? ' compuesta' : ' compuesto'); }
+  // Con artículo: «el Mercurio compuesto», «la Venus compuesta».
+  compositeArt(id, data) { return (id === 'moon' || id === 'venus' ? 'la ' : 'el ') + this.compositeName(id, data); }
 
+  signText(id, sign) {
+    const V = this.texts();
+    const text = V && V.signos[id] && V.signos[id][this.astro().SIGNS[sign].id];
+    return text || this.capitalize(this._functions[id][1]) + ' se expresa ' + this._signStyles[sign] + '.';
+  }
+
+  // En la compuesta el signo habla de la relación, no de una persona.
+  compositeSignText(id, sign) {
+    const V = this.texts();
+    const text = V && V.compsignos && V.compsignos[id] && V.compsignos[id][this.astro().SIGNS[sign].id];
+    return text || this.capitalize(this._functions[id][1]) + ' se expresa ' + this._signStyles[sign] + '.';
+  }
+
+  overlayText(id, house, owner, houseOwner) {
+    const V = this.texts();
+    const text = V && V.casas[id] && V.casas[id][house - 1];
+    return text ? this.names(text, { p: owner, c: houseOwner })
+      : this.capitalize(this._functions[id][0].replace('%s', owner)) + ' se nota sobre todo en ' + this._houseAreas[house - 1] + ' de ' + houseOwner + '.';
+  }
+
+  compositeText(id, house) {
+    const V = this.texts();
+    const text = V && V.compuesta[id] && V.compuesta[id][house - 1];
+    return text || 'Este tema de la relación se vive sobre todo en ' + this._houseAreas[house - 1] + '.';
+  }
+
+  // El texto del par de planetas: {1} es la dueña del primer planeta en el orden Sol, Luna, Mercurio…
+  pairReading(aspect, data) {
+    const V = this.texts();
+    const flip = this._order.indexOf(aspect.a) > this._order.indexOf(aspect.b);
+    const key = flip ? aspect.b + '-' + aspect.a : aspect.a + '-' + aspect.b;
+    const entry = V && V.pares[key] && V.pares[key][aspect.family];
+    if (!entry) return null;
+    const map = flip ? { 1: data.personB.name, 2: data.personA.name } : { 1: data.personA.name, 2: data.personB.name };
+    return { paras: entry.texto.map(text => this.names(text, map)), ask: this.names(entry.pregunta, map) };
+  }
+
+  planetBlock(id, pos, owner, other, cusps, data, color) {
     const astro = this.astro();
-    return data.compositeList.map(body => {
-      const house = data.houses ? ', casa ' + astro.houseOf(body.lon, data.houses.cusps) : '';
-      const leading = byId[body.id].name + (body.id === 'moon' ? ' compuesta' : ' compuesto') +
-        ' en ' + astro.SIGNS[body.sign].name + house;
-      const aspect = data.compositeAspects.find(item => item.a === body.id || item.b === body.id);
-      const meaning = this.capitalize(planetFunctions[body.id][1]);
-      if (!aspect) return {
-        body, leading, middle: '', trailing: '', icon: '', orb: '',
-        label: leading + '. Sin aspectos mayores', detailTitle: leading,
-        detail: leading + '. ' + meaning + ' no forma aspectos mayores con los demás planetas de la carta compuesta.'
-      };
-      const type = aspectTypes[aspect.type];
-      const other = aspect.a === body.id ? aspect.b : aspect.a;
-      const relation = this.Art(byId[body.id].name) + ' y ' + this.art(byId[other].name) + ' en ' + type.name.toLowerCase();
-      const orb = this.formatOrb(aspect.orb);
-      return {
-        body, aspect, leading, middle: '', trailing: '', icon: type.icon, orb,
-        label: leading + '. ' + relation + ', orbe ' + orb, detailTitle: relation,
-        detail: relation + '. ' + meaning + ' y ' + planetFunctions[other][1] + ' ' + type.verb + '.'
-      };
-    });
+    const f = astro.fmt(pos.lon);
+    const house = cusps ? astro.houseOf(pos.lon, cusps) : 0;
+    const retro = pos.retro ? (id === 'venus' ? ', retrógrada' : ', retrógrado') : '';
+    return {
+      key: owner + '-' + id, glyph: data.byId[id].glyph, color,
+      title: this.owned(id, owner, data) + ' en ' + f.signName + ', ' + f.deg + '°' + retro,
+      text: this.signText(id, pos.sign),
+      houseTitle: house ? 'En la casa ' + house + ' de ' + other + ', ' + this._houseAreas[house - 1] + '.'
+        : 'Sin la hora de nacimiento de ' + other + ' no se sabe en qué casa cae.',
+      houseText: house ? this.overlayText(id, house, owner, other) : ''
+    };
   }
 
+  aspectReading(aspect, data) {
+    const { personA, personB } = data;
+    const pair = this.pairReading(aspect, data);
+    const fallback = this.capitalize(this._functions[aspect.a][0].replace('%s', personA.name)) + ' y ' +
+      this._functions[aspect.b][0].replace('%s', personB.name) + ' ' + this._verbs[aspect.family][0] + '.';
+    return {
+      paras: pair ? pair.paras : [fallback],
+      note: this._typeNotes[aspect.type] + ' ' + this.orbNote(aspect.orb),
+      blocks: [
+        this.planetBlock(aspect.a, data.chartA.positions[aspect.a], personA.name, personB.name, data.cuspsB, data, this._colors.a),
+        this.planetBlock(aspect.b, data.chartB.positions[aspect.b], personB.name, personA.name, data.cuspsA, data, this._colors.b)
+      ],
+      hasAspects: false, aspects: [], aspectsTitle: '',
+      ask: pair ? pair.ask : ''
+    };
+  }
+
+  // Una frase para el aspecto entre dos planetas de la compuesta, con el verbo en el número del tema leído.
+  compositeLink(id, other, family) {
+    const plural = !['sun', 'moon', 'mercury'].includes(id);
+    const verbs = {
+      conjuncion: [plural ? 'se mezclan con ' : 'se mezcla con ', ': los dos temas se alimentan y se vuelven centrales en el vínculo.'],
+      armonia: [plural ? 'encuentran apoyo en ' : 'encuentra apoyo en ', ', y eso vuelve más fácil sostener lo que construyen.'],
+      tension: [plural ? 'chocan con ' : 'choca con ', ': es un punto que pide ajustes y conversaciones a tiempo.']
+    }[family];
+    return this.capitalize(this._functions[id][1]) + ' ' + verbs[0] + this._functions[other][1] + verbs[1];
+  }
+
+  compositeReading(body, data) {
+    const astro = this.astro();
+    const house = data.houses ? astro.houseOf(body.lon, data.houses.cusps) : 0;
+    const aspects = data.compositeAspects.filter(a => a.a === body.id || a.b === body.id).map(a => {
+      const other = a.a === body.id ? a.b : a.a;
+      const typeName = astro.ASPECTS.find(t => t.id === a.type).name;
+      return {
+        key: other, icon: this._aspectIcons[a.type],
+        title: typeName + ' con ' + this.compositeArt(other, data),
+        text: this.compositeLink(body.id, other, a.family),
+        orb: this.formatOrb(a.orb)
+      };
+    });
+    return {
+      paras: [this.capitalize(this.compositeArt(body.id, data)) + ' habla de ' + this._functions[body.id][1] + '.', this.compositeSignText(body.id, body.sign)],
+      note: '',
+      blocks: [house ? {
+        key: 'casa', glyph: '', color: '', title: 'En la casa ' + house + ', ' + this._houseAreas[house - 1] + '.',
+        text: this.compositeText(body.id, house), houseTitle: '', houseText: ''
+      } : {
+        key: 'casa', glyph: '', color: '', title: 'Sin casas',
+        text: 'Para saber en qué casa de la compuesta cae cada planeta hacen falta las horas de nacimiento de las dos personas.',
+        houseTitle: '', houseText: ''
+      }],
+      hasAspects: aspects.length > 0, aspects, aspectsTitle: 'Con los demás planetas de la compuesta',
+      ask: ''
+    };
+  }
+
+  /* ---------- Tarjeta de lo elegido: un cuadro, un elemento o un planeta ---------- */
+  countLabel(n, one, many) { return n === 1 ? 'Un ' + one : n + ' ' + many; }
+
+  categoryCard(id, counts) {
+    const c = this._categories[id];
+    const n = counts[id];
+    let level;
+    if (id === 'armonia' || id === 'tension') {
+      const a = counts.armonia, t = counts.tension, diff = a - t;
+      const many = (k, rest) => (k === 1 ? 'Es uno' : 'Son ' + k) + ' frente a ' + rest;
+      if (id === 'armonia') {
+        level = !a ? 'No hay aspectos de armonía entre sus planetas: el vínculo se sostiene más por la intensidad que por la comodidad, y la calma se construye con acuerdos.'
+          : diff > 2 ? many(a, t + ' de tensión') + ': la base del vínculo es amable y fácil de sostener. Conviene usar esa facilidad para hablar también de lo difícil.'
+          : diff < -2 ? many(a, t + ' de tensión') + ': menos, y por eso valiosos. Son los lugares a los que volver cuando el vínculo se pone intenso.'
+          : many(a, t + ' de tensión') + ', una mezcla pareja: el vínculo tiene lugares cómodos y también desafíos, algo que suele dar relaciones con vida.';
+      } else {
+        level = !t ? 'No hay aspectos de tensión entre sus planetas: la relación fluye con facilidad, aunque sin roces también cuesta que algo empuje a cambiar.'
+          : diff < -2 ? many(t, a + ' de armonía') + ': es un vínculo intenso, con roces que obligan a crecer. Nombrar las diferencias a tiempo evita que se acumulen.'
+          : diff > 2 ? many(t, a + ' de armonía') + ': los roces existen, pero tienen una base amable donde apoyarse. Por eso mismo conviene no esquivarlos.'
+          : many(t, a + ' de armonía') + ', una mezcla pareja: los roces conviven con lugares cómodos donde descansar de ellos.';
+      }
+    } else if (id === 'fusion') {
+      level = !n ? 'No hay conjunciones entre sus cartas: cada quien conserva su terreno, y el encuentro se da por afinidad o por contraste.'
+        : n < 3 ? 'Esas conjunciones marcan temas centrales del vínculo: allí lo de cada quien se mezcla y se potencia.'
+        : 'Hay muchas conjunciones: la relación se siente intensa y muy personal, con zonas donde cuesta distinguir qué es de cada quien.';
+    } else {
+      level = !n ? 'No hay contactos de chispa entre sus planetas personales: la atracción, si existe, nace de otros lugares, como la complicidad o la admiración.'
+        : n < 3 ? 'Hay algo de chispa: suficiente para que la atracción se note sin dominar la relación.'
+        : 'Hay mucha chispa: la atracción y el deseo ocupan un lugar central, algo que da vida y que también puede encender discusiones.';
+    }
+    return {
+      kicker: c.label, bg: c.bg, ink: c.ink, title: this.countLabel(n, 'aspecto de ' + c.label.toLowerCase(), 'aspectos de ' + c.label.toLowerCase()),
+      paras: [c.text, level], houseTitle: '', houseText: '',
+      foot: n ? (n === 1 ? 'Lo tienes abajo.' : 'Los tienes abajo, del más fuerte al más suave.') : ''
+    };
+  }
+
+  planetCard(focus, data) {
+    const astro = this.astro();
+    const isA = focus.side === 'a';
+    const owner = isA ? data.personA.name : data.personB.name;
+    const other = isA ? data.personB.name : data.personA.name;
+    const pos = (isA ? data.chartA : data.chartB).positions[focus.id];
+    const block = this.planetBlock(focus.id, pos, owner, other, isA ? data.cuspsB : data.cuspsA, data, this._colors[focus.side]);
+    const n = data.synastry.filter(a => (isA ? a.a : a.b) === focus.id).length;
+    return {
+      kicker: 'Planeta', bg: this._colors[focus.side], ink: '#2A1520', title: block.title, paras: [block.text], houseTitle: block.houseTitle, houseText: block.houseText,
+      foot: n ? this.countLabel(n, 'aspecto', 'aspectos') + ' con los planetas de ' + other + (n === 1 ? ': lo tienes abajo.' : ': los tienes abajo.')
+        : 'No forma aspectos con los planetas de ' + other + ' dentro del orbe.'
+    };
+  }
+
+  elementCard(id, data) {
+    const e = this._elements[id];
+    const signs = this.astro().SIGNS;
+    const inside = data.compositeList.filter(body => signs[body.sign].element === id);
+    const n = inside.length;
+    const names = inside.map(body => data.byId[body.id].name);
+    const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' y ' + names[names.length - 1] : names[0];
+    return {
+      kicker: 'Elemento', bg: e.bg, ink: '#2A1520', title: e.label + ': ' + (n === 1 ? 'un planeta' : n + ' planetas'),
+      paras: [e.text, n >= 4 ? e.many : n >= 2 ? e.some : e.none], houseTitle: '', houseText: '',
+      foot: n ? (n === 1 ? list + ' está' : list + ' están') + ' en signos de ' + e.label.toLowerCase() + '.' : 'Ningún planeta de la compuesta está en signos de ' + e.label.toLowerCase() + '.'
+    };
+  }
+
+  /* ---------- Rueda ---------- */
   continuous(id, angle) {
     const previous = this._rotations.get(id);
     const value = previous === undefined ? angle : previous + this.astro().delta(angle, previous);
@@ -1458,32 +1675,33 @@ class Component extends DCLogic {
 
   placement(label, angle, radius) {
     const point = this.point(angle, radius);
-    return { label, x: point.x / 3.3, y: point.y / 3.3 };
+    return { label, x: (point.x / 3.3).toFixed(3), y: (point.y / 3.3).toFixed(3) };
   }
 
   segment(angleA, radiusA, angleB, radiusB) {
     return 'M' + this.xy(this.point(angleA, radiusA)) + 'L' + this.xy(this.point(angleB, radiusB));
   }
 
-  zodiac(data) {
+  zodiac() {
     if (this._zodiac) return this._zodiac;
     const signs = this.astro().SIGNS;
-    const ring = Object.fromEntries(Object.keys(data.elements).map(id => [id, '']));
+    const ring = { fuego: '', tierra: '', aire: '', agua: '' };
     for (const sign of signs) {
       const start = sign.i * 30;
       const end = start + 30;
       ring[sign.element] += 'M' + this.xy(this.point(start, 165)) + 'A165 165 0 0 0 ' +
-        this.xy(this.point(end, 165)) + 'L' + this.xy(this.point(end, 145)) +
-        'A145 145 0 0 1 ' + this.xy(this.point(start, 145)) + 'Z';
+        this.xy(this.point(end, 165)) + 'L' + this.xy(this.point(end, 147)) +
+        'A147 147 0 0 1 ' + this.xy(this.point(start, 147)) + 'Z';
     }
     this._zodiac = {
       ringFuegoD: ring.fuego, ringTierraD: ring.tierra, ringAireD: ring.aire, ringAguaD: ring.agua,
-      signs: signs.map(sign => ({ ...this.placement(sign.name, sign.i * 30 + 15, 155), glyph: sign.glyph })),
-      ticksD: Array.from({ length: 72 }, (_, i) => this.segment(i * 5, i % 2 === 0 ? 137 : 141, i * 5, 145)).join('')
+      signs: signs.map(sign => ({ ...this.placement(sign.name, sign.i * 30 + 15, 156), glyph: sign.glyph })),
+      ticksD: Array.from({ length: 72 }, (_, i) => this.segment(i * 5, i % 2 === 0 ? 141.5 : 144, i * 5, 147)).join('')
     };
     return this._zodiac;
   }
 
+  // Reparte los planetas de una pista para que no se pisen (separación mínima: un planeta y un poco).
   fan(list, radius) {
     const ordered = list.slice().sort((a, b) => a.lon - b.lon);
     const norm = this.astro().norm;
@@ -1499,9 +1717,8 @@ class Component extends DCLogic {
     const symbols = ordered.slice(seam).concat(ordered.slice(0, seam));
     const start = symbols[0].lon;
     const angles = symbols.map(body => start + norm(body.lon - start));
-    // Leave 32 screen pixels between centers on each track across the longitude seam.
-    const minGap = 2 * Math.asin(16 / (radius * 300 / 330)) * 180 / Math.PI;
-    for (let pass = 0; pass < 100; pass++) {
+    const minGap = 2 * Math.asin(12.5 / radius) * 180 / Math.PI;
+    for (let pass = 0; pass < 120; pass++) {
       for (let i = 0; i < angles.length; i++) {
         const next = (i + 1) % angles.length;
         const gap = angles[next] - angles[i] + (next === 0 ? 360 : 0);
@@ -1513,170 +1730,252 @@ class Component extends DCLogic {
     return Object.fromEntries(symbols.map((body, i) => [body.id, angles[i]]));
   }
 
-  // Aspectos por página: 3 en el móvil, 8 en el escritorio (la app pasa layout: 'desktop').
-  perPage() {
-    return this.props && this.props.layout === 'desktop' ? 8 : 3;
-  }
-
-  select(index) {
-    this.setState({ sel: index, page: Math.floor(index / this.perPage()) });
-  }
-
-  selection(index, rows, data) {
-    if (rows[index]) return rows[index];
-    const offset = index - rows.length;
-    const bodyB = data.listB[offset - data.listA.length];
-    const body = bodyB || data.listA[offset] || data.listA[0];
-    const person = bodyB ? data.personB : data.personA;
-    const detailTitle = data.byId[body.id].name + ' de ' + person.name + ' en ' + this.astro().fmt(body.lon).text;
-    return {
-      planet: { side: bodyB ? 'b' : 'a', id: body.id }, detailTitle,
-      detail: detailTitle + '. Este planeta no forma aspectos dentro del orbe de la sinastría.'
-    };
-  }
-
-  planetTrack(list, person, side, radius, ticksRadius, asc, selected, rows, data) {
-    const cacheKey = side + radius;
-    if (!this._fans) this._fans = {};
-    if (!this._fans[cacheKey]) this._fans[cacheKey] = this.fan(list, radius);
-    const angles = this._fans[cacheKey];
-    let leadersD = '';
-    const planets = list.map((body, bodyIndex) => {
-      const angle = angles[body.id] - asc;
-      const counter = this.continuous(side + body.id, angle);
-      const isComposite = side === 'composite';
-      const selectedPlanet = selected.planet;
-      const selectedHere = selectedPlanet ? selectedPlanet.side === side && selectedPlanet.id === body.id
-        : isComposite ? selected.body.id === body.id : selected.aspect[side] === body.id;
-      const color = isComposite ? '#F8E6EE' : person.color;
-      const selectedComposite = isComposite && selectedHere;
-      const activeBg = selectedComposite ? '#F2DC8F' : selectedHere ? '#2A1520' : '#4B2D42';
-      const border = selectedComposite ? '#F2DC8F' : side === 'b' || selectedHere ? color : 'rgba(248,230,238,.3)';
-      leadersD += this.segment(body.lon - asc, ticksRadius, angle, radius);
-      const label = data.byId[body.id].name + (person ? ' de ' + person.name : '') +
-        ', ' + this.astro().fmt(body.lon).text + (body.retro ? ', retrógrado' : '');
-      const pick = () => {
-        const index = isComposite
-          ? rows.findIndex(item => item.body.id === body.id)
-          : rows.findIndex(item => item.aspect[side] === body.id);
-        if (index >= 0) this.select(index);
-        else this.setState({ sel: rows.length + bodyIndex + (side === 'b' ? data.listA.length : 0) });
-      };
-      return {
-        id: side + body.id, glyph: data.byId[body.id].glyph, rot: -counter, counter,
-        left: (165 - radius) / 3.3, degree: body.deg + '°', retro: body.retro ? 'R' : '',
-        bg: activeBg, ink: selectedComposite ? '#2A1520' : color,
-        border, z: selectedHere ? 2 : 1, selected: String(selectedHere), label, pick
-      };
-    });
-    return { planets, leadersD };
-  }
-
-  wheel(synastry, swapped, selected, rows, data) {
+  // Dibuja la rueda. look: qué planetas y qué aspectos resaltar (lo decide renderVals).
+  wheel(synastry, data, look) {
     const astro = this.astro();
-    const chart = swapped ? data.chartB : data.chartA;
-    const person = swapped ? data.personB : data.personA;
-    const angles = synastry ? chart.angles : data.compositeAngles;
-    const showHouses = synastry ? !person.noTime : Boolean(data.houses);
-    const cusps = showHouses ? (synastry ? chart.houses : data.houses).cusps : [];
+    const inner = this.state.swapped ? 'b' : 'a';
+    const innerChart = inner === 'a' ? data.chartA : data.chartB;
+    const innerPerson = inner === 'a' ? data.personA : data.personB;
+    const showHouses = synastry ? !innerPerson.noTime : Boolean(data.houses);
+    const angles = synastry ? innerChart.angles : data.compositeAngles;
+    const cusps = showHouses ? (synastry ? innerChart.houses.cusps : data.houses.cusps) : [];
     const asc = showHouses ? angles.asc : 0;
     const ringRotation = this.continuous('zodiac', asc);
-    const inner = synastry ? 57 : 68;
-    const cuspSegments = cusps.map(lon => this.segment(lon - asc, inner, lon - asc, 145));
-    const axisLabels = showHouses ? [this.placement('ASC', 0, inner - 11), this.placement('MC', angles.mc - asc, inner - 11)] : [];
-    const houseNumbers = synastry ? [] : cusps.map((cusp, i) => {
-      const mid = cusp + astro.norm(cusps[(i + 1) % cusps.length] - cusp) / 2;
-      return this.placement(String(i + 1), mid - asc, 81);
+    const hub = synastry ? 78 : 90;
+    const tracks = synastry
+      ? [{ side: inner, list: inner === 'a' ? data.listA : data.listB, radius: 102 },
+        { side: inner === 'a' ? 'b' : 'a', list: inner === 'a' ? data.listB : data.listA, radius: 128 }]
+      : [{ side: 'composite', list: data.compositeList, radius: 120 }];
+
+    const cuspSegments = cusps.map(lon => this.segment(lon - asc, hub, lon - asc, 147));
+    const houseNumbers = cusps.map((cusp, i) => {
+      const mid = cusp + astro.norm(cusps[(i + 1) % 12] - cusp) / 2;
+      return this.placement(String(i + 1), mid - asc, hub + 6.5);
     });
-    const tracks = synastry ? [
-      this.planetTrack(data.listA, data.personA, 'a', swapped ? 118 : 76, swapped ? 144 : 100, asc, selected, rows, data),
-      this.planetTrack(data.listB, data.personB, 'b', swapped ? 76 : 118, swapped ? 100 : 144, asc, selected, rows, data)
-    ] : [this.planetTrack(data.compositeList, null, 'composite', 111, 144, asc, selected, rows, data)];
-    const lineTypes = ['opposition', 'square', 'trine', 'sextile', 'quincunx'];
-    const aspectDim = Object.fromEntries(lineTypes.map(type => [type, '']));
-    const aspectBright = Object.fromEntries(lineTypes.map(type => [type, '']));
-    const aspects = synastry ? data.synastry : data.compositeAspects;
-    const positionsA = synastry ? data.chartA.positions : data.composite;
-    const positionsB = synastry ? data.chartB.positions : data.composite;
-    for (const aspect of aspects) {
-      if (aspect.type === 'conjunction') continue;
-      const bright = synastry ? aspect === selected.aspect : aspect.a === selected.body.id || aspect.b === selected.body.id;
-      const paths = bright ? aspectBright : aspectDim;
-      paths[aspect.type] += this.segment(positionsA[aspect.a].lon, inner, positionsB[aspect.b].lon, inner);
+    const axisLabels = showHouses ? [this.placement('AC', 0, hub - 9), this.placement('MC', angles.mc - asc, hub - 9)] : [];
+
+    if (!this._fans) this._fans = {};
+    let leadersD = '';
+    const dots = { aOn: '', aDim: '', bOn: '', bDim: '' };
+    const dotPath = (p, r) => 'M' + (p.x - r).toFixed(2) + ' ' + p.y.toFixed(2) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+    const markers = [];
+    for (const track of tracks) {
+      const cacheKey = track.side + track.radius;
+      if (!this._fans[cacheKey]) this._fans[cacheKey] = this.fan(track.list, track.radius);
+      const fanned = this._fans[cacheKey];
+      const outer = track.radius > 115;
+      for (const body of track.list) {
+        const exact = body.lon - asc;
+        const shown = fanned[body.id] - asc;
+        const spot = this.point(shown, track.radius);
+        // La línea fina une el planeta con su grado exacto: en el borde del zodíaco (pista de fuera) o en el centro (pista de dentro).
+        if (outer && synastry) leadersD += this.segment(exact, 147, exact, 143) + this.segment(exact, 143, shown, track.radius + 11.5);
+        else leadersD += this.segment(shown, track.radius - 11.5, exact, hub);
+        const state = look.marker(track.side, body.id);
+        const color = this._colors[track.side];
+        const owner = track.side === 'a' ? data.personA.name : track.side === 'b' ? data.personB.name : '';
+        const f = astro.fmt(body.lon);
+        markers.push({
+          key: track.side + '-' + body.id, glyph: data.byId[body.id].glyph,
+          x: (spot.x / 3.3).toFixed(3), y: (spot.y / 3.3).toFixed(3),
+          bg: color, ink: '#2A1520', opacity: state.dim ? '.32' : '1',
+          ring: state.on ? '0 0 0 2px #4B2D42,0 0 0 4px ' + color : 'none', z: state.on ? 3 : 1,
+          pressed: String(Boolean(state.on)),
+          label: (owner ? this.owned(body.id, owner, data) : this.compositeName(body.id, data)) + ', ' + f.text + (body.retro ? ', retrógrado' : ''),
+          pick: () => look.pick(track.side, body.id)
+        });
+        dots[(track.side === 'b' ? 'b' : 'a') + (state.dim ? 'Dim' : 'On')] += dotPath(this.point(exact, hub), 1.9);
+      }
+    }
+
+    // Las líneas de aspecto se agrupan por tipo: las normales y la del aspecto abierto, más gruesa.
+    const lw = this.props && this.props.layout === 'desktop' ? .62 : 1;
+    const lineD = Object.fromEntries(Object.keys(this._lineStyles).map(type => [type, { base: '', bold: '' }]));
+    for (const item of look.lines) {
+      const { aspect } = item;
+      if (!lineD[aspect.type]) continue;
+      const lonA = synastry ? data.chartA.positions[aspect.a].lon : data.composite[aspect.a].lon;
+      const lonB = synastry ? data.chartB.positions[aspect.b].lon : data.composite[aspect.b].lon;
+      lineD[aspect.type][item.bold ? 'bold' : 'base'] += this.segment(lonA - asc, hub, lonB - asc, hub);
     }
 
     return {
-      ...this.zodiac(data), ringRotation, ringCounter: -ringRotation, axisLabels, houseNumbers,
-      outerGuide: synastry ? 118 : 111, innerGuide: synastry ? 76 : 0,
+      ...this.zodiac(), ringRotation, ringCounter: -ringRotation, hubR: hub,
       cuspsD: cuspSegments.filter((_, i) => i % 3 !== 0).join(''),
       axesD: cuspSegments.filter((_, i) => i % 3 === 0).join(''),
-      leadersD: tracks.map(track => track.leadersD).join(''),
-      planets: tracks.flatMap(track => track.planets), aspectDim, aspectBright,
-      dimOpacity: synastry ? .25 : .12
+      houseNumbers, axisLabels, leadersD, markers, lineD, dots,
+      lineBase: { width: ((look.base.strong ? 1.6 : 1.15) * lw).toFixed(2), opacity: look.base.opacity },
+      lineBold: { width: (2.6 * lw).toFixed(2) },
+      guideR: synastry ? 115 : 0
     };
   }
 
+  /* ---------- Pantalla ---------- */
   renderVals() {
-    const { mode, swapped } = this.state;
+    const { mode, filter, focus, open, more } = this.state;
     const synastry = mode === 'sin';
     const birthA = this.birth('a');
     const birthB = this.birth('b');
     const data = this.data(birthA, birthB);
-    if (!this._rows) this._rows = { sin: this.rows(true, data), comp: this.rows(false, data) };
-    const allRows = this._rows[mode];
-    const total = allRows.length;
-    const selectionCount = total + (synastry ? data.listA.length + data.listB.length : 0);
-    const sel = this.state.sel < selectionCount ? this.state.sel : 0;
-    const per = this.perPage();
-    const pages = Math.max(1, Math.ceil(total / per));
-    const page = sel < total ? Math.floor(sel / per) : Math.min(this.state.page, pages - 1);
-    const first = page * per;
-    const last = Math.min(first + per, total);
-    const prevDisabled = page === 0;
-    const nextDisabled = last === total;
-    const selected = this.selection(sel, allRows, data);
-    const rows = allRows.slice(first, last).map((row, i) => {
-      const index = first + i;
-      const active = index === sel;
-      return {
-        ...row, selected: String(active),
-        bg: active ? '#2A1520' : 'transparent', ink: active ? '#E5937F' : '#2A1520',
-        pick: () => this.select(index)
-      };
-    });
     const { personA, personB } = data;
-    const legendPeople = swapped ? [personB, personA] : [personA, personB];
-    const legend = legendPeople.map((person, i) => ({ color: person.color, labelFull: person.name + (i === 0 ? ', dentro' : ', fuera') }));
+    const astro = this.astro();
+    const signs = astro.SIGNS;
+    const desktop = this.props && this.props.layout === 'desktop';
+    const first = desktop ? 10 : 8;
+
+    let tiles, card = null, rows, listAll, look, hint, listLabel, moreLabel = '';
+    if (synastry) {
+      const counts = { armonia: 0, tension: 0, fusion: 0, chispa: 0 };
+      data.synastry.forEach(a => { counts[a.family === 'conjuncion' ? 'fusion' : a.family] += 1; if (a.spark) counts.chispa += 1; });
+      const inCategory = (a, id) => id === 'chispa' ? a.spark : id === 'fusion' ? a.family === 'conjuncion' : a.family === id;
+      const focusSide = focus && focus.side !== 'composite' ? focus : null;
+      listAll = focusSide ? data.synastry.filter(a => (focusSide.side === 'a' ? a.a : a.b) === focusSide.id)
+        : filter ? data.synastry.filter(a => inCategory(a, filter)) : data.synastry;
+      const openAspect = data.synastry.find(a => a.key === open) || null;
+      if (focusSide) card = this.planetCard(focusSide, data);
+      else if (filter) card = this.categoryCard(filter, counts);
+
+      tiles = this._categoryOrder.map(id => {
+        const c = this._categories[id];
+        const on = filter === id && !focusSide;
+        return {
+          key: id, label: c.label, num: counts[id], bg: c.bg, ink: c.ink, pressed: String(on),
+          aria: c.label + ': ' + counts[id] + (on ? '. Toca para ver todos los aspectos' : '. Toca para ver cuáles son'),
+          shadow: on ? 'none' : '3px 3px 0 #2A1520', shift: on ? 'translate(3px,3px)' : 'none',
+          icon: on ? 'M3 3l6 6M9 3 3 9' : 'M6 2.5v7M2.5 6h7', showIcon: true,
+          pick: () => this.setState(s => ({ filter: s.filter === id && !s.focus ? null : id, focus: null, open: null, more: false }))
+        };
+      });
+
+      const narrowed = Boolean(focusSide || filter);
+      const shown = narrowed || more ? listAll : listAll.slice(0, first);
+      rows = shown.map(aspect => {
+        const isOpen = aspect.key === open;
+        const type = astro.ASPECTS.find(t => t.id === aspect.type);
+        const leading = this.owned(aspect.a, personA.name, data);
+        const trailing = this.owned(aspect.b, personB.name, data);
+        const orb = this.formatOrb(aspect.orb);
+        return {
+          key: aspect.key, isOpen, expanded: String(isOpen), regionId: 'vin-' + aspect.key,
+          leading, trailing, middle: this._aspectGlyphs[aspect.type], icon: this._aspectIcons[aspect.type], showIcon: true, showGlyph: false, mark: '',
+          meta: type.name + ' · orbe ' + orb + (aspect.spark ? ' · chispa' : ''),
+          label: this.Art(leading) + ' y ' + this.art(trailing) + ' en ' + type.name.toLowerCase() + ', orbe ' + orb,
+          bg: isOpen ? '#2A1520' : 'transparent', ink: isOpen ? '#F3C4B4' : '#2A1520',
+          reading: isOpen ? this.aspectReading(aspect, data) : null,
+          toggle: () => this.setState(s => ({ open: s.open === aspect.key ? null : aspect.key }))
+        };
+      });
+      if (!narrowed && listAll.length > first) moreLabel = more ? 'Ver menos' : 'Ver los ' + (listAll.length - first) + ' aspectos restantes';
+
+      // Qué se resalta en la rueda.
+      const involved = new Set();
+      const lineSet = narrowed ? listAll : data.synastry;
+      if (openAspect) { involved.add('a-' + openAspect.a); involved.add('b-' + openAspect.b); }
+      else if (narrowed) listAll.forEach(a => { involved.add('a-' + a.a); involved.add('b-' + a.b); });
+      if (focusSide) involved.add(focusSide.side + '-' + focusSide.id);
+      const anything = Boolean(openAspect || narrowed);
+      look = {
+        marker: (side, id) => ({
+          on: openAspect ? (side === 'a' ? openAspect.a === id : openAspect.b === id) : focusSide ? focusSide.side === side && focusSide.id === id : false,
+          dim: anything && !involved.has(side + '-' + id)
+        }),
+        pick: (side, id) => this.setState(s => {
+          const same = s.focus && s.focus.side === side && s.focus.id === id;
+          return { focus: same ? null : { side, id }, filter: null, open: null, more: false };
+        }),
+        lines: lineSet.map(aspect => ({ aspect, bold: aspect === openAspect })),
+        base: { opacity: openAspect ? '.16' : narrowed ? '.95' : '.42', strong: narrowed && !openAspect }
+      };
+      hint = 'Toca un planeta de la rueda, un cuadro de color o un aspecto de la lista para leerlo.';
+      listLabel = focusSide ? 'Aspectos de ' + this.owned(focusSide.id, focusSide.side === 'a' ? personA.name : personB.name, data)
+        : filter ? 'Aspectos de ' + this._categories[filter].label.toLowerCase() : 'Aspectos de sinastría';
+    } else {
+      const elementOf = body => signs[body.sign].element;
+      const counts = Object.fromEntries(this._elementOrder.map(id => [id, data.compositeList.filter(body => elementOf(body) === id).length]));
+      const element = this._elements[filter] ? filter : null;
+      listAll = element ? data.compositeList.filter(body => elementOf(body) === element) : data.compositeList;
+      if (element) card = this.elementCard(element, data);
+      tiles = this._elementOrder.map(id => {
+        const e = this._elements[id];
+        const on = element === id;
+        return {
+          key: id, label: e.label, num: counts[id], bg: e.bg, ink: '#2A1520', pressed: String(on),
+          aria: e.label + ': ' + counts[id] + (counts[id] === 1 ? ' planeta' : ' planetas') + (on ? '. Toca para ver todos' : '. Toca para ver cuáles son'),
+          shadow: on ? 'none' : '3px 3px 0 #2A1520', shift: on ? 'translate(3px,3px)' : 'none',
+          icon: on ? 'M3 3l6 6M9 3 3 9' : e.icon, showIcon: true,
+          pick: () => this.setState(s => ({ filter: s.filter === id ? null : id, open: null }))
+        };
+      });
+      const openBody = data.compositeList.find(body => 'c-' + body.id === open) || null;
+      rows = listAll.map(body => {
+        const key = 'c-' + body.id;
+        const isOpen = key === open;
+        const house = data.houses ? astro.houseOf(body.lon, data.houses.cusps) : 0;
+        const name = this.compositeName(body.id, data);
+        const f = astro.fmt(body.lon);
+        return {
+          key, isOpen, expanded: String(isOpen), regionId: 'vin-' + key,
+          leading: name + ' en ' + f.signName, trailing: '', middle: '', icon: '', showIcon: false, showGlyph: true, mark: data.byId[body.id].glyph,
+          meta: f.deg + '°' + (house ? ' · casa ' + house : '') + ' · ' + this._elements[elementOf(body)].label.toLowerCase(),
+          label: name + ' en ' + f.signName + (house ? ', casa ' + house : ''),
+          bg: isOpen ? '#2A1520' : 'transparent', ink: isOpen ? '#F3C4B4' : '#2A1520',
+          reading: isOpen ? this.compositeReading(body, data) : null,
+          toggle: () => this.setState(s => ({ open: s.open === key ? null : key }))
+        };
+      });
+      const partners = new Set();
+      if (openBody) data.compositeAspects.forEach(a => { if (a.a === openBody.id) partners.add(a.b); if (a.b === openBody.id) partners.add(a.a); });
+      look = {
+        marker: (side, id) => ({
+          on: openBody ? openBody.id === id : false,
+          dim: openBody ? openBody.id !== id && !partners.has(id) : element ? elementOf(data.composite[id]) !== element : false
+        }),
+        pick: (side, id) => this.setState(s => ({
+          open: s.open === 'c-' + id ? null : 'c-' + id,
+          filter: s.filter && elementOf(data.composite[id]) !== s.filter ? null : s.filter
+        })),
+        lines: data.compositeAspects
+          .filter(a => !openBody || a.a === openBody.id || a.b === openBody.id)
+          .map(aspect => ({ aspect, bold: false })),
+        base: { opacity: openBody ? '.95' : '.4', strong: Boolean(openBody) }
+      };
+      hint = 'Toca un planeta de la rueda, un elemento o un planeta de la lista para ver qué dice de la relación.';
+      listLabel = element ? 'Planetas en signos de ' + this._elements[element].label.toLowerCase() : 'Planetas de la carta compuesta';
+    }
+
+    const inner = this.state.swapped ? personB : personA;
+    const outer = this.state.swapped ? personA : personB;
+    const legend = [{ key: 'in', color: inner.color, labelFull: inner.name + ', dentro' }, { key: 'out', color: outer.color, labelFull: outer.name + ', fuera' }];
+    const total = data.synastry.length;
     return {
       title: personA.name + ' y ' + personB.name,
-      subtitle: synastry ? 'Sinastría / ' + total + ' aspectos' : data.houses ? 'Compuesta / casas Placidus' : 'Compuesta / sin casas',
+      subtitle: synastry ? 'Sinastría / ' + (total === 1 ? '1 aspecto' : total + ' aspectos') : data.houses ? 'Compuesta / casas Placidus' : 'Compuesta / sin casas',
       cities: this._cityOptions, people: [this.personFields('a', birthA), this.personFields('b', birthB)],
       showLegend: synastry, legend,
-      sinBg: synastry ? '#2A1520' : 'transparent', sinInk: synastry ? '#E5937F' : '#2A1520',
-      compBg: synastry ? 'transparent' : '#2A1520', compInk: synastry ? '#2A1520' : '#E5937F',
-      swapBg: synastry && swapped ? '#2A1520' : 'transparent', swapInk: synastry && swapped ? '#E5937F' : '#2A1520',
-      wheelLabel: synastry ? 'Rueda de sinastría. ' + legend.map(person => person.labelFull).join('. ') : 'Rueda de la carta compuesta',
-      scoresLabel: synastry ? 'Balance de aspectos' : 'Balance de elementos',
-      listLabel: synastry ? 'Aspectos de sinastría' : 'Posiciones de la carta compuesta',
-      sinPressed: String(synastry), compPressed: String(!synastry), swapPressed: String(synastry && swapped), swapDisabled: !synastry,
-      selectSin: () => { if (!synastry) this.setState({ mode: 'sin', page: 0, sel: 0 }); },
-      selectComp: () => { if (synastry) this.setState({ mode: 'comp', page: 0, sel: 0 }); },
+      sinBg: synastry ? '#2A1520' : 'transparent', sinInk: synastry ? '#F3C4B4' : '#2A1520',
+      compBg: synastry ? 'transparent' : '#2A1520', compInk: synastry ? '#2A1520' : '#F3C4B4',
+      swapBg: synastry && this.state.swapped ? '#2A1520' : 'transparent', swapInk: synastry && this.state.swapped ? '#F3C4B4' : '#2A1520',
+      sinPressed: String(synastry), compPressed: String(!synastry), swapPressed: String(synastry && this.state.swapped), swapDisabled: !synastry,
+      selectSin: () => { if (!synastry) this.setState({ mode: 'sin', filter: null, focus: null, open: null, more: false }); },
+      selectComp: () => { if (synastry) this.setState({ mode: 'comp', filter: null, focus: null, open: null, more: false }); },
       swap: () => { if (synastry) this.setState(state => ({ swapped: !state.swapped })); },
-      prevDisabled, nextDisabled, pageLabel: total ? (first + 1) + '–' + last + ' de ' + total : 'Sin aspectos',
-      prevPage: () => { if (!prevDisabled) this.select(first - per); },
-      nextPage: () => { if (!nextDisabled) this.select(last); },
-      scores: (synastry ? data.scores : data.balance).map(score => ({
-        ...score, showIcon: !synastry, border: !synastry && score.label === 'Fuego' ? '1px solid #2A1520' : '0'
-      })),
-      rows, explanation: selected.detail,
-      // En el escritorio, la primera frase va como título y el resto debajo.
-      detailTitle: selected.detailTitle,
-      detailText: selected.detail.slice(selected.detailTitle.length + 2),
-      ...this.wheel(synastry, swapped, selected, allRows, data)
+      wheelLabel: synastry ? 'Rueda de sinastría. ' + legend.map(person => person.labelFull).join('. ') : 'Rueda de la carta compuesta',
+      scoresLabel: synastry ? 'Tipos de aspecto' : 'Elementos de la carta compuesta',
+      tiles, hint, showHint: !card,
+      showCard: Boolean(card),
+      card: card ? {
+        ...card, showHouse: Boolean(card.houseTitle), showFoot: Boolean(card.foot),
+        close: () => this.setState({ filter: null, focus: null, open: null, more: false })
+      } : null,
+      listLabel, rows, emptyList: rows.length === 0,
+      emptyText: synastry ? 'No hay aspectos de este tipo entre sus cartas.' : 'Ningún planeta de la compuesta está en este elemento.',
+      showMore: Boolean(moreLabel), moreLabel,
+      toggleMore: () => this.setState(s => ({ more: !s.more, open: s.more ? null : s.open })),
+      ...this.wheel(synastry, data, look)
     };
   }
 }
-return Object.assign({"id":"vinculos","bg":"#E5937F","ink":"#2A1520","layouts":[{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n.ab-root{background:none!important}.ab-root>.grain{display:none!important}\n:host{margin:0;background:#E5937F}\na{color:#2A1520}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.chip{transition:background-color .2s,color .2s}\n.chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}\n.v-sum{list-style:none;transition:background-color .2s}\n.v-sum::-webkit-details-marker{display:none}\n.v-sum:hover{background-color:rgba(42,21,32,.08)}\n.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\ndetails[open] .chev{transform:rotate(180deg)}\n.field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px 'Inter Tight',system-ui,sans-serif}\n.field:disabled{opacity:.45}\n.lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}\n.chip:disabled{cursor:default;opacity:.5}\n:focus-visible{outline:2px solid #2A1520;outline-offset:2px}\n.dark-focus:focus-visible,[aria-pressed='true']:focus-visible{outline-color:#F2DC8F;outline-offset:-3px}\n.planet-arm:focus-within{z-index:30!important}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;overflow:clip;display:flex;flex-direction:column;background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"main","a":[["style","position:relative;flex:1 0 auto;padding:16px 18px 30px"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:34px;font-weight:400;line-height:.95;letter-spacing:-.05em"]],"c":[{"t":["","title",""]}]},"\n",{"e":"p","a":[["style","margin:6px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","subtitle",""]}]},"\n",{"e":"section","a":[["aria-label","Datos de nacimiento"],["style","margin-top:16px;border-top:1.5px solid #2A1520"]],"c":["\n",{"for":"people","as":"person","c":["\n",{"e":"details","a":[["style","border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"summary","a":[["class","v-sum"],["style","display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:","person.color",""]}]],"c":[]},"\n",{"e":"span","a":[["style","min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600"]],"c":[{"t":["","person.heading",""]}]},"\n",{"e":"span","a":[["style","flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em"]],"c":[{"t":["","person.summary",""]}]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;gap:14px;padding:4px 2px 18px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Nombre"]},"\n",{"e":"input","a":[["type","text"],["class","field"],["value",{"w":"person.name"}],["onChange",{"on":"change","w":"person.setName"}],["autocomplete","off"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Fecha"]},"\n",{"e":"input","a":[["type","date"],["class","field"],["value",{"w":"person.dateStr"}],["onChange",{"on":"change","w":"person.setDate"}],["aria-invalid",{"w":"person.dateInvalid"}],["aria-describedby",{"w":"person.dateNoticeId"}]],"c":[]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Hora"]},"\n",{"e":"input","a":[["type","time"],["class","field"],["value",{"w":"person.timeStr"}],["onChange",{"on":"change","w":"person.setTime"}],["disabled",{"w":"person.noTime"}],["aria-invalid",{"w":"person.timeInvalid"}],["aria-describedby",{"p":["","person.timeNoticeId"," ","person.timeNoteId",""]}]],"c":[]},"\n"]},"\n"]},"\n",{"e":"p","a":[["id",{"w":"person.dateNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.dateNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.dateNotice.text",""]}]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.timeNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.timeNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Ciudad"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"person.cityId"}],["onChange",{"on":"change","w":"person.setCity"}]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"person.toggleTime"}],["aria-pressed",{"w":"person.timePressed"}],["style","display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:","person.timeMark",";color:#E5937F"]}]],"c":["\n",{"e":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["opacity:","person.timeCheck",""]}]],"c":[{"e":"path","a":[["d","M2.4 6l2.2 2.2 4.8-4.8"]],"c":[]}]},"\n"]},"\nNo sé la hora\n"]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoteId"}],["style",{"p":["display:","person.timeNoteDisplay",";margin:-8px 0 0;font-size:14px;line-height:1.25"]}]],"c":["Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados."]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;gap:8px;margin-top:18px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Tipo de carta"],["style","display:flex;flex:1;min-width:0"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectSin"}],["aria-pressed",{"w":"sinPressed"}],["style",{"p":["flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;background:","sinBg",";color:","sinInk",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["Sinastría"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectComp"}],["aria-pressed",{"w":"compPressed"}],["style",{"p":["flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;border-left:0;background:","compBg",";color:","compInk",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["Compuesta"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"swap"}],["disabled",{"w":"swapDisabled"}],["aria-label","Cambiar quién va dentro"],["aria-pressed",{"w":"swapPressed"}],["style",{"p":["display:grid;place-items:center;flex:0 0 44px;box-sizing:border-box;width:44px;height:44px;padding:0;border:1.5px solid #2A1520;background:","swapBg",";color:","swapInk",";cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"]],"c":[]}]},"\n"]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:45px 300px 45px;align-items:center;height:310px;margin:10px -18px 0"]],"c":["\n",{"e":"div","a":[["style","display:flex;flex-direction:column;align-items:center;gap:18px"]],"c":["\n",{"if":"showLegend","c":["\n",{"for":"legend","as":"person","c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:5px;writing-mode:vertical-rl;transform:rotate(180deg);font:10px/1 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase"]],"c":[{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:block;width:8px;height:8px;box-sizing:border-box;border:1px solid #4B2D42;border-radius:50%;background:","person.color",""]}]],"c":[]},{"t":["","person.labelFull",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label",{"w":"wheelLabel"}],["style","position:relative;width:300px;height:300px;isolation:isolate;background:#4B2D42;border-radius:50%"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","300"],["height","300"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"ringFuegoD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringTierraD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAireD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAguaD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width","1"]],"c":[]},"\n"]},"\n",{"for":"signs","as":"s","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","s.x","%;top:","s.y","%;transform:translate(-50%,-50%) rotate(","ringCounter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:14px"]}]],"c":[{"t":["","s.glyph",""]}]},"\n"]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","300"],["height","300"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"outerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".16"],["stroke-width","1"]],"c":[]},"\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"innerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".26"],["stroke-width","1"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"cuspsD"}],["stroke","#F8E6EE"],["stroke-width","1"],["stroke-opacity",".46"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"axesD"}],["stroke","#F8E6EE"],["stroke-width","2"],["stroke-opacity",".76"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"leadersD"}],["stroke","#F8E6EE"],["stroke-opacity",".7"],["stroke-width","1"]],"c":[]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","300"],["height","300"],["viewBox","0 0 330 330"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}],["fill","none"]],"c":["\n",{"e":"path","a":[["d",{"w":"aspectDim.opposition"}],["stroke","#E5937F"],["stroke-width","2"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.square"}],["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.trine"}],["stroke","#A9C8D8"],["stroke-width","1.6"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.sextile"}],["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.quincunx"}],["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["stroke-linecap","round"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.opposition"}],["stroke","#E5937F"],["stroke-width","2"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.square"}],["stroke","#E5937F"],["stroke-width","1.6"],["stroke-dasharray","6 5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.trine"}],["stroke","#A9C8D8"],["stroke-width","1.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.sextile"}],["stroke","#C2D1A9"],["stroke-width","1.4"],["stroke-dasharray","4 4"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.quincunx"}],["stroke","#F1C6DA"],["stroke-width","1.2"],["stroke-dasharray","1 4"],["stroke-linecap","round"]],"c":[]},"\n"]},"\n",{"for":"axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","%;top:","axis.y","%;transform:translate(-50%,-50%);pointer-events:none;background:#4B2D42;color:#F8E6EE;padding:0 2px;font:10px/1 'Space Mono',monospace"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","%;top:","house.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:11px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"planets","as":"p","c":["\n",{"e":"div","a":[["class","planet-arm"],["style",{"p":["position:absolute;inset:0;pointer-events:none;z-index:","p.z",";transform:rotate(","p.rot","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","dark-focus"],["onClick",{"on":"click","w":"p.pick"}],["aria-label",{"w":"p.label"}],["aria-pressed",{"w":"p.selected"}],["style",{"p":["position:absolute;top:50%;left:0;display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(3px * ","p.left"," - 22px),-50%);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:relative;display:grid;place-items:center;width:30px;height:30px;box-sizing:border-box;border:1px solid ","p.border",";border-radius:50%;background:","p.bg",";color:","p.ink",";transform:rotate(","p.counter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["style","font-size:20px"]],"c":[{"t":["","p.glyph",""]}]},"\n",{"e":"span","a":[["style","position:absolute;left:50%;top:calc(100% - 1px);transform:translateX(-50%);pointer-events:none;padding:0 1px;white-space:nowrap;background:#4B2D42;color:#F8E6EE;font:8px/1 'Space Mono',monospace"]],"c":[{"t":["","p.degree","","p.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-hidden","true"],["style","display:grid;place-items:center;overflow:hidden;align-self:stretch"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:46px;line-height:.78;color:rgba(42,21,32,.23);white-space:nowrap"]],"c":["VÍNCULOS"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-label",{"w":"scoresLabel"}],["role","group"],["style","display:flex;gap:4px;margin-top:4px"]],"c":["\n",{"for":"scores","as":"score","c":["\n",{"e":"div","a":[["style",{"p":["display:flex;flex:1;min-width:0;box-sizing:border-box;flex-direction:column;justify-content:space-between;height:64px;padding:8px 9px 6px;border:","score.border",";background:","score.bg",";color:","score.ink",""]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:2px"]],"c":["\n",{"e":"span","a":[["style","font:10px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","score.label",""]}]},"\n",{"if":"score.showIcon","c":[{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"score.icon"}]],"c":[]}]}]},"\n"]},"\n",{"e":"span","a":[["style","font:900 40px/.8 'Big Shoulders Display',sans-serif"]],"c":[{"t":["","score.num",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"section","a":[["aria-label",{"w":"listLabel"}],["style","margin-top:10px"]],"c":["\n",{"for":"rows","as":"r","c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"r.pick"}],["aria-pressed",{"w":"r.selected"}],["aria-label",{"w":"r.label"}],["style",{"p":["display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;height:52px;box-sizing:border-box;padding:0 10px;border:0;border-bottom:1px solid rgba(42,21,32,.45);background:","r.bg",";color:","r.ink",";font:600 14px/1.2 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"r.icon"}]],"c":[]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:5px;min-width:0"]],"c":[{"e":"span","a":[],"c":[{"t":["","r.leading",""]}]},{"e":"span","a":[["aria-hidden","true"],["class","glyph"],["style","font-size:12px"]],"c":[{"t":["","r.middle",""]}]},{"e":"span","a":[],"c":[{"t":["","r.trailing",""]}]}]},"\n",{"e":"span","a":[["style","justify-self:end;font:11px/1 'Space Mono',monospace;white-space:nowrap"]],"c":[{"t":["","r.orb",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Páginas"],["style","display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"prevPage"}],["disabled",{"w":"prevDisabled"}],["aria-label","Página anterior"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 25px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["‹"]},"\n",{"e":"span","a":[["aria-live","polite"],["style","justify-self:center;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]],"c":[{"t":["","pageLabel",""]}]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"nextPage"}],["disabled",{"w":"nextDisabled"}],["aria-label","Página siguiente"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 25px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["›"]},"\n"]},"\n",{"e":"p","a":[["aria-live","polite"],["aria-atomic","true"],["style","margin:0;padding:4px 0 0;color:#2A1520;font:500 15px/1.3 'Inter Tight',system-ui,sans-serif"]],"c":[{"t":["","explanation",""]}]},"\n"]},"\n"]}]},{"w":1280,"h":900,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n.ab-root{background:none!important}.ab-root>.grain{display:none!important}\n:host{margin:0;background:#E5937F}\na{color:#2A1520}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.chip{transition:background-color .2s,color .2s}\n.chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}\n.v-sum{list-style:none;transition:background-color .2s}\n.v-sum::-webkit-details-marker{display:none}\n.v-sum:hover{background-color:rgba(42,21,32,.08)}\n.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\ndetails[open] .chev{transform:rotate(180deg)}\n.field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px 'Inter Tight',system-ui,sans-serif}\n.field:disabled{opacity:.45}\n.lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}\n.chip:disabled{cursor:default;opacity:.5}\n:focus-visible{outline:2px solid #2A1520;outline-offset:2px}\n.dark-focus:focus-visible,[aria-pressed='true']:focus-visible{outline-color:#F2DC8F;outline-offset:-3px}\n.planet-arm:focus-within{z-index:30!important}\n.planet-dot{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .2s}\n.planet-arm button:hover .planet-dot{box-shadow:0 0 0 2px #F8E6EE}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;overflow:clip;display:grid;grid-template-rows:112px auto;box-sizing:border-box;padding-bottom:44px;background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"div","a":[["style","position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"div","a":[["style","min-width:0"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"]],"c":[{"t":["","title",""]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","subtitle",""]}]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;flex:none;gap:6px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Tipo de carta"],["style","display:flex"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectSin"}],["aria-pressed",{"w":"sinPressed"}],["style",{"p":["min-height:38px;padding:0 14px;border:1.5px solid #2A1520;background:","sinBg",";color:","sinInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["Sinastría"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectComp"}],["aria-pressed",{"w":"compPressed"}],["style",{"p":["min-height:38px;padding:0 14px;border:1.5px solid #2A1520;border-left:0;background:","compBg",";color:","compInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["Compuesta"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"swap"}],["disabled",{"w":"swapDisabled"}],["aria-pressed",{"w":"swapPressed"}],["style",{"p":["display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1.5px solid #2A1520;background:","swapBg",";color:","swapInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","18"],["height","18"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"]],"c":[]}]},"\nCambiar quién va dentro\n"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;display:grid;grid-template-columns:120px 600px minmax(0,1fr);column-gap:30px;padding:24px 28px 0 10px;box-sizing:border-box;min-height:0"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","display:flex;align-items:center;justify-content:center;height:600px"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);font-family:'Big Shoulders Display',sans-serif;font-size:172px;font-weight:900;line-height:.78;letter-spacing:-.035em;color:#4B2D42;white-space:nowrap"]],"c":["VÍNCULOS"]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;flex-direction:column;align-items:center;gap:20px"]],"c":["\n",{"e":"section","a":[["aria-label",{"w":"wheelLabel"}],["style","position:relative;width:600px;height:600px;isolation:isolate;background:#4B2D42;border-radius:50%"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"ringFuegoD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringTierraD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAireD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAguaD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".45"],["stroke-width",".6"]],"c":[]},"\n"]},"\n",{"for":"signs","as":"s","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","s.x","%;top:","s.y","%;transform:translate(-50%,-50%) rotate(","ringCounter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:24px"]}]],"c":[{"t":["","s.glyph",""]}]},"\n"]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"outerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".16"],["stroke-width",".6"]],"c":[]},"\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"innerGuide"}],["stroke","#F8E6EE"],["stroke-opacity",".26"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"cuspsD"}],["stroke","#F8E6EE"],["stroke-width",".6"],["stroke-opacity",".46"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"axesD"}],["stroke","#F8E6EE"],["stroke-width","1.2"],["stroke-opacity",".76"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"leadersD"}],["stroke","#F8E6EE"],["stroke-opacity",".7"],["stroke-width",".6"]],"c":[]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}],["fill","none"]],"c":["\n",{"e":"path","a":[["d",{"w":"aspectDim.opposition"}],["stroke","#E5937F"],["stroke-width","1.3"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.square"}],["stroke","#E5937F"],["stroke-width","1.05"],["stroke-dasharray","4 3.3"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.trine"}],["stroke","#A9C8D8"],["stroke-width","1.05"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.sextile"}],["stroke","#C2D1A9"],["stroke-width",".9"],["stroke-dasharray","2.6 2.6"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectDim.quincunx"}],["stroke","#F1C6DA"],["stroke-width",".8"],["stroke-dasharray",".6 2.6"],["stroke-linecap","round"],["opacity",{"w":"dimOpacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.opposition"}],["stroke","#E5937F"],["stroke-width","1.3"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.square"}],["stroke","#E5937F"],["stroke-width","1.05"],["stroke-dasharray","4 3.3"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.trine"}],["stroke","#A9C8D8"],["stroke-width","1.05"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.sextile"}],["stroke","#C2D1A9"],["stroke-width",".9"],["stroke-dasharray","2.6 2.6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"aspectBright.quincunx"}],["stroke","#F1C6DA"],["stroke-width",".8"],["stroke-dasharray",".6 2.6"],["stroke-linecap","round"]],"c":[]},"\n"]},"\n",{"for":"axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","%;top:","axis.y","%;transform:translate(-50%,-50%);pointer-events:none;padding:2px 3px;background:#4B2D42;color:#F8E6EE;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","%;top:","house.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:13px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"planets","as":"p","c":["\n",{"e":"div","a":[["class","planet-arm"],["style",{"p":["position:absolute;inset:0;pointer-events:none;z-index:","p.z",";transform:rotate(","p.rot","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"button","a":[["type","button"],["class","dark-focus"],["onClick",{"on":"click","w":"p.pick"}],["aria-label",{"w":"p.label"}],["aria-pressed",{"w":"p.selected"}],["style",{"p":["position:absolute;top:50%;left:0;display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(6px * ","p.left"," - 24px),-50%);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["class","planet-dot"],["style",{"p":["position:relative;display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1.5px solid ","p.border",";border-radius:50%;background:","p.bg",";color:","p.ink",";transform:rotate(","p.counter","deg)"]}]],"c":["\n",{"e":"span","a":[["class","glyph"],["style","font-size:24px"]],"c":[{"t":["","p.glyph",""]}]},"\n",{"e":"span","a":[["style","position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);pointer-events:none;padding:1px 2px;white-space:nowrap;background:#4B2D42;color:#F8E6EE;font:10px/1 'Space Mono',monospace"]],"c":[{"t":["","p.degree","","p.retro",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showLegend","c":["\n",{"e":"div","a":[["style","display:flex;justify-content:center;gap:28px;font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"for":"legend","as":"person","c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:8px"]],"c":[{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:block;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #4B2D42;border-radius:50%;background:","person.color",""]}]],"c":[]},{"t":["","person.labelFull",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"aside","a":[["aria-label","Lectura del vínculo"],["style","min-width:0"]],"c":["\n",{"e":"section","a":[["aria-label","Datos de nacimiento"],["style","margin-bottom:18px;border-top:1.5px solid #2A1520"]],"c":["\n",{"for":"people","as":"person","c":["\n",{"e":"details","a":[["style","border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"summary","a":[["class","v-sum"],["style","display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:","person.color",""]}]],"c":[]},"\n",{"e":"span","a":[["style","min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600"]],"c":[{"t":["","person.heading",""]}]},"\n",{"e":"span","a":[["style","flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em"]],"c":[{"t":["","person.summary",""]}]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;gap:14px;padding:4px 2px 18px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Nombre"]},"\n",{"e":"input","a":[["type","text"],["class","field"],["value",{"w":"person.name"}],["onChange",{"on":"change","w":"person.setName"}],["autocomplete","off"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Fecha"]},"\n",{"e":"input","a":[["type","date"],["class","field"],["value",{"w":"person.dateStr"}],["onChange",{"on":"change","w":"person.setDate"}],["aria-invalid",{"w":"person.dateInvalid"}],["aria-describedby",{"w":"person.dateNoticeId"}]],"c":[]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Hora"]},"\n",{"e":"input","a":[["type","time"],["class","field"],["value",{"w":"person.timeStr"}],["onChange",{"on":"change","w":"person.setTime"}],["disabled",{"w":"person.noTime"}],["aria-invalid",{"w":"person.timeInvalid"}],["aria-describedby",{"p":["","person.timeNoticeId"," ","person.timeNoteId",""]}]],"c":[]},"\n"]},"\n"]},"\n",{"e":"p","a":[["id",{"w":"person.dateNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.dateNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.dateNotice.text",""]}]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.timeNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.timeNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Ciudad"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"person.cityId"}],["onChange",{"on":"change","w":"person.setCity"}]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"person.toggleTime"}],["aria-pressed",{"w":"person.timePressed"}],["style","display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:","person.timeMark",";color:#E5937F"]}]],"c":["\n",{"e":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["opacity:","person.timeCheck",""]}]],"c":[{"e":"path","a":[["d","M2.4 6l2.2 2.2 4.8-4.8"]],"c":[]}]},"\n"]},"\nNo sé la hora\n"]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoteId"}],["style",{"p":["display:","person.timeNoteDisplay",";margin:-8px 0 0;font-size:14px;line-height:1.25"]}]],"c":["Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados."]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-label",{"w":"scoresLabel"}],["role","group"],["style","display:flex;gap:6px"]],"c":["\n",{"for":"scores","as":"score","c":["\n",{"e":"div","a":[["style",{"p":["display:flex;flex:1;min-width:0;box-sizing:border-box;flex-direction:column;justify-content:space-between;height:96px;padding:12px 12px 10px;border:","score.border",";background:","score.bg",";color:","score.ink",""]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:4px"]],"c":["\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","score.label",""]}]},"\n",{"if":"score.showIcon","c":[{"e":"svg","a":[["aria-hidden","true"],["width","13"],["height","13"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"score.icon"}]],"c":[]}]}]},"\n"]},"\n",{"e":"span","a":[["style","font:900 60px/.8 'Big Shoulders Display',sans-serif"]],"c":[{"t":["","score.num",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["aria-live","polite"],["aria-atomic","true"],["style","height:150px;box-sizing:border-box;margin-top:18px;padding-top:14px;border-top:1.5px solid #2A1520;overflow:hidden"]],"c":["\n",{"e":"h2","a":[["style","margin:0;font-size:26px;line-height:1.05;font-weight:400;letter-spacing:-.035em"]],"c":[{"t":["","detailTitle",""]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font-size:16px;line-height:1.3"]],"c":[{"t":["","detailText",""]}]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","vin-d-lista"],["style","margin-top:6px"]],"c":["\n",{"e":"h2","a":[["id","vin-d-lista"],["style","margin:0 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","listLabel",""]}]},"\n",{"e":"div","a":[["style","height:321px;box-sizing:border-box;border-top:1px solid rgba(42,21,32,.45)"]],"c":["\n",{"for":"rows","as":"r","c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"r.pick"}],["aria-pressed",{"w":"r.selected"}],["aria-label",{"w":"r.label"}],["style",{"p":["display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:40px;box-sizing:border-box;padding:0 10px;border:0;border-bottom:1px solid rgba(42,21,32,.45);background:","r.bg",";color:","r.ink",";font:500 15px/1.2 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"r.icon"}]],"c":[]}]},"\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"]],"c":[{"e":"span","a":[],"c":[{"t":["","r.leading",""]}]},{"e":"span","a":[["aria-hidden","true"],["class","glyph"],["style","font-size:13px"]],"c":[{"t":["","r.middle",""]}]},{"e":"span","a":[],"c":[{"t":["","r.trailing",""]}]}]},"\n",{"e":"span","a":[["style","justify-self:end;font:11px/1 'Space Mono',monospace;white-space:nowrap"]],"c":[{"t":["","r.orb",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Páginas"],["style","display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:4px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"prevPage"}],["disabled",{"w":"prevDisabled"}],["aria-label","Página anterior"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 26px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["‹"]},"\n",{"e":"span","a":[["aria-live","polite"],["style","justify-self:center;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]],"c":[{"t":["","pageLabel",""]}]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"nextPage"}],["disabled",{"w":"nextDisabled"}],["aria-label","Página siguiente"],["style","height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 26px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["›"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]}]}]}, {
+return Object.assign({"id":"vinculos","bg":"#F3C4B4","ink":"#2A1520","layouts":[{"w":390,"h":844,"mobile":true,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n.ab-root{background:none!important}.ab-root>.grain{display:none!important}\n:host{margin:0;background:#F3C4B4}\na{color:#2A1520}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.chip{transition:background-color .2s,color .2s}\n.chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}\n.v-sum{list-style:none;transition:background-color .2s}\n.v-sum::-webkit-details-marker{display:none}\n.v-sum:hover{background-color:rgba(42,21,32,.08)}\n.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\ndetails[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}\n.field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px 'Inter Tight',system-ui,sans-serif}\n.field:disabled{opacity:.45}\n.lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}\n.chip:disabled{cursor:default;opacity:.5}\n:focus-visible{outline:2px solid #2A1520;outline-offset:2px}\n.dark-focus:focus-visible{outline:2px solid #F2DC8F;outline-offset:1px}\n.tile{transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .15s cubic-bezier(.2,.8,.2,1)}\n.tile:active{transform:translate(3px,3px)!important;box-shadow:none!important}\n.mk{transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),opacity .2s}\n.mk:hover .dot{outline:2px solid #F8E6EE;outline-offset:1px}\n.row-btn{transition:background-color .2s,color .2s}\n.row-btn[aria-expanded='false']:hover{background-color:rgba(42,21,32,.08)}\n.reading{animation:rd .24s cubic-bezier(.2,.8,.2,1)}\n@keyframes rd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}\n.rp{margin:0 0 12px;font-size:16px;line-height:1.5}\n.rnote{margin:0 0 4px;padding-left:12px;border-left:2px solid #2A1520;font-size:15px;line-height:1.45}\n.rblock{margin:16px 0 0;padding-top:14px;border-top:1px dashed rgba(42,21,32,.5)}\n.rh{display:flex;align-items:center;gap:9px;margin:0 0 8px;font:600 15px/1.3 'Inter Tight',system-ui,sans-serif}\n.rh-dot{display:grid;place-items:center;flex:none;width:24px;height:24px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;font-size:13px}\n.rlist{list-style:none;margin:0 0 8px;padding:0}\n.rlist li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;padding:9px 0;border-top:1px solid rgba(42,21,32,.25);font-size:15px;line-height:1.4}\n.ask{margin:16px 0 8px;padding:12px 14px;border:1.5px solid #2A1520;font-size:16px;font-weight:500;line-height:1.4}\n.ask b{display:block;margin-bottom:4px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:390px;overflow:clip;display:flex;flex-direction:column;background:#F3C4B4;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"main","a":[["style","position:relative;flex:1 0 auto;padding:16px 18px 30px"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:34px;font-weight:400;line-height:.95;letter-spacing:-.05em"]],"c":[{"t":["","title",""]}]},"\n",{"e":"p","a":[["style","margin:6px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","subtitle",""]}]},"\n",{"e":"section","a":[["aria-label","Datos de nacimiento"],["style","margin-top:16px;border-top:1.5px solid #2A1520"]],"c":["\n",{"for":"people","as":"person","c":["\n",{"e":"details","a":[["style","border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"summary","a":[["class","v-sum"],["style","display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:","person.color",""]}]],"c":[]},"\n",{"e":"span","a":[["style","min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600"]],"c":[{"t":["","person.heading",""]}]},"\n",{"e":"span","a":[["style","flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em"]],"c":[{"t":["","person.summary",""]}]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;gap:14px;padding:4px 2px 18px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Nombre"]},"\n",{"e":"input","a":[["type","text"],["class","field"],["value",{"w":"person.name"}],["onChange",{"on":"change","w":"person.setName"}],["autocomplete","off"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Fecha"]},"\n",{"e":"input","a":[["type","date"],["class","field"],["value",{"w":"person.dateStr"}],["onChange",{"on":"change","w":"person.setDate"}],["aria-invalid",{"w":"person.dateInvalid"}],["aria-describedby",{"w":"person.dateNoticeId"}]],"c":[]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Hora"]},"\n",{"e":"input","a":[["type","time"],["class","field"],["value",{"w":"person.timeStr"}],["onChange",{"on":"change","w":"person.setTime"}],["disabled",{"w":"person.noTime"}],["aria-invalid",{"w":"person.timeInvalid"}],["aria-describedby",{"p":["","person.timeNoticeId"," ","person.timeNoteId",""]}]],"c":[]},"\n"]},"\n"]},"\n",{"e":"p","a":[["id",{"w":"person.dateNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.dateNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.dateNotice.text",""]}]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.timeNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.timeNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Ciudad"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"person.cityId"}],["onChange",{"on":"change","w":"person.setCity"}]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"person.toggleTime"}],["aria-pressed",{"w":"person.timePressed"}],["style","display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:","person.timeMark",";color:#F3C4B4"]}]],"c":["\n",{"e":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["opacity:","person.timeCheck",""]}]],"c":[{"e":"path","a":[["d","M2.4 6l2.2 2.2 4.8-4.8"]],"c":[]}]},"\n"]},"\nNo sé la hora\n"]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoteId"}],["style",{"p":["display:","person.timeNoteDisplay",";margin:-8px 0 0;font-size:14px;line-height:1.25"]}]],"c":["Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados."]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label","Tipo de carta"],["style","display:flex;margin-top:18px"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectSin"}],["aria-pressed",{"w":"sinPressed"}],["style",{"p":["flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;background:","sinBg",";color:","sinInk",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["Sinastría"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectComp"}],["aria-pressed",{"w":"compPressed"}],["style",{"p":["flex:1;box-sizing:border-box;height:44px;padding:0 8px;border:1.5px solid #2A1520;border-left:0;background:","compBg",";color:","compInk",";font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]}]],"c":["Compuesta"]},"\n"]},"\n",{"e":"section","a":[["aria-label",{"w":"wheelLabel"}],["style","position:relative;width:354px;height:354px;margin-top:16px;isolation:isolate;background:#4B2D42;border-radius:50%"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","354"],["height","354"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"ringFuegoD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringTierraD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAireD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAguaD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width",".9"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".4"],["stroke-width",".8"]],"c":[]},"\n"]},"\n",{"for":"signs","as":"s","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","s.x","%;top:","s.y","%;transform:translate(-50%,-50%) rotate(","ringCounter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:13px"]}]],"c":[{"t":["","s.glyph",""]}]},"\n"]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","354"],["height","354"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"guideR"}],["stroke","#F8E6EE"],["stroke-opacity",".24"],["stroke-width",".8"]],"c":[]},"\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"hubR"}],["stroke","#F8E6EE"],["stroke-opacity",".3"],["stroke-width",".8"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"cuspsD"}],["stroke","#F8E6EE"],["stroke-width",".7"],["stroke-opacity",".17"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"axesD"}],["stroke","#F8E6EE"],["stroke-width","1.2"],["stroke-opacity",".5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"leadersD"}],["stroke","#F8E6EE"],["stroke-opacity",".5"],["stroke-width",".7"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.opposition.base"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBase.width"}],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.square.base"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBase.width"}],["stroke-dasharray","5 4"],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.trine.base"}],["stroke","#A9C8D8"],["stroke-width",{"w":"lineBase.width"}],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.sextile.base"}],["stroke","#C2D1A9"],["stroke-width",{"w":"lineBase.width"}],["stroke-dasharray","3 3"],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.opposition.bold"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBold.width"}],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.square.bold"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBold.width"}],["stroke-dasharray","5 4"],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.trine.bold"}],["stroke","#A9C8D8"],["stroke-width",{"w":"lineBold.width"}],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.sextile.bold"}],["stroke","#C2D1A9"],["stroke-width",{"w":"lineBold.width"}],["stroke-dasharray","3 3"],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.aOn"}],["fill","#F8E6EE"],["opacity",".95"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.aDim"}],["fill","#F8E6EE"],["opacity",".35"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.bOn"}],["fill","#F2DC8F"],["opacity",".95"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.bDim"}],["fill","#F2DC8F"],["opacity",".35"]],"c":[]},"\n"]},"\n",{"for":"houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","%;top:","house.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;opacity:.62;font:8px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","%;top:","axis.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:8px/1 'Space Mono',monospace;letter-spacing:.06em"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"markers","as":"m","c":["\n",{"e":"button","a":[["type","button"],["class","mk dark-focus"],["key",{"w":"m.key"}],["onClick",{"on":"click","w":"m.pick"}],["aria-label",{"w":"m.label"}],["aria-pressed",{"w":"m.pressed"}],["style",{"p":["position:absolute;left:","m.x","%;top:","m.y","%;z-index:","m.z",";display:grid;place-items:center;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:","m.opacity",""]}]],"c":["\n",{"e":"span","a":[["class","dot"],["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:","m.bg",";color:","m.ink",";box-shadow:","m.ring",";transition:box-shadow .2s"]}]],"c":[{"e":"span","a":[["class","glyph"],["style","font-size:14px"]],"c":[{"t":["","m.glyph",""]}]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showLegend","c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;gap:10px;margin-top:12px"]],"c":["\n",{"e":"div","a":[["style","display:flex;flex-wrap:wrap;gap:6px 16px;flex:1;min-width:0;font:11px/1.2 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase"]],"c":["\n",{"for":"legend","as":"person","c":["\n",{"e":"span","a":[["style","display:inline-flex;align-items:center;gap:7px"]],"c":[{"e":"span","a":[["aria-hidden","true"],["style",{"p":["flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:","person.color",""]}]],"c":[]},{"t":["","person.labelFull",""]}]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"swap"}],["aria-label","Cambiar quién va dentro"],["aria-pressed",{"w":"swapPressed"}],["style",{"p":["display:grid;place-items:center;flex:none;width:44px;height:44px;box-sizing:border-box;padding:0;border:1.5px solid #2A1520;background:","swapBg",";color:","swapInk",";cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","22"],["height","22"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"]],"c":[]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label",{"w":"scoresLabel"}],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;padding:0 3px 3px 0"]],"c":["\n",{"for":"tiles","as":"t","c":["\n",{"e":"button","a":[["type","button"],["class","tile"],["key",{"w":"t.key"}],["onClick",{"on":"click","w":"t.pick"}],["aria-pressed",{"w":"t.pressed"}],["aria-label",{"w":"t.aria"}],["style",{"p":["display:flex;flex-direction:column;justify-content:space-between;height:72px;box-sizing:border-box;padding:8px 8px 7px;border:1.5px solid #2A1520;background:","t.bg",";color:","t.ink",";box-shadow:","t.shadow",";transform:","t.shift",";text-align:left;cursor:pointer;font:inherit"]}]],"c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%"]],"c":[{"e":"span","a":[["style","font:9px/1 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase"]],"c":[{"t":["","t.label",""]}]},{"e":"svg","a":[["aria-hidden","true"],["width","11"],["height","11"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d",{"w":"t.icon"}]],"c":[]}]}]},"\n",{"e":"span","a":[["style","font:900 38px/.8 'Big Shoulders Display',sans-serif"]],"c":[{"t":["","t.num",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showCard","c":["\n",{"e":"section","a":[["aria-live","polite"],["style",{"p":["margin-top:18px;padding:14px 16px 6px;border:1.5px solid #2A1520;background:","card.bg",";color:","card.ink",""]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:10px"]],"c":["\n",{"e":"span","a":[["style","font:10px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","card.kicker",""]}]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"card.close"}],["aria-label","Quitar la selección"],["style","display:grid;place-items:center;width:36px;height:36px;margin:-8px -10px -8px 0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"]],"c":[{"e":"path","a":[["d","M2.5 2.5l7 7M9.5 2.5l-7 7"]],"c":[]}]}]},"\n"]},"\n",{"e":"h2","a":[["style","margin:8px 0 10px;font-size:25px;line-height:1.05;font-weight:400;letter-spacing:-.035em"]],"c":[{"t":["","card.title",""]}]},"\n",{"for":"card.paras","as":"p","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"t":["","p",""]}]},"\n"]},"\n",{"if":"card.showHouse","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"e":"b","a":[["style","font-weight:600"]],"c":[{"t":["","card.houseTitle",""]}]},{"t":[" ","card.houseText",""]}]},"\n"]},"\n",{"if":"card.showFoot","c":["\n",{"e":"p","a":[["style","margin:0 0 10px;font:11px/1.45 'Space Mono',monospace;letter-spacing:.04em"]],"c":[{"t":["","card.foot",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showHint","c":["\n",{"e":"p","a":[["style","margin:16px 0 0;font-size:14px;line-height:1.35"]],"c":[{"t":["","hint",""]}]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","vin-lista"],["style","margin-top:16px"]],"c":["\n",{"e":"h2","a":[["id","vin-lista"],["style","margin:0 0 6px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","listLabel",""]}]},"\n",{"e":"div","a":[["style","border-top:1.5px solid #2A1520"]],"c":["\n",{"for":"rows","as":"r","c":["\n",{"e":"div","a":[["key",{"w":"r.key"}],["style","border-bottom:1px solid rgba(42,21,32,.42)"]],"c":["\n",{"e":"button","a":[["type","button"],["class","row-btn"],["onClick",{"on":"click","w":"r.toggle"}],["aria-expanded",{"w":"r.expanded"}],["aria-controls",{"w":"r.regionId"}],["aria-label",{"w":"r.label"}],["style",{"p":["display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:60px;box-sizing:border-box;padding:9px 8px;border:0;background:","r.bg",";color:","r.ink",";text-align:left;cursor:pointer;font:inherit"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style","display:grid;place-items:center"]],"c":["\n",{"if":"r.showIcon","c":[{"e":"svg","a":[["width","15"],["height","15"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"r.icon"}]],"c":[]}]}]},"\n",{"if":"r.showGlyph","c":[{"e":"span","a":[["class","glyph"],["style","font-size:18px"]],"c":[{"t":["","r.mark",""]}]}]},"\n"]},"\n",{"e":"span","a":[["style","min-width:0"]],"c":["\n",{"e":"span","a":[["style","display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;font:600 15px/1.25 'Inter Tight',system-ui,sans-serif"]],"c":[{"e":"span","a":[],"c":[{"t":["","r.leading",""]}]},{"e":"span","a":[["style","white-space:nowrap"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:13px;margin-right:6px"]],"c":[{"t":["","r.middle",""]}]},{"t":["","r.trailing",""]}]}]},"\n",{"e":"span","a":[["style","display:block;margin-top:5px;font:10px/1.3 'Space Mono',monospace;letter-spacing:.07em;text-transform:uppercase"]],"c":[{"t":["","r.meta",""]}]},"\n"]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"if":"r.isOpen","c":["\n",{"e":"div","a":[["id",{"w":"r.regionId"}],["class","reading"],["style","padding:16px 4px 8px"]],"c":["\n",{"for":"r.reading.paras","as":"p","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"t":["","p",""]}]},"\n"]},"\n",{"if":"r.reading.note","c":["\n",{"e":"p","a":[["class","rnote"]],"c":[{"t":["","r.reading.note",""]}]},"\n"]},"\n",{"for":"r.reading.blocks","as":"b","c":["\n",{"e":"div","a":[["class","rblock"]],"c":["\n",{"e":"h3","a":[["class","rh"]],"c":[{"if":"b.glyph","c":[{"e":"span","a":[["class","rh-dot glyph"],["aria-hidden","true"],["style",{"p":["background:","b.color",""]}]],"c":[{"t":["","b.glyph",""]}]}]},{"e":"span","a":[],"c":[{"t":["","b.title",""]}]}]},"\n",{"e":"p","a":[["class","rp"]],"c":[{"t":["","b.text",""]}]},"\n",{"if":"b.houseTitle","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"e":"b","a":[["style","font-weight:600"]],"c":[{"t":["","b.houseTitle",""]}]},{"t":[" ","b.houseText",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"r.reading.hasAspects","c":["\n",{"e":"div","a":[["class","rblock"]],"c":["\n",{"e":"h3","a":[["class","rh"]],"c":[{"t":["","r.reading.aspectsTitle",""]}]},"\n",{"e":"ul","a":[["class","rlist"]],"c":["\n",{"for":"r.reading.aspects","as":"x","c":["\n",{"e":"li","a":[["key",{"w":"x.key"}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","margin-top:3px"]],"c":[{"e":"path","a":[["d",{"w":"x.icon"}]],"c":[]}]},{"e":"span","a":[],"c":[{"e":"b","a":[["style","font-weight:600"]],"c":[{"t":["","x.title",""]}]}," ",{"e":"span","a":[["style","font:11px 'Space Mono',monospace"]],"c":[{"t":["","x.orb",""]}]},{"e":"br","a":[],"c":[]},{"t":["","x.text",""]}]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"if":"r.reading.ask","c":["\n",{"e":"div","a":[["class","ask"]],"c":[{"e":"b","a":[],"c":["Para conversar"]},{"t":["","r.reading.ask",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"if":"emptyList","c":["\n",{"e":"p","a":[["style","margin:0;padding:16px 4px;font-size:15px"]],"c":[{"t":["","emptyText",""]}]},"\n"]},"\n"]},"\n",{"if":"showMore","c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"toggleMore"}],["style","display:block;width:100%;min-height:48px;margin-top:10px;border:1.5px solid #2A1520;background:transparent;color:#2A1520;font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":[{"t":["","moreLabel",""]}]},"\n"]},"\n"]},"\n"]},"\n"]}]},{"w":1280,"h":900,"mobile":false,"css":":host{all:initial;display:block;-webkit-font-smoothing:antialiased}\n.ab-root{background:none!important}.ab-root>.grain{display:none!important}\n:host{margin:0;background:#F3C4B4}\na{color:#2A1520}\n.grain{position:absolute;inset:0;pointer-events:none;background-image:url(img/grain.svg);mix-blend-mode:overlay;opacity:.55}\n.glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}\n.chip{transition:background-color .2s,color .2s}\n.chip:hover:not(:disabled):not([aria-pressed='true']){background-color:rgba(42,21,32,.1)}\n.v-sum{list-style:none;transition:background-color .2s}\n.v-sum::-webkit-details-marker{display:none}\n.v-sum:hover{background-color:rgba(42,21,32,.08)}\n.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\ndetails[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}\n.field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px 'Inter Tight',system-ui,sans-serif}\n.field:disabled{opacity:.45}\n.lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}\n.chip:disabled{cursor:default;opacity:.5}\n:focus-visible{outline:2px solid #2A1520;outline-offset:2px}\n.dark-focus:focus-visible{outline:2px solid #F2DC8F;outline-offset:1px}\n.tile{transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .15s cubic-bezier(.2,.8,.2,1)}\n.tile:active{transform:translate(3px,3px)!important;box-shadow:none!important}\n.mk{transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),opacity .2s}\n.mk:hover .dot{outline:2px solid #F8E6EE;outline-offset:2px}\n.row-btn{transition:background-color .2s,color .2s}\n.row-btn[aria-expanded='false']:hover{background-color:rgba(42,21,32,.08)}\n.reading{animation:rd .24s cubic-bezier(.2,.8,.2,1)}\n@keyframes rd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}\n.rp{margin:0 0 12px;font-size:16px;line-height:1.5}\n.rnote{margin:0 0 4px;padding-left:12px;border-left:2px solid #2A1520;font-size:15px;line-height:1.45}\n.rblock{margin:16px 0 0;padding-top:14px;border-top:1px dashed rgba(42,21,32,.5)}\n.rh{display:flex;align-items:center;gap:9px;margin:0 0 8px;font:600 15px/1.3 'Inter Tight',system-ui,sans-serif}\n.rh-dot{display:grid;place-items:center;flex:none;width:24px;height:24px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;font-size:13px}\n.rlist{list-style:none;margin:0 0 8px;padding:0}\n.rlist li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;padding:9px 0;border-top:1px solid rgba(42,21,32,.25);font-size:15px;line-height:1.4}\n.ask{margin:16px 0 8px;padding:12px 14px;border:1.5px solid #2A1520;font-size:16px;font-weight:500;line-height:1.4}\n.ask b{display:block;margin-bottom:4px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}\n}\n","tpl":[{"e":"div","a":[["class","ab-root"],["style","position:relative;width:1280px;overflow:clip;display:grid;grid-template-rows:112px auto;box-sizing:border-box;padding-bottom:44px;background:#F3C4B4;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif"]],"c":["\n",{"e":"div","a":[["class","grain"]],"c":[]},"\n",{"e":"div","a":[["style","position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"div","a":[["style","min-width:0"]],"c":["\n",{"e":"h1","a":[["style","margin:0;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"]],"c":[{"t":["","title",""]}]},"\n",{"e":"p","a":[["style","margin:8px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","subtitle",""]}]},"\n"]},"\n",{"e":"div","a":[["style","display:flex;flex:none;gap:6px"]],"c":["\n",{"e":"div","a":[["role","group"],["aria-label","Tipo de carta"],["style","display:flex"]],"c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectSin"}],["aria-pressed",{"w":"sinPressed"}],["style",{"p":["min-height:38px;padding:0 14px;border:1.5px solid #2A1520;background:","sinBg",";color:","sinInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["Sinastría"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"selectComp"}],["aria-pressed",{"w":"compPressed"}],["style",{"p":["min-height:38px;padding:0 14px;border:1.5px solid #2A1520;border-left:0;background:","compBg",";color:","compInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["Compuesta"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"swap"}],["disabled",{"w":"swapDisabled"}],["aria-pressed",{"w":"swapPressed"}],["style",{"p":["display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1.5px solid #2A1520;background:","swapBg",";color:","swapInk",";font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","18"],["height","18"],["viewBox","0 0 22 22"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 7h15m-4-4 4 4-4 4m4 4h-15m4-4-4 4 4 4"]],"c":[]}]},"\nCambiar quién va dentro\n"]},"\n"]},"\n"]},"\n",{"e":"main","a":[["style","position:relative;display:grid;grid-template-columns:120px 600px minmax(0,1fr);column-gap:30px;align-items:start;padding:24px 28px 0 10px;box-sizing:border-box;min-height:0"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style","position:sticky;top:20px;display:flex;align-items:center;justify-content:center;height:600px"]],"c":["\n",{"e":"span","a":[["style","writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);font-family:'Big Shoulders Display',sans-serif;font-size:172px;font-weight:900;line-height:.78;letter-spacing:-.035em;color:#4B2D42;white-space:nowrap"]],"c":["VÍNCULOS"]},"\n"]},"\n",{"e":"div","a":[["style","position:sticky;top:20px;display:flex;flex-direction:column;align-items:center;gap:18px"]],"c":["\n",{"e":"section","a":[["aria-label",{"w":"wheelLabel"}],["style","position:relative;width:600px;height:600px;isolation:isolate;background:#4B2D42;border-radius:50%"]],"c":["\n",{"e":"div","a":[["aria-hidden","true"],["style",{"p":["position:absolute;inset:0;pointer-events:none;transform:rotate(","ringRotation","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)"]}]],"c":["\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0"]],"c":["\n",{"e":"path","a":[["d",{"w":"ringFuegoD"}],["fill","#E5937F"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringTierraD"}],["fill","#C2D1A9"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAireD"}],["fill","#F2DC8F"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ringAguaD"}],["fill","#A9C8D8"],["stroke","#4B2D42"],["stroke-width",".6"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"ticksD"}],["fill","none"],["stroke","#F8E6EE"],["stroke-opacity",".4"],["stroke-width",".55"]],"c":[]},"\n"]},"\n",{"for":"signs","as":"s","c":["\n",{"e":"span","a":[["class","glyph"],["style",{"p":["position:absolute;left:","s.x","%;top:","s.y","%;transform:translate(-50%,-50%) rotate(","ringCounter","deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:22px"]}]],"c":[{"t":["","s.glyph",""]}]},"\n"]},"\n"]},"\n",{"e":"svg","a":[["aria-hidden","true"],["width","600"],["height","600"],["viewBox","0 0 330 330"],["style","position:absolute;inset:0;pointer-events:none"],["fill","none"]],"c":["\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"guideR"}],["stroke","#F8E6EE"],["stroke-opacity",".24"],["stroke-width",".5"]],"c":[]},"\n",{"e":"circle","a":[["cx","165"],["cy","165"],["r",{"w":"hubR"}],["stroke","#F8E6EE"],["stroke-opacity",".3"],["stroke-width",".5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"cuspsD"}],["stroke","#F8E6EE"],["stroke-width",".45"],["stroke-opacity",".17"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"axesD"}],["stroke","#F8E6EE"],["stroke-width",".8"],["stroke-opacity",".5"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"leadersD"}],["stroke","#F8E6EE"],["stroke-opacity",".5"],["stroke-width",".45"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.opposition.base"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBase.width"}],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.square.base"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBase.width"}],["stroke-dasharray","5 4"],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.trine.base"}],["stroke","#A9C8D8"],["stroke-width",{"w":"lineBase.width"}],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.sextile.base"}],["stroke","#C2D1A9"],["stroke-width",{"w":"lineBase.width"}],["stroke-dasharray","3 3"],["stroke-linecap","round"],["opacity",{"w":"lineBase.opacity"}]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.opposition.bold"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBold.width"}],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.square.bold"}],["stroke","#E5937F"],["stroke-width",{"w":"lineBold.width"}],["stroke-dasharray","5 4"],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.trine.bold"}],["stroke","#A9C8D8"],["stroke-width",{"w":"lineBold.width"}],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"lineD.sextile.bold"}],["stroke","#C2D1A9"],["stroke-width",{"w":"lineBold.width"}],["stroke-dasharray","3 3"],["stroke-linecap","round"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.aOn"}],["fill","#F8E6EE"],["opacity",".95"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.aDim"}],["fill","#F8E6EE"],["opacity",".35"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.bOn"}],["fill","#F2DC8F"],["opacity",".95"]],"c":[]},"\n",{"e":"path","a":[["d",{"w":"dots.bDim"}],["fill","#F2DC8F"],["opacity",".35"]],"c":[]},"\n"]},"\n",{"for":"houseNumbers","as":"house","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","house.x","%;top:","house.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;opacity:.62;font:12px/1 'Space Mono',monospace"]}]],"c":[{"t":["","house.label",""]}]},"\n"]},"\n",{"for":"axisLabels","as":"axis","c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["position:absolute;left:","axis.x","%;top:","axis.y","%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:11px/1 'Space Mono',monospace;letter-spacing:.08em"]}]],"c":[{"t":["","axis.label",""]}]},"\n"]},"\n",{"for":"markers","as":"m","c":["\n",{"e":"button","a":[["type","button"],["class","mk dark-focus"],["key",{"w":"m.key"}],["onClick",{"on":"click","w":"m.pick"}],["aria-label",{"w":"m.label"}],["aria-pressed",{"w":"m.pressed"}],["style",{"p":["position:absolute;left:","m.x","%;top:","m.y","%;z-index:","m.z",";display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:","m.opacity",""]}]],"c":["\n",{"e":"span","a":[["class","dot"],["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:","m.bg",";color:","m.ink",";box-shadow:","m.ring",";transition:box-shadow .2s"]}]],"c":[{"e":"span","a":[["class","glyph"],["style","font-size:22px"]],"c":[{"t":["","m.glyph",""]}]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showLegend","c":["\n",{"e":"div","a":[["style","display:flex;justify-content:center;gap:28px;font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase"]],"c":["\n",{"for":"legend","as":"person","c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;gap:8px"]],"c":[{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:block;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:","person.color",""]}]],"c":[]},{"t":["","person.labelFull",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"aside","a":[["aria-label","Lectura del vínculo"],["style","min-width:0"]],"c":["\n",{"e":"section","a":[["aria-label","Datos de nacimiento"],["style","margin-bottom:20px;border-top:1.5px solid #2A1520"]],"c":["\n",{"for":"people","as":"person","c":["\n",{"e":"details","a":[["style","border-bottom:1.5px solid #2A1520"]],"c":["\n",{"e":"summary","a":[["class","v-sum"],["style","display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:","person.color",""]}]],"c":[]},"\n",{"e":"span","a":[["style","min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600"]],"c":[{"t":["","person.heading",""]}]},"\n",{"e":"span","a":[["style","flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em"]],"c":[{"t":["","person.summary",""]}]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;gap:14px;padding:4px 2px 18px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Nombre"]},"\n",{"e":"input","a":[["type","text"],["class","field"],["value",{"w":"person.name"}],["onChange",{"on":"change","w":"person.setName"}],["autocomplete","off"]],"c":[]},"\n"]},"\n",{"e":"div","a":[["style","display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px"]],"c":["\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Fecha"]},"\n",{"e":"input","a":[["type","date"],["class","field"],["value",{"w":"person.dateStr"}],["onChange",{"on":"change","w":"person.setDate"}],["aria-invalid",{"w":"person.dateInvalid"}],["aria-describedby",{"w":"person.dateNoticeId"}]],"c":[]},"\n"]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Hora"]},"\n",{"e":"input","a":[["type","time"],["class","field"],["value",{"w":"person.timeStr"}],["onChange",{"on":"change","w":"person.setTime"}],["disabled",{"w":"person.noTime"}],["aria-invalid",{"w":"person.timeInvalid"}],["aria-describedby",{"p":["","person.timeNoticeId"," ","person.timeNoteId",""]}]],"c":[]},"\n"]},"\n"]},"\n",{"e":"p","a":[["id",{"w":"person.dateNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.dateNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.dateNotice.text",""]}]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoticeId"}],["aria-live","polite"],["style",{"p":["display:","person.timeNotice.display",";margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2"]}]],"c":[{"t":["","person.timeNotice.text",""]}]},"\n",{"e":"label","a":[],"c":["\n",{"e":"span","a":[["class","lbl"]],"c":["Ciudad"]},"\n",{"e":"select","a":[["class","field"],["value",{"w":"person.cityId"}],["onChange",{"on":"change","w":"person.setCity"}]],"c":["\n",{"for":"cities","as":"c","c":["\n",{"e":"option","a":[["value",{"w":"c.id"}]],"c":[{"t":["","c.label",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"person.toggleTime"}],["aria-pressed",{"w":"person.timePressed"}],["style","display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style",{"p":["display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:","person.timeMark",";color:#F3C4B4"]}]],"c":["\n",{"e":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style",{"p":["opacity:","person.timeCheck",""]}]],"c":[{"e":"path","a":[["d","M2.4 6l2.2 2.2 4.8-4.8"]],"c":[]}]},"\n"]},"\nNo sé la hora\n"]},"\n",{"e":"p","a":[["id",{"w":"person.timeNoteId"}],["style",{"p":["display:","person.timeNoteDisplay",";margin:-8px 0 0;font-size:14px;line-height:1.25"]}]],"c":["Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados."]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"e":"div","a":[["role","group"],["aria-label",{"w":"scoresLabel"}],["style","display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 3px 3px 0"]],"c":["\n",{"for":"tiles","as":"t","c":["\n",{"e":"button","a":[["type","button"],["class","tile"],["key",{"w":"t.key"}],["onClick",{"on":"click","w":"t.pick"}],["aria-pressed",{"w":"t.pressed"}],["aria-label",{"w":"t.aria"}],["style",{"p":["display:flex;flex-direction:column;justify-content:space-between;height:96px;box-sizing:border-box;padding:11px 11px 9px;border:1.5px solid #2A1520;background:","t.bg",";color:","t.ink",";box-shadow:","t.shadow",";transform:","t.shift",";text-align:left;cursor:pointer;font:inherit"]}]],"c":["\n",{"e":"span","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%"]],"c":[{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase"]],"c":[{"t":["","t.label",""]}]},{"e":"svg","a":[["aria-hidden","true"],["width","12"],["height","12"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","flex:none"]],"c":[{"e":"path","a":[["d",{"w":"t.icon"}]],"c":[]}]}]},"\n",{"e":"span","a":[["style","font:900 58px/.8 'Big Shoulders Display',sans-serif"]],"c":[{"t":["","t.num",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showCard","c":["\n",{"e":"section","a":[["aria-live","polite"],["style",{"p":["margin-top:20px;padding:16px 18px 6px;border:1.5px solid #2A1520;background:","card.bg",";color:","card.ink",""]}]],"c":["\n",{"e":"div","a":[["style","display:flex;align-items:center;justify-content:space-between;gap:10px"]],"c":["\n",{"e":"span","a":[["style","font:11px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase"]],"c":[{"t":["","card.kicker",""]}]},"\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"card.close"}],["aria-label","Quitar la selección"],["style","display:grid;place-items:center;width:36px;height:36px;margin:-8px -10px -8px 0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer"]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 12 12"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"]],"c":[{"e":"path","a":[["d","M2.5 2.5l7 7M9.5 2.5l-7 7"]],"c":[]}]}]},"\n"]},"\n",{"e":"h2","a":[["style","margin:8px 0 10px;font-size:28px;line-height:1.05;font-weight:400;letter-spacing:-.035em"]],"c":[{"t":["","card.title",""]}]},"\n",{"for":"card.paras","as":"p","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"t":["","p",""]}]},"\n"]},"\n",{"if":"card.showHouse","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"e":"b","a":[["style","font-weight:600"]],"c":[{"t":["","card.houseTitle",""]}]},{"t":[" ","card.houseText",""]}]},"\n"]},"\n",{"if":"card.showFoot","c":["\n",{"e":"p","a":[["style","margin:0 0 10px;font:11px/1.45 'Space Mono',monospace;letter-spacing:.04em"]],"c":[{"t":["","card.foot",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"showHint","c":["\n",{"e":"p","a":[["style","margin:18px 0 0;font-size:15px;line-height:1.35"]],"c":[{"t":["","hint",""]}]},"\n"]},"\n",{"e":"section","a":[["aria-labelledby","vin-d-lista"],["style","margin-top:18px"]],"c":["\n",{"e":"h2","a":[["id","vin-d-lista"],["style","margin:0 0 6px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase"]],"c":[{"t":["","listLabel",""]}]},"\n",{"e":"div","a":[["style","border-top:1.5px solid #2A1520"]],"c":["\n",{"for":"rows","as":"r","c":["\n",{"e":"div","a":[["key",{"w":"r.key"}],["style","border-bottom:1px solid rgba(42,21,32,.42)"]],"c":["\n",{"e":"button","a":[["type","button"],["class","row-btn"],["onClick",{"on":"click","w":"r.toggle"}],["aria-expanded",{"w":"r.expanded"}],["aria-controls",{"w":"r.regionId"}],["aria-label",{"w":"r.label"}],["style",{"p":["display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box;padding:8px 10px;border:0;background:","r.bg",";color:","r.ink",";text-align:left;cursor:pointer;font:inherit"]}]],"c":["\n",{"e":"span","a":[["aria-hidden","true"],["style","display:grid;place-items:center"]],"c":["\n",{"if":"r.showIcon","c":[{"e":"svg","a":[["width","15"],["height","15"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d",{"w":"r.icon"}]],"c":[]}]}]},"\n",{"if":"r.showGlyph","c":[{"e":"span","a":[["class","glyph"],["style","font-size:18px"]],"c":[{"t":["","r.mark",""]}]}]},"\n"]},"\n",{"e":"span","a":[["style","min-width:0"]],"c":["\n",{"e":"span","a":[["style","display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;font:600 16px/1.25 'Inter Tight',system-ui,sans-serif"]],"c":[{"e":"span","a":[],"c":[{"t":["","r.leading",""]}]},{"e":"span","a":[["style","white-space:nowrap"]],"c":[{"e":"span","a":[["class","glyph"],["aria-hidden","true"],["style","font-size:14px;margin-right:7px"]],"c":[{"t":["","r.middle",""]}]},{"t":["","r.trailing",""]}]}]},"\n",{"e":"span","a":[["style","display:block;margin-top:5px;font:10px/1.3 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase"]],"c":[{"t":["","r.meta",""]}]},"\n"]},"\n",{"e":"svg","a":[["class","chev"],["aria-hidden","true"],["width","16"],["height","16"],["viewBox","0 0 16 16"],["fill","none"],["stroke","currentColor"],["stroke-width","1.7"],["stroke-linecap","round"],["stroke-linejoin","round"]],"c":[{"e":"path","a":[["d","M3.5 6 8 10.5 12.5 6"]],"c":[]}]},"\n"]},"\n",{"if":"r.isOpen","c":["\n",{"e":"div","a":[["id",{"w":"r.regionId"}],["class","reading"],["style","padding:16px 6px 8px"]],"c":["\n",{"for":"r.reading.paras","as":"p","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"t":["","p",""]}]},"\n"]},"\n",{"if":"r.reading.note","c":["\n",{"e":"p","a":[["class","rnote"]],"c":[{"t":["","r.reading.note",""]}]},"\n"]},"\n",{"for":"r.reading.blocks","as":"b","c":["\n",{"e":"div","a":[["class","rblock"]],"c":["\n",{"e":"h3","a":[["class","rh"]],"c":[{"if":"b.glyph","c":[{"e":"span","a":[["class","rh-dot glyph"],["aria-hidden","true"],["style",{"p":["background:","b.color",""]}]],"c":[{"t":["","b.glyph",""]}]}]},{"e":"span","a":[],"c":[{"t":["","b.title",""]}]}]},"\n",{"e":"p","a":[["class","rp"]],"c":[{"t":["","b.text",""]}]},"\n",{"if":"b.houseTitle","c":["\n",{"e":"p","a":[["class","rp"]],"c":[{"e":"b","a":[["style","font-weight:600"]],"c":[{"t":["","b.houseTitle",""]}]},{"t":[" ","b.houseText",""]}]},"\n"]},"\n"]},"\n"]},"\n",{"if":"r.reading.hasAspects","c":["\n",{"e":"div","a":[["class","rblock"]],"c":["\n",{"e":"h3","a":[["class","rh"]],"c":[{"t":["","r.reading.aspectsTitle",""]}]},"\n",{"e":"ul","a":[["class","rlist"]],"c":["\n",{"for":"r.reading.aspects","as":"x","c":["\n",{"e":"li","a":[["key",{"w":"x.key"}]],"c":[{"e":"svg","a":[["aria-hidden","true"],["width","14"],["height","14"],["viewBox","0 0 14 14"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"],["stroke-linecap","round"],["stroke-linejoin","round"],["style","margin-top:3px"]],"c":[{"e":"path","a":[["d",{"w":"x.icon"}]],"c":[]}]},{"e":"span","a":[],"c":[{"e":"b","a":[["style","font-weight:600"]],"c":[{"t":["","x.title",""]}]}," ",{"e":"span","a":[["style","font:11px 'Space Mono',monospace"]],"c":[{"t":["","x.orb",""]}]},{"e":"br","a":[],"c":[]},{"t":["","x.text",""]}]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"if":"r.reading.ask","c":["\n",{"e":"div","a":[["class","ask"]],"c":[{"e":"b","a":[],"c":["Para conversar"]},{"t":["","r.reading.ask",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]},"\n",{"if":"emptyList","c":["\n",{"e":"p","a":[["style","margin:0;padding:16px 4px;font-size:15px"]],"c":[{"t":["","emptyText",""]}]},"\n"]},"\n"]},"\n",{"if":"showMore","c":["\n",{"e":"button","a":[["type","button"],["class","chip"],["onClick",{"on":"click","w":"toggleMore"}],["style","display:block;width:100%;min-height:48px;margin-top:10px;border:1.5px solid #2A1520;background:transparent;color:#2A1520;font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer"]],"c":[{"t":["","moreLabel",""]}]},"\n"]},"\n"]},"\n"]},"\n"]},"\n"]}]}]}, {
   Logic: Component
 });
 })();

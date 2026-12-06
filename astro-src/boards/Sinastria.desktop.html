@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Noto+Sans+Symbols:wght@400..900&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#E5937F}
+body{margin:0;background:#F3C4B4}
 a{color:#2A1520}
 .grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
 .glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
@@ -21,20 +21,34 @@ a{color:#2A1520}
 .v-sum::-webkit-details-marker{display:none}
 .v-sum:hover{background-color:rgba(42,21,32,.08)}
 .chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-details[open] .chev{transform:rotate(180deg)}
+details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 .field{display:block;width:100%;height:40px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px 'Inter Tight',system-ui,sans-serif}
 .field:disabled{opacity:.45}
 .lbl{display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase}
 .chip:disabled{cursor:default;opacity:.5}
 :focus-visible{outline:2px solid #2A1520;outline-offset:2px}
-.dark-focus:focus-visible,[aria-pressed='true']:focus-visible{outline-color:#F2DC8F;outline-offset:-3px}
-.planet-arm:focus-within{z-index:30!important}
-.planet-dot{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-.planet-arm button:hover .planet-dot{box-shadow:0 0 0 2px #F8E6EE}
+.dark-focus:focus-visible{outline:2px solid #F2DC8F;outline-offset:1px}
+.tile{transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .15s cubic-bezier(.2,.8,.2,1)}
+.tile:active{transform:translate(3px,3px)!important;box-shadow:none!important}
+.mk{transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.mk:hover .dot{outline:2px solid #F8E6EE;outline-offset:2px}
+.row-btn{transition:background-color .2s,color .2s}
+.row-btn[aria-expanded='false']:hover{background-color:rgba(42,21,32,.08)}
+.reading{animation:rd .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes rd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.rp{margin:0 0 12px;font-size:16px;line-height:1.5}
+.rnote{margin:0 0 4px;padding-left:12px;border-left:2px solid #2A1520;font-size:15px;line-height:1.45}
+.rblock{margin:16px 0 0;padding-top:14px;border-top:1px dashed rgba(42,21,32,.5)}
+.rh{display:flex;align-items:center;gap:9px;margin:0 0 8px;font:600 15px/1.3 'Inter Tight',system-ui,sans-serif}
+.rh-dot{display:grid;place-items:center;flex:none;width:24px;height:24px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;font-size:13px}
+.rlist{list-style:none;margin:0 0 8px;padding:0}
+.rlist li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;padding:9px 0;border-top:1px solid rgba(42,21,32,.25);font-size:15px;line-height:1.4}
+.ask{margin:16px 0 8px;padding:12px 14px;border:1.5px solid #2A1520;font-size:16px;font-weight:500;line-height:1.4}
+.ask b{display:block;margin-bottom:4px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </helmet>
-<div style="position:relative;width:1280px;overflow:clip;display:grid;grid-template-rows:112px auto;box-sizing:border-box;padding-bottom:44px;background:#E5937F;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif">
+<div style="position:relative;width:1280px;overflow:clip;display:grid;grid-template-rows:112px auto;box-sizing:border-box;padding-bottom:44px;background:#F3C4B4;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif">
 <div class="grain"></div>
 <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #2A1520">
 <div style="min-width:0">
@@ -52,11 +66,11 @@ Cambiar quién va dentro
 </button>
 </div>
 </div>
-<main style="position:relative;display:grid;grid-template-columns:120px 600px minmax(0,1fr);column-gap:30px;padding:24px 28px 0 10px;box-sizing:border-box;min-height:0">
-<div aria-hidden="true" style="display:flex;align-items:center;justify-content:center;height:600px">
+<main style="position:relative;display:grid;grid-template-columns:120px 600px minmax(0,1fr);column-gap:30px;align-items:start;padding:24px 28px 0 10px;box-sizing:border-box;min-height:0">
+<div aria-hidden="true" style="position:sticky;top:20px;display:flex;align-items:center;justify-content:center;height:600px">
 <span style="writing-mode:vertical-rl;transform:rotate(180deg) scaleX(.78);font-family:'Big Shoulders Display',sans-serif;font-size:172px;font-weight:900;line-height:.78;letter-spacing:-.035em;color:#4B2D42;white-space:nowrap">VÍNCULOS</span>
 </div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:20px">
+<div style="position:sticky;top:20px;display:flex;flex-direction:column;align-items:center;gap:18px">
 <section aria-label="{{ wheelLabel }}" style="position:relative;width:600px;height:600px;isolation:isolate;background:#4B2D42;border-radius:50%">
 <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;transform:rotate({{ ringRotation }}deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)">
 <svg aria-hidden="true" width="600" height="600" viewBox="0 0 330 330" style="position:absolute;inset:0">
@@ -64,58 +78,53 @@ Cambiar quién va dentro
 <path d="{{ ringTierraD }}" fill="#C2D1A9" stroke="#4B2D42" stroke-width=".6"></path>
 <path d="{{ ringAireD }}" fill="#F2DC8F" stroke="#4B2D42" stroke-width=".6"></path>
 <path d="{{ ringAguaD }}" fill="#A9C8D8" stroke="#4B2D42" stroke-width=".6"></path>
-<path d="{{ ticksD }}" fill="none" stroke="#F8E6EE" stroke-opacity=".45" stroke-width=".6"></path>
+<path d="{{ ticksD }}" fill="none" stroke="#F8E6EE" stroke-opacity=".4" stroke-width=".55"></path>
 </svg>
 <sc-for list="{{ signs }}" as="s" hint-placeholder-count="12">
-<span class="glyph" style="position:absolute;left:{{ s.x }}%;top:{{ s.y }}%;transform:translate(-50%,-50%) rotate({{ ringCounter }}deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:24px">{{ s.glyph }}</span>
+<span class="glyph" style="position:absolute;left:{{ s.x }}%;top:{{ s.y }}%;transform:translate(-50%,-50%) rotate({{ ringCounter }}deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);color:#2A1520;font-size:22px">{{ s.glyph }}</span>
 </sc-for>
 </div>
 <svg aria-hidden="true" width="600" height="600" viewBox="0 0 330 330" style="position:absolute;inset:0;pointer-events:none" fill="none">
-<circle cx="165" cy="165" r="{{ outerGuide }}" stroke="#F8E6EE" stroke-opacity=".16" stroke-width=".6"></circle>
-<circle cx="165" cy="165" r="{{ innerGuide }}" stroke="#F8E6EE" stroke-opacity=".26" stroke-width=".6"></circle>
-<path d="{{ cuspsD }}" stroke="#F8E6EE" stroke-width=".6" stroke-opacity=".46"></path>
-<path d="{{ axesD }}" stroke="#F8E6EE" stroke-width="1.2" stroke-opacity=".76"></path>
-<path d="{{ leadersD }}" stroke="#F8E6EE" stroke-opacity=".7" stroke-width=".6"></path>
+<circle cx="165" cy="165" r="{{ guideR }}" stroke="#F8E6EE" stroke-opacity=".24" stroke-width=".5"></circle>
+<circle cx="165" cy="165" r="{{ hubR }}" stroke="#F8E6EE" stroke-opacity=".3" stroke-width=".5"></circle>
+<path d="{{ cuspsD }}" stroke="#F8E6EE" stroke-width=".45" stroke-opacity=".17"></path>
+<path d="{{ axesD }}" stroke="#F8E6EE" stroke-width=".8" stroke-opacity=".5"></path>
+<path d="{{ leadersD }}" stroke="#F8E6EE" stroke-opacity=".5" stroke-width=".45"></path>
+<path d="{{ lineD.opposition.base }}" stroke="#E5937F" stroke-width="{{ lineBase.width }}" stroke-linecap="round" opacity="{{ lineBase.opacity }}"></path>
+<path d="{{ lineD.square.base }}" stroke="#E5937F" stroke-width="{{ lineBase.width }}" stroke-dasharray="5 4" stroke-linecap="round" opacity="{{ lineBase.opacity }}"></path>
+<path d="{{ lineD.trine.base }}" stroke="#A9C8D8" stroke-width="{{ lineBase.width }}" stroke-linecap="round" opacity="{{ lineBase.opacity }}"></path>
+<path d="{{ lineD.sextile.base }}" stroke="#C2D1A9" stroke-width="{{ lineBase.width }}" stroke-dasharray="3 3" stroke-linecap="round" opacity="{{ lineBase.opacity }}"></path>
+<path d="{{ lineD.opposition.bold }}" stroke="#E5937F" stroke-width="{{ lineBold.width }}" stroke-linecap="round"></path>
+<path d="{{ lineD.square.bold }}" stroke="#E5937F" stroke-width="{{ lineBold.width }}" stroke-dasharray="5 4" stroke-linecap="round"></path>
+<path d="{{ lineD.trine.bold }}" stroke="#A9C8D8" stroke-width="{{ lineBold.width }}" stroke-linecap="round"></path>
+<path d="{{ lineD.sextile.bold }}" stroke="#C2D1A9" stroke-width="{{ lineBold.width }}" stroke-dasharray="3 3" stroke-linecap="round"></path>
+<path d="{{ dots.aOn }}" fill="#F8E6EE" opacity=".95"></path>
+<path d="{{ dots.aDim }}" fill="#F8E6EE" opacity=".35"></path>
+<path d="{{ dots.bOn }}" fill="#F2DC8F" opacity=".95"></path>
+<path d="{{ dots.bDim }}" fill="#F2DC8F" opacity=".35"></path>
 </svg>
-<svg aria-hidden="true" width="600" height="600" viewBox="0 0 330 330" style="position:absolute;inset:0;pointer-events:none;transform:rotate({{ ringRotation }}deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)" fill="none">
-<path d="{{ aspectDim.opposition }}" stroke="#E5937F" stroke-width="1.3" opacity="{{ dimOpacity }}"></path>
-<path d="{{ aspectDim.square }}" stroke="#E5937F" stroke-width="1.05" stroke-dasharray="4 3.3" opacity="{{ dimOpacity }}"></path>
-<path d="{{ aspectDim.trine }}" stroke="#A9C8D8" stroke-width="1.05" opacity="{{ dimOpacity }}"></path>
-<path d="{{ aspectDim.sextile }}" stroke="#C2D1A9" stroke-width=".9" stroke-dasharray="2.6 2.6" opacity="{{ dimOpacity }}"></path>
-<path d="{{ aspectDim.quincunx }}" stroke="#F1C6DA" stroke-width=".8" stroke-dasharray=".6 2.6" stroke-linecap="round" opacity="{{ dimOpacity }}"></path>
-<path d="{{ aspectBright.opposition }}" stroke="#E5937F" stroke-width="1.3"></path>
-<path d="{{ aspectBright.square }}" stroke="#E5937F" stroke-width="1.05" stroke-dasharray="4 3.3"></path>
-<path d="{{ aspectBright.trine }}" stroke="#A9C8D8" stroke-width="1.05"></path>
-<path d="{{ aspectBright.sextile }}" stroke="#C2D1A9" stroke-width=".9" stroke-dasharray="2.6 2.6"></path>
-<path d="{{ aspectBright.quincunx }}" stroke="#F1C6DA" stroke-width=".8" stroke-dasharray=".6 2.6" stroke-linecap="round"></path>
-</svg>
-<sc-for list="{{ axisLabels }}" as="axis" hint-placeholder-count="2">
-<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}%;top:{{ axis.y }}%;transform:translate(-50%,-50%);pointer-events:none;padding:2px 3px;background:#4B2D42;color:#F8E6EE;font:11px/1 'Space Mono',monospace;letter-spacing:.08em">{{ axis.label }}</span>
-</sc-for>
 <sc-for list="{{ houseNumbers }}" as="house" hint-placeholder-count="12">
-<span aria-hidden="true" style="position:absolute;left:{{ house.x }}%;top:{{ house.y }}%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:13px/1 'Space Mono',monospace">{{ house.label }}</span>
+<span aria-hidden="true" style="position:absolute;left:{{ house.x }}%;top:{{ house.y }}%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;opacity:.62;font:12px/1 'Space Mono',monospace">{{ house.label }}</span>
 </sc-for>
-<sc-for list="{{ planets }}" as="p" hint-placeholder-count="20">
-<div class="planet-arm" style="position:absolute;inset:0;pointer-events:none;z-index:{{ p.z }};transform:rotate({{ p.rot }}deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)">
-<button type="button" class="dark-focus" onClick="{{ p.pick }}" aria-label="{{ p.label }}" aria-pressed="{{ p.selected }}" style="position:absolute;top:50%;left:0;display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(6px * {{ p.left }} - 24px),-50%);transition:transform .5s cubic-bezier(.2,.8,.2,1)">
-<span aria-hidden="true" class="planet-dot" style="position:relative;display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1.5px solid {{ p.border }};border-radius:50%;background:{{ p.bg }};color:{{ p.ink }};transform:rotate({{ p.counter }}deg)">
-<span class="glyph" style="font-size:24px">{{ p.glyph }}</span>
-<span style="position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);pointer-events:none;padding:1px 2px;white-space:nowrap;background:#4B2D42;color:#F8E6EE;font:10px/1 'Space Mono',monospace">{{ p.degree }}{{ p.retro }}</span>
-</span>
+<sc-for list="{{ axisLabels }}" as="axis" hint-placeholder-count="2">
+<span aria-hidden="true" style="position:absolute;left:{{ axis.x }}%;top:{{ axis.y }}%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:11px/1 'Space Mono',monospace;letter-spacing:.08em">{{ axis.label }}</span>
+</sc-for>
+<sc-for list="{{ markers }}" as="m" hint-placeholder-count="20">
+<button type="button" class="mk dark-focus" key="{{ m.key }}" onClick="{{ m.pick }}" aria-label="{{ m.label }}" aria-pressed="{{ m.pressed }}" style="position:absolute;left:{{ m.x }}%;top:{{ m.y }}%;z-index:{{ m.z }};display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:{{ m.opacity }}">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:{{ m.bg }};color:{{ m.ink }};box-shadow:{{ m.ring }};transition:box-shadow .2s"><span class="glyph" style="font-size:22px">{{ m.glyph }}</span></span>
 </button>
-</div>
 </sc-for>
 </section>
 <sc-if value="{{ showLegend }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;justify-content:center;gap:28px;font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
 <sc-for list="{{ legend }}" as="person" hint-placeholder-count="2">
-<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="display:block;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #4B2D42;border-radius:50%;background:{{ person.color }}"></span>{{ person.labelFull }}</span>
+<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="display:block;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #2A1520;border-radius:50%;background:{{ person.color }}"></span>{{ person.labelFull }}</span>
 </sc-for>
 </div>
 </sc-if>
 </div>
 <aside aria-label="Lectura del vínculo" style="min-width:0">
-<section aria-label="Datos de nacimiento" style="margin-bottom:18px;border-top:1.5px solid #2A1520">
+<section aria-label="Datos de nacimiento" style="margin-bottom:20px;border-top:1.5px solid #2A1520">
 <sc-for list="{{ people }}" as="person" hint-placeholder-count="2">
 <details style="border-bottom:1.5px solid #2A1520">
 <summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer">
@@ -150,7 +159,7 @@ Cambiar quién va dentro
 </select>
 </label>
 <button type="button" class="chip" onClick="{{ person.toggleTime }}" aria-pressed="{{ person.timePressed }}" style="display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
-<span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:{{ person.timeMark }};color:#E5937F">
+<span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:{{ person.timeMark }};color:#F3C4B4">
 <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ person.timeCheck }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg>
 </span>
 No sé la hora
@@ -160,37 +169,92 @@ No sé la hora
 </details>
 </sc-for>
 </section>
-<div aria-label="{{ scoresLabel }}" role="group" style="display:flex;gap:6px">
-<sc-for list="{{ scores }}" as="score" hint-placeholder-count="3">
-<div style="display:flex;flex:1;min-width:0;box-sizing:border-box;flex-direction:column;justify-content:space-between;height:96px;padding:12px 12px 10px;border:{{ score.border }};background:{{ score.bg }};color:{{ score.ink }}">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-<span style="font:11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase">{{ score.label }}</span>
-<sc-if value="{{ score.showIcon }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ score.icon }}"></path></svg></sc-if>
-</div>
-<span style="font:900 60px/.8 'Big Shoulders Display',sans-serif">{{ score.num }}</span>
-</div>
-</sc-for>
-</div>
-<div aria-live="polite" aria-atomic="true" style="height:150px;box-sizing:border-box;margin-top:18px;padding-top:14px;border-top:1.5px solid #2A1520;overflow:hidden">
-<h2 style="margin:0;font-size:26px;line-height:1.05;font-weight:400;letter-spacing:-.035em">{{ detailTitle }}</h2>
-<p style="margin:8px 0 0;font-size:16px;line-height:1.3">{{ detailText }}</p>
-</div>
-<section aria-labelledby="vin-d-lista" style="margin-top:6px">
-<h2 id="vin-d-lista" style="margin:0 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ listLabel }}</h2>
-<div style="height:321px;box-sizing:border-box;border-top:1px solid rgba(42,21,32,.45)">
-<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
-<button type="button" class="chip" onClick="{{ r.pick }}" aria-pressed="{{ r.selected }}" aria-label="{{ r.label }}" style="display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:40px;box-sizing:border-box;padding:0 10px;border:0;border-bottom:1px solid rgba(42,21,32,.45);background:{{ r.bg }};color:{{ r.ink }};font:500 15px/1.2 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer">
-<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg>
-<span style="display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span>{{ r.leading }}</span><span aria-hidden="true" class="glyph" style="font-size:13px">{{ r.middle }}</span><span>{{ r.trailing }}</span></span>
-<span style="justify-self:end;font:11px/1 'Space Mono',monospace;white-space:nowrap">{{ r.orb }}</span>
+<div role="group" aria-label="{{ scoresLabel }}" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 3px 3px 0">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+<button type="button" class="tile" key="{{ t.key }}" onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" aria-label="{{ t.aria }}" style="display:flex;flex-direction:column;justify-content:space-between;height:96px;box-sizing:border-box;padding:11px 11px 9px;border:1.5px solid #2A1520;background:{{ t.bg }};color:{{ t.ink }};box-shadow:{{ t.shadow }};transform:{{ t.shift }};text-align:left;cursor:pointer;font:inherit">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%"><span style="font:11px/1 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase">{{ t.label }}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{ t.icon }}"></path></svg></span>
+<span style="font:900 58px/.8 'Big Shoulders Display',sans-serif">{{ t.num }}</span>
 </button>
 </sc-for>
 </div>
-<div role="group" aria-label="Páginas" style="display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:4px">
-<button type="button" class="chip" onClick="{{ prevPage }}" disabled="{{ prevDisabled }}" aria-label="Página anterior" style="height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 26px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer">‹</button>
-<span aria-live="polite" style="justify-self:center;font:11px/1 'Space Mono',monospace;letter-spacing:.08em">{{ pageLabel }}</span>
-<button type="button" class="chip" onClick="{{ nextPage }}" disabled="{{ nextDisabled }}" aria-label="Página siguiente" style="height:44px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#2A1520;font:400 26px/1 'Inter Tight',system-ui,sans-serif;cursor:pointer">›</button>
+<sc-if value="{{ showCard }}" hint-placeholder-val="{{ false }}">
+<section aria-live="polite" style="margin-top:20px;padding:16px 18px 6px;border:1.5px solid #2A1520;background:{{ card.bg }};color:{{ card.ink }}">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font:11px/1 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase">{{ card.kicker }}</span>
+<button type="button" class="chip" onClick="{{ card.close }}" aria-label="Quitar la selección" style="display:grid;place-items:center;width:36px;height:36px;margin:-8px -10px -8px 0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"></path></svg></button>
 </div>
+<h2 style="margin:8px 0 10px;font-size:28px;line-height:1.05;font-weight:400;letter-spacing:-.035em">{{ card.title }}</h2>
+<sc-for list="{{ card.paras }}" as="p" hint-placeholder-count="2">
+<p class="rp">{{ p }}</p>
+</sc-for>
+<sc-if value="{{ card.showHouse }}" hint-placeholder-val="{{ false }}">
+<p class="rp"><b style="font-weight:600">{{ card.houseTitle }}</b> {{ card.houseText }}</p>
+</sc-if>
+<sc-if value="{{ card.showFoot }}" hint-placeholder-val="{{ true }}">
+<p style="margin:0 0 10px;font:11px/1.45 'Space Mono',monospace;letter-spacing:.04em">{{ card.foot }}</p>
+</sc-if>
+</section>
+</sc-if>
+<sc-if value="{{ showHint }}" hint-placeholder-val="{{ true }}">
+<p style="margin:18px 0 0;font-size:15px;line-height:1.35">{{ hint }}</p>
+</sc-if>
+<section aria-labelledby="vin-d-lista" style="margin-top:18px">
+<h2 id="vin-d-lista" style="margin:0 0 6px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ listLabel }}</h2>
+<div style="border-top:1.5px solid #2A1520">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<div key="{{ r.key }}" style="border-bottom:1px solid rgba(42,21,32,.42)">
+<button type="button" class="row-btn" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ r.regionId }}" aria-label="{{ r.label }}" style="display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box;padding:8px 10px;border:0;background:{{ r.bg }};color:{{ r.ink }};text-align:left;cursor:pointer;font:inherit">
+<span aria-hidden="true" style="display:grid;place-items:center">
+<sc-if value="{{ r.showIcon }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></sc-if>
+<sc-if value="{{ r.showGlyph }}" hint-placeholder-val="{{ false }}"><span class="glyph" style="font-size:18px">{{ r.mark }}</span></sc-if>
+</span>
+<span style="min-width:0">
+<span style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;font:600 16px/1.25 'Inter Tight',system-ui,sans-serif"><span>{{ r.leading }}</span><span style="white-space:nowrap"><span class="glyph" aria-hidden="true" style="font-size:14px;margin-right:7px">{{ r.middle }}</span>{{ r.trailing }}</span></span>
+<span style="display:block;margin-top:5px;font:10px/1.3 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase">{{ r.meta }}</span>
+</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</button>
+<sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ false }}">
+<div id="{{ r.regionId }}" class="reading" style="padding:16px 6px 8px">
+<sc-for list="{{ r.reading.paras }}" as="p" hint-placeholder-count="2">
+<p class="rp">{{ p }}</p>
+</sc-for>
+<sc-if value="{{ r.reading.note }}" hint-placeholder-val="{{ true }}">
+<p class="rnote">{{ r.reading.note }}</p>
+</sc-if>
+<sc-for list="{{ r.reading.blocks }}" as="b" hint-placeholder-count="2">
+<div class="rblock">
+<h3 class="rh"><sc-if value="{{ b.glyph }}" hint-placeholder-val="{{ true }}"><span class="rh-dot glyph" aria-hidden="true" style="background:{{ b.color }}">{{ b.glyph }}</span></sc-if><span>{{ b.title }}</span></h3>
+<p class="rp">{{ b.text }}</p>
+<sc-if value="{{ b.houseTitle }}" hint-placeholder-val="{{ true }}">
+<p class="rp"><b style="font-weight:600">{{ b.houseTitle }}</b> {{ b.houseText }}</p>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ r.reading.hasAspects }}" hint-placeholder-val="{{ false }}">
+<div class="rblock">
+<h3 class="rh">{{ r.reading.aspectsTitle }}</h3>
+<ul class="rlist">
+<sc-for list="{{ r.reading.aspects }}" as="x" hint-placeholder-count="2">
+<li key="{{ x.key }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-top:3px"><path d="{{ x.icon }}"></path></svg><span><b style="font-weight:600">{{ x.title }}</b> <span style="font:11px 'Space Mono',monospace">{{ x.orb }}</span><br>{{ x.text }}</span></li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+<sc-if value="{{ r.reading.ask }}" hint-placeholder-val="{{ true }}">
+<div class="ask"><b>Para conversar</b>{{ r.reading.ask }}</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ emptyList }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;padding:16px 4px;font-size:15px">{{ emptyText }}</p>
+</sc-if>
+</div>
+<sc-if value="{{ showMore }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="chip" onClick="{{ toggleMore }}" style="display:block;width:100%;min-height:48px;margin-top:10px;border:1.5px solid #2A1520;background:transparent;color:#2A1520;font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">{{ moreLabel }}</button>
+</sc-if>
 </section>
 </aside>
 </main>
