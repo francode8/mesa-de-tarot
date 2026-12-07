@@ -24,6 +24,21 @@ a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness
 .grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
 .glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.city-input{display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif}
+.city{position:relative}
+.city-input{padding-right:20px;text-overflow:ellipsis}
+.city-input::placeholder{color:#4B2D42;opacity:.5}
+.city-icon{position:absolute;right:2px;bottom:5px;pointer-events:none;color:#4B2D42}
+.city-pop{position:absolute;left:0;width:300px;top:calc(100% + 6px);z-index:30;background:#F8E6EE;color:#4B2D42;border:1.5px solid #4B2D42;box-shadow:3px 3px 0 #4B2D42}
+.city-pop.up{top:auto;bottom:30px}
+.city-list{list-style:none;margin:0;padding:2px 0}
+.city-opt{display:flex;align-items:center;min-height:30px;padding:0 10px;font:15px/1.25 'Inter Tight',system-ui,sans-serif;cursor:pointer}
+.city-opt:hover{background:rgba(75,45,66,.1)}
+.city-opt[aria-selected="true"]{background:#4B2D42;color:#F8E6EE}
+.city-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-text b{font-weight:700}
+.city-country{opacity:.72}
+.city-note{margin:0;padding:7px 10px 8px;border-top:1px dashed rgba(75,45,66,.5);font-size:13px;line-height:1.3}
 </style>
 </helmet>
 <div style="position:relative;width:1280px;height:936px;overflow:hidden;display:grid;grid-template-rows:104px 702px 130px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
@@ -55,22 +70,26 @@ a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness
 <input type="time" value="{{ timeStr }}" onChange="{{ setTime }}" disabled="{{ noTime }}" aria-invalid="{{ timeInvalid }}" aria-describedby="carta-hora-aviso carta-sin-hora" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
 </label>
 <p id="carta-hora-aviso" aria-live="polite" style="display:{{ timeNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ timeNotice.text }}</p>
-<label>
-<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">País</span>
-<select value="{{ country }}" onChange="{{ setCountry }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
-<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
-</label>
+<div class="city">
 <label>
 <span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Ciudad</span>
-<select value="{{ cityId }}" onChange="{{ setCity }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
-<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
+<input type="text" class="city-input" id="{{ cityBox.id }}" value="{{ cityBox.value }}" placeholder="{{ cityBox.placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ cityBox.expanded }}" aria-controls="{{ cityBox.listId }}" aria-activedescendant="{{ cityBox.activeId }}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onFocus="{{ cityBox.focus }}" onBlur="{{ cityBox.blur }}" onInput="{{ cityBox.type }}" onKeyDown="{{ cityBox.keys }}">
 </label>
+<svg class="city-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3.3 3.3"></path></svg>
+<sc-if value="{{ cityBox.open }}" hint-placeholder-val="{{ false }}">
+<div class="{{ cityBox.popClass }}" onMouseDown="{{ cityBox.hold }}">
+<sc-if value="{{ cityBox.hasOptions }}" hint-placeholder-val="{{ true }}">
+<ul class="city-list" role="listbox" id="{{ cityBox.listId }}" aria-label="Ciudades que coinciden">
+<sc-for list="{{ cityBox.options }}" as="o" hint-placeholder-count="5">
+<li class="city-opt" role="option" id="{{ o.id }}" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}"><span class="city-text">{{ o.before }}<b>{{ o.match }}</b>{{ o.after }}<span class="city-country">{{ o.country }}</span></span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ cityBox.more }}" hint-placeholder-val="{{ true }}"><p class="city-note">{{ cityBox.more }}</p></sc-if>
+<sc-if value="{{ cityBox.empty }}" hint-placeholder-val="{{ false }}"><p class="city-note" role="status">No está en la lista todavía. Elige la ciudad más cercana.</p></sc-if>
+</div>
+</sc-if>
+</div>
 <label>
 <span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Casas</span>
 <select value="{{ system }}" onChange="{{ setSystem }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
@@ -95,8 +114,7 @@ No sé la hora
 <p id="carta-transito-aviso" aria-live="polite" style="display:{{ transitNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ transitNotice.text }}</p>
 </sc-if>
 <sc-if value="{{ isReturn }}" hint-placeholder-val="{{ true }}">
-<div style="display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px">
-<div>
+<div style="width:96px">
 <span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Año</span>
 <div role="group" aria-label="Año de la revolución solar" style="display:grid;grid-template-columns:20px 1fr 20px;align-items:center;height:24px;box-sizing:border-box;border-bottom:1.5px solid #4B2D42">
 <button type="button" class="c-chip" onClick="{{ prevYear }}" aria-label="Año anterior" disabled="{{ atFirstYear }}" style="display:grid;place-items:center;height:22px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ prevOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3L4.5 7l4 4"></path></svg></button>
@@ -104,23 +122,26 @@ No sé la hora
 <button type="button" class="c-chip" onClick="{{ nextYear }}" aria-label="Año siguiente" disabled="{{ atLastYear }}" style="display:grid;place-items:center;height:22px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ nextOpacity }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3l4 4-4 4"></path></svg></button>
 </div>
 </div>
-<label>
-<span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">País</span>
-<select value="{{ returnCountry }}" onChange="{{ setReturnCountry }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
-<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
-</label>
-</div>
+<div class="city">
 <label>
 <span style="display:block;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase;">Ciudad de tu cumpleaños</span>
-<select value="{{ returnCityId }}" onChange="{{ setReturnCity }}" style="display:block;width:100%;height:24px;box-sizing:border-box;padding:0 1px;border:0;border-bottom:1.5px solid #4B2D42;border-radius:0;background:transparent;color:#4B2D42;font:16px 'Inter Tight',system-ui,sans-serif;">
-<sc-for list="{{ returnCities }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
+<input type="text" class="city-input" id="{{ returnCityBox.id }}" value="{{ returnCityBox.value }}" placeholder="{{ returnCityBox.placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ returnCityBox.expanded }}" aria-controls="{{ returnCityBox.listId }}" aria-activedescendant="{{ returnCityBox.activeId }}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onFocus="{{ returnCityBox.focus }}" onBlur="{{ returnCityBox.blur }}" onInput="{{ returnCityBox.type }}" onKeyDown="{{ returnCityBox.keys }}">
 </label>
+<svg class="city-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3.3 3.3"></path></svg>
+<sc-if value="{{ returnCityBox.open }}" hint-placeholder-val="{{ false }}">
+<div class="{{ returnCityBox.popClass }}" onMouseDown="{{ returnCityBox.hold }}">
+<sc-if value="{{ returnCityBox.hasOptions }}" hint-placeholder-val="{{ true }}">
+<ul class="city-list" role="listbox" id="{{ returnCityBox.listId }}" aria-label="Ciudades que coinciden">
+<sc-for list="{{ returnCityBox.options }}" as="o" hint-placeholder-count="5">
+<li class="city-opt" role="option" id="{{ o.id }}" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}"><span class="city-text">{{ o.before }}<b>{{ o.match }}</b>{{ o.after }}<span class="city-country">{{ o.country }}</span></span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ returnCityBox.more }}" hint-placeholder-val="{{ true }}"><p class="city-note">{{ returnCityBox.more }}</p></sc-if>
+<sc-if value="{{ returnCityBox.empty }}" hint-placeholder-val="{{ false }}"><p class="city-note" role="status">No está en la lista todavía. Elige la ciudad más cercana.</p></sc-if>
+</div>
+</sc-if>
+</div>
 <p aria-live="polite" style="display:{{ returnNotice.display }};margin:-2px 0 0;color:#7E3D4B;font-size:13px;line-height:1.15;">{{ returnNotice.text }}</p>
 </sc-if>
 <div role="group" aria-labelledby="carta-aspectos" style="margin-top:3px;padding-top:9px;border-top:1px solid rgba(75,45,66,.38)">
@@ -1161,7 +1182,9 @@ function makeAstro() {
       year: now.getFullYear(),
       returnCityId: '',
       selected: 'natal:sun',
-      aspectsOff: { quincunx: true }
+      aspectsOff: { quincunx: true },
+      // La búsqueda de ciudad en curso: en qué campo, lo escrito, la sugerencia marcada y si la lista sale encima.
+      citySearch: null
     };
     this._localCharts = {};
     this._armAngles = new Map();
@@ -1225,17 +1248,7 @@ function makeAstro() {
       sextile: 'M7 2v10M2.7 4.5l8.6 5M2.7 9.5l8.6-5',
       quincunx: 'M2 9h10M3.2 5.3L7 9l3.8-3.7M7 9v2.5'
     };
-    const cities = this.astro().cities;
-    this._cityOptions = cities.map(city => ({ ...city, label: city.name + ', ' + city.country }));
-    // La ciudad se elige en dos pasos: primero el país y después la ciudad, los dos en orden alfabético.
-    const byCountry = new Map();
-    for (const city of cities) byCountry.set(city.country, (byCountry.get(city.country) || []).concat(city));
-    const alphabetical = (a, b) => a.localeCompare(b, 'es');
-    this._countryOptions = [...byCountry.keys()].sort(alphabetical).map(country => ({ id: country, label: country }));
-    this._cityChoices = new Map([...byCountry].map(([country, list]) => [country,
-      list.map(city => ({ id: city.id, label: city.name })).sort((a, b) => alphabetical(a.label, b.label))]));
-    // Al cambiar de país queda elegida su ciudad principal: la primera de ese país en la lista del motor.
-    this._mainCity = new Map([...byCountry].map(([country, list]) => [country, list[0].id]));
+    this._cityOptions = this.astro().cities.map(city => ({ ...city, label: city.name + ', ' + city.country }));
     this._aspectTypes = Object.keys(this._aspectIcons).map(id => ({
       ...this.astro().ASPECTS.find(aspect => aspect.id === id),
       icon: this._aspectIcons[id]
@@ -1753,11 +1766,155 @@ function makeAstro() {
     return { text, display: text ? 'block' : 'none' };
   }
 
+  // ---------- Buscador de ciudades ----------
+  // Escribes y aparecen las ciudades que coinciden, de todos los países y sin importar tildes ni mayúsculas.
+  fold(text) {
+    return String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  cleanQuery(text) {
+    return this.fold(text).replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  // Cada ciudad se prepara una vez: su nombre sin tildes ni signos y, para resaltar lo que coincide,
+  // en qué letra del nombre de verdad empieza cada letra de ese nombre limpio.
+  cityIndex() {
+    if (!this._cityIndex) {
+      this._collator = new Intl.Collator('es', { sensitivity: 'base' });
+      this._cityIndex = this.astro().cities.map(city => {
+        const folded = this.fold(city.name);
+        let plain = '';
+        const at = [];
+        for (let i = 0; i < folded.length; i += 1) {
+          const letter = /[a-z0-9]/.test(folded[i]);
+          if (!letter && (!plain || plain.endsWith(' '))) continue;
+          plain += letter ? folded[i] : ' ';
+          at.push(i);
+        }
+        return { city, plain: plain.trimEnd(), at, aligned: folded.length === city.name.length, country: this.cleanQuery(city.country) };
+      });
+    }
+    return this._cityIndex;
+  }
+
+  // Primero la que se llama exactamente así, después las que empiezan así, las que tienen una palabra que empieza así
+  // y al final las que lo contienen; en cada grupo, capitales y ciudades grandes antes que los pueblos, y por orden
+  // alfabético. «Mérida, ven» busca Mérida solo en los países que empiezan por «ven».
+  findCities(text, limit) {
+    const [namePart, ...rest] = String(text).split(',');
+    const query = this.cleanQuery(namePart);
+    const countryQuery = this.cleanQuery(rest.join(' '));
+    if (!query) return { list: [], total: 0, query };
+    const found = [];
+    for (const entry of this.cityIndex()) {
+      if (countryQuery && !entry.country.startsWith(countryQuery)) continue;
+      let tier;
+      let pos;
+      if (entry.plain.startsWith(query)) { pos = 0; tier = entry.plain === query ? 0 : 1; }
+      else if ((pos = (' ' + entry.plain).indexOf(' ' + query)) >= 0) tier = 2;
+      else if ((pos = entry.plain.indexOf(query)) >= 0) tier = 3;
+      else continue;
+      found.push({ entry, pos, rank: tier * 2 + (entry.city.minor ? 1 : 0) });
+    }
+    const collator = this._collator;
+    found.sort((a, b) => a.rank - b.rank || collator.compare(a.entry.city.name, b.entry.city.name)
+      || collator.compare(a.entry.city.country, b.entry.city.country));
+    return { list: found.slice(0, limit), total: found.length, query };
+  }
+
+  // El nombre partido en tres para poner en negrita lo que coincide con lo escrito.
+  cityParts({ entry, pos }, length) {
+    const name = entry.city.name;
+    if (!entry.aligned || !length) return { before: name, match: '', after: '' };
+    const start = entry.at[pos];
+    const end = entry.at[pos + length - 1] + 1;
+    return { before: name.slice(0, start), match: name.slice(start, end), after: name.slice(end) };
+  }
+
+  // En el móvil, con el teclado abierto, el campo suele quedar abajo: si debajo no caben las sugerencias, salen encima.
+  cityGoesUp(input) {
+    if (typeof window === 'undefined' || !input || typeof input.getBoundingClientRect !== 'function') return false;
+    const box = input.getBoundingClientRect();
+    const view = window.visualViewport;
+    const top = view ? view.offsetTop : 0;
+    const below = top + (view ? view.height : window.innerHeight) - box.bottom;
+    return below < 280 && box.top - top > below;
+  }
+
+  // Lo que la plantilla necesita para un campo de ciudad. Mientras buscas, el campo muestra lo que escribes y la
+  // ciudad elegida queda de pista; al salir del campo sin elegir, vuelve la ciudad de antes.
+  cityField(field, city, choose, limit) {
+    const search = this.state.citySearch;
+    const searching = Boolean(search && search.field === field);
+    const label = city.name + ', ' + city.country;
+    const { list, total, query } = searching ? this.findCities(search.text, limit) : { list: [], total: 0, query: '' };
+    const active = list.length ? Math.min(search.active, list.length - 1) : -1;
+    const id = 'ciudad-' + field;
+    const current = () => {
+      const now = this.state.citySearch;
+      return now && now.field === field ? now : null;
+    };
+    const pick = (cityId, event) => {
+      choose(cityId);
+      this.setState({ citySearch: null });
+      // Con el dedo o el ratón, elegir cierra el teclado del móvil; con Intro, el foco se queda en el campo.
+      const root = event.type === 'click' && event.target && event.target.getRootNode ? event.target.getRootNode() : null;
+      const input = root && root.activeElement;
+      if (input && input.blur) input.blur();
+    };
+    return {
+      id, listId: id + '-lista', value: searching ? search.text : label, placeholder: label,
+      open: Boolean(query), hasOptions: list.length > 0, expanded: String(list.length > 0),
+      activeId: active >= 0 ? id + '-' + active : '',
+      popClass: searching && search.up ? 'city-pop up' : 'city-pop',
+      options: list.map((item, index) => ({
+        id: id + '-' + index, selected: String(index === active), ...this.cityParts(item, query.length),
+        country: ', ' + item.entry.city.country,
+        pick: event => pick(item.entry.city.id, event)
+      })),
+      more: total > list.length ? 'Y ' + (total - list.length) + ' más. Sigue escribiendo para afinar.' : '',
+      empty: Boolean(query) && !total,
+      // Pulsar dentro de la lista no saca el foco del campo (si no, la lista se cerraría antes del clic).
+      hold: event => event.preventDefault(),
+      focus: () => { if (!current()) this.setState({ citySearch: { field, text: '', active: 0, up: false } }); },
+      blur: () => { if (current()) this.setState({ citySearch: null }); },
+      type: event => {
+        const now = current();
+        let text = String(event.target.value ?? '');
+        const native = event.nativeEvent;
+        if (!now && native && native.inputType) {
+          // El campo mostraba la ciudad elegida (por ejemplo, después de elegir con Intro): lo escrito la reemplaza.
+          text = typeof native.data === 'string' && /^insert/.test(native.inputType) ? native.data
+            : text.includes(label) ? text.replace(label, '') : '';
+        }
+        const up = now && now.text.trim() ? now.up : this.cityGoesUp(event.target);
+        this.setState({ citySearch: { field, text, active: 0, up } });
+      },
+      keys: event => {
+        const now = current();
+        if (!now) return;
+        if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && list.length) {
+          event.preventDefault();
+          const step = event.key === 'ArrowDown' ? 1 : list.length - 1;
+          this.setState({ citySearch: { ...now, active: (active + step) % list.length } });
+        } else if (event.key === 'Enter' && list.length) {
+          event.preventDefault();
+          pick(list[active].entry.city.id, event);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          this.setState({ citySearch: null });
+        }
+      }
+    };
+  }
+
   renderVals() {
     const st = this.state;
     const fallbackCity = this._cityOptions.find(option => option.id === 'rosario-ar') || this._cityOptions[0];
     const city = this._cityOptions.find(option => option.id === st.cityId) || fallbackCity;
     const returnCity = this._cityOptions.find(option => option.id === (st.returnCityId || st.cityId)) || city;
+    const cityLimit = this.props && this.props.layout === 'phone' ? 6 : 8;
     const date = this.dateParts(st.dateStr);
     const time = st.noTime ? { hh: 12, mi: 0 } : this.timeParts(st.timeStr);
     const birth = this.localChart('birth', date, time, city, st.system);
@@ -1815,12 +1972,10 @@ function makeAstro() {
       name: st.name,
       dateStr: st.dateStr,
       timeStr: st.timeStr,
-      cityId: st.cityId,
       system: st.system,
       noTime: st.noTime,
       transitDateStr: st.transitDateStr,
       year: st.year,
-      returnCityId: returnCity.id,
       dateNotice: this.notice(dateError),
       timeNotice: this.notice(timeError),
       transitNotice: this.notice(transitError),
@@ -1842,11 +1997,8 @@ function makeAstro() {
       stepStyle,
       isTransit,
       isReturn,
-      country: city.country,
-      countries: this._countryOptions,
-      cities: this._cityChoices.get(city.country),
-      returnCountry: returnCity.country,
-      returnCities: this._cityChoices.get(returnCity.country),
+      cityBox: this.cityField('birth', city, cityId => this.setBirth({ cityId }), cityLimit),
+      returnCityBox: this.cityField('return', returnCity, cityId => this.setState({ returnCityId: cityId }), cityLimit),
       modes,
       chips,
       wheel: this.drawWheel(current, showHouses, natal, transit, byKey, aspects, selected),
@@ -1861,12 +2013,8 @@ function makeAstro() {
       setName: event => this.setBirth({ name: event.target.value }),
       setDate: event => this.setBirth({ dateStr: event.target.value }),
       setTime: event => this.setBirth({ timeStr: event.target.value }),
-      setCountry: event => this.setBirth({ cityId: this._mainCity.get(event.target.value) || st.cityId }),
-      setCity: event => this.setBirth({ cityId: event.target.value }),
       setSystem: event => this.setBirth({ system: event.target.value }),
       setTransitDate: event => this.setState({ transitDateStr: event.target.value }),
-      setReturnCountry: event => this.setState({ returnCityId: this._mainCity.get(event.target.value) || returnCity.id }),
-      setReturnCity: event => this.setState({ returnCityId: event.target.value }),
       prevYear: () => this.setState(state => ({ year: Math.max(1993, state.year - 1) })),
       nextYear: () => this.setState(state => ({ year: Math.min(2035, state.year + 1) })),
       toggleTime: () => this.setBirth({

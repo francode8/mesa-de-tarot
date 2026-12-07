@@ -32,6 +32,21 @@ details[open] .chev{transform:rotate(180deg)}
 .grain{position:absolute;inset:0;pointer-events:none;background-image:url(/_blob/1e49c124e943420bf75b95f4a8bb49f5);mix-blend-mode:overlay;opacity:.55}
 .glyph{font-family:'Noto Sans Symbols','Apple Symbols','Segoe UI Symbol',sans-serif;font-variant-emoji:text;font-weight:700;line-height:1;font-style:normal}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.city{position:relative}
+.city-wide{position:static}
+.city-input{padding-right:28px;text-overflow:ellipsis}
+.city-input::placeholder{color:#4B2D42;opacity:.5}
+.city-icon{position:absolute;right:4px;bottom:13px;pointer-events:none;color:#4B2D42}
+.city-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#F8E6EE;color:#4B2D42;border:1.5px solid #4B2D42;box-shadow:3px 3px 0 #4B2D42}
+.city-pop.up{top:auto;bottom:46px}
+.city-list{list-style:none;margin:0;padding:2px 0}
+.city-opt{display:flex;align-items:center;min-height:44px;padding:0 12px;font:16px/1.25 'Inter Tight',system-ui,sans-serif;cursor:pointer}
+.city-opt:hover{background:rgba(75,45,66,.1)}
+.city-opt[aria-selected="true"]{background:#4B2D42;color:#F8E6EE}
+.city-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-text b{font-weight:700}
+.city-country{opacity:.72}
+.city-note{margin:0;padding:9px 12px 10px;border-top:1px dashed rgba(75,45,66,.5);font-size:14px;line-height:1.3}
 </style>
 </helmet>
 <div style="position:relative;width:390px;overflow:clip;display:flex;flex-direction:column;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
@@ -51,7 +66,7 @@ details[open] .chev{transform:rotate(180deg)}
 <p id="carta-m-transito-aviso" aria-live="polite" style="display:{{ transitNotice.display }};margin:6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2">{{ transitNotice.text }}</p>
 </sc-if>
 <sc-if value="{{ isReturn }}" hint-placeholder-val="{{ false }}">
-<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-top:14px">
+<div style="position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-top:14px">
 <div>
 <span class="lbl">Año</span>
 <div role="group" aria-label="Año de la revolución solar" style="display:grid;grid-template-columns:40px 1fr 40px;align-items:center;height:40px;border-bottom:1.5px solid #4B2D42">
@@ -60,22 +75,26 @@ details[open] .chev{transform:rotate(180deg)}
 <button type="button" class="c-chip" onClick="{{ nextYear }}" aria-label="Año siguiente" disabled="{{ atLastYear }}" style="display:grid;place-items:center;height:40px;padding:0;border:0;background:transparent;color:#4B2D42;cursor:pointer;opacity:{{ nextOpacity }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3l4 4-4 4"></path></svg></button>
 </div>
 </div>
-<label style="display:block">
-<span class="lbl">País del cumpleaños</span>
-<select class="field" value="{{ returnCountry }}" onChange="{{ setReturnCountry }}">
-<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
-</label>
-<label style="display:block;grid-column:1 / -1">
+<div class="city city-wide">
+<label>
 <span class="lbl">Ciudad del cumpleaños</span>
-<select class="field" value="{{ returnCityId }}" onChange="{{ setReturnCity }}">
-<sc-for list="{{ returnCities }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
+<input type="text" class="field city-input" id="{{ returnCityBox.id }}" value="{{ returnCityBox.value }}" placeholder="{{ returnCityBox.placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ returnCityBox.expanded }}" aria-controls="{{ returnCityBox.listId }}" aria-activedescendant="{{ returnCityBox.activeId }}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onFocus="{{ returnCityBox.focus }}" onBlur="{{ returnCityBox.blur }}" onInput="{{ returnCityBox.type }}" onKeyDown="{{ returnCityBox.keys }}">
 </label>
+<svg class="city-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3.3 3.3"></path></svg>
+<sc-if value="{{ returnCityBox.open }}" hint-placeholder-val="{{ false }}">
+<div class="{{ returnCityBox.popClass }}" onMouseDown="{{ returnCityBox.hold }}">
+<sc-if value="{{ returnCityBox.hasOptions }}" hint-placeholder-val="{{ true }}">
+<ul class="city-list" role="listbox" id="{{ returnCityBox.listId }}" aria-label="Ciudades que coinciden">
+<sc-for list="{{ returnCityBox.options }}" as="o" hint-placeholder-count="4">
+<li class="city-opt" role="option" id="{{ o.id }}" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}"><span class="city-text">{{ o.before }}<b>{{ o.match }}</b>{{ o.after }}<span class="city-country">{{ o.country }}</span></span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ returnCityBox.more }}" hint-placeholder-val="{{ true }}"><p class="city-note">{{ returnCityBox.more }}</p></sc-if>
+<sc-if value="{{ returnCityBox.empty }}" hint-placeholder-val="{{ false }}"><p class="city-note" role="status">No está en la lista todavía. Elige la ciudad más cercana.</p></sc-if>
+</div>
+</sc-if>
+</div>
 </div>
 <p aria-live="polite" style="display:{{ returnNotice.display }};margin:6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2">{{ returnNotice.text }}</p>
 </sc-if>
@@ -102,22 +121,26 @@ details[open] .chev{transform:rotate(180deg)}
 </div>
 <p id="carta-m-fecha-aviso" aria-live="polite" style="display:{{ dateNotice.display }};margin:-6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2">{{ dateNotice.text }}</p>
 <p id="carta-m-hora-aviso" aria-live="polite" style="display:{{ timeNotice.display }};margin:-6px 0 0;color:#7E3D4B;font-size:14px;line-height:1.2">{{ timeNotice.text }}</p>
-<label>
-<span class="lbl">País</span>
-<select class="field" value="{{ country }}" onChange="{{ setCountry }}">
-<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
-</label>
+<div class="city">
 <label>
 <span class="lbl">Ciudad</span>
-<select class="field" value="{{ cityId }}" onChange="{{ setCity }}">
-<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
+<input type="text" class="field city-input" id="{{ cityBox.id }}" value="{{ cityBox.value }}" placeholder="{{ cityBox.placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ cityBox.expanded }}" aria-controls="{{ cityBox.listId }}" aria-activedescendant="{{ cityBox.activeId }}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onFocus="{{ cityBox.focus }}" onBlur="{{ cityBox.blur }}" onInput="{{ cityBox.type }}" onKeyDown="{{ cityBox.keys }}">
 </label>
+<svg class="city-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3.3 3.3"></path></svg>
+<sc-if value="{{ cityBox.open }}" hint-placeholder-val="{{ false }}">
+<div class="{{ cityBox.popClass }}" onMouseDown="{{ cityBox.hold }}">
+<sc-if value="{{ cityBox.hasOptions }}" hint-placeholder-val="{{ true }}">
+<ul class="city-list" role="listbox" id="{{ cityBox.listId }}" aria-label="Ciudades que coinciden">
+<sc-for list="{{ cityBox.options }}" as="o" hint-placeholder-count="5">
+<li class="city-opt" role="option" id="{{ o.id }}" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}"><span class="city-text">{{ o.before }}<b>{{ o.match }}</b>{{ o.after }}<span class="city-country">{{ o.country }}</span></span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ cityBox.more }}" hint-placeholder-val="{{ true }}"><p class="city-note">{{ cityBox.more }}</p></sc-if>
+<sc-if value="{{ cityBox.empty }}" hint-placeholder-val="{{ false }}"><p class="city-note" role="status">No está en la lista todavía. Elige la ciudad más cercana.</p></sc-if>
+</div>
+</sc-if>
+</div>
 <label>
 <span class="lbl">Casas</span>
 <select class="field" value="{{ system }}" onChange="{{ setSystem }}">

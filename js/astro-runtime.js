@@ -193,21 +193,24 @@ class Board {
     this.mounted = false;
     this.logic = new def.Logic({});
     this.logic.__host = this;
-    for (const type of ['click', 'input', 'change']) {
-      this.root.addEventListener(type, (event) => this.dispatch(type, event));
+    // Como en el lienzo, onFocus y onBlur también llegan desde los hijos (focusin y focusout sí suben).
+    const events = { click: 'click', input: 'input', change: 'change', keydown: 'keydown', mousedown: 'mousedown', focusin: 'focus', focusout: 'blur' };
+    for (const [domType, type] of Object.entries(events)) {
+      this.root.addEventListener(domType, (event) => this.dispatch(type, event));
     }
   }
 
   dispatch(type, event) {
     let el = event.target;
-    if (type === 'click') el = el.closest ? el.closest('[data-on-click]') : null;
-    if (!el || !this.root.contains(el)) return;
+    // Un clic o una pulsación sobre el texto de un botón cuentan para el botón.
+    if (type === 'click' || type === 'mousedown') el = el.closest ? el.closest('[data-on-' + type + ']') : null;
+    if (!el || !el.getAttribute || !this.root.contains(el)) return;
     const id = el.getAttribute('data-on-' + type);
     if (id == null) return;
     const fn = this.handlers[Number(id)];
     if (typeof fn !== 'function') return;
     fn({
-      type, target: el, currentTarget: el, nativeEvent: event,
+      type, target: el, currentTarget: el, nativeEvent: event, key: event.key,
       preventDefault: () => event.preventDefault(),
       stopPropagation: () => event.stopPropagation()
     });

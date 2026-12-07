@@ -46,6 +46,20 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 .ask{margin:16px 0 8px;padding:12px 14px;border:1.5px solid #2A1520;font-size:16px;font-weight:500;line-height:1.4}
 .ask b{display:block;margin-bottom:4px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.city{position:relative}
+.city-input{padding-right:28px;text-overflow:ellipsis}
+.city-input::placeholder{color:#2A1520;opacity:.5}
+.city-icon{position:absolute;right:4px;bottom:13px;pointer-events:none;color:#2A1520}
+.city-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#F8E6EE;color:#2A1520;border:1.5px solid #2A1520;box-shadow:3px 3px 0 #2A1520}
+.city-pop.up{top:auto;bottom:46px}
+.city-list{list-style:none;margin:0;padding:2px 0}
+.city-opt{display:flex;align-items:center;min-height:40px;padding:0 12px;font:15px/1.25 'Inter Tight',system-ui,sans-serif;cursor:pointer}
+.city-opt:hover{background:rgba(42,21,32,.1)}
+.city-opt[aria-selected="true"]{background:#2A1520;color:#F8E6EE}
+.city-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-text b{font-weight:700}
+.city-country{opacity:.72}
+.city-note{margin:0;padding:9px 12px 10px;border-top:1px dashed rgba(42,21,32,.5);font-size:13px;line-height:1.3}
 </style>
 </helmet>
 <div style="position:relative;width:1280px;overflow:clip;display:grid;grid-template-rows:112px auto;box-sizing:border-box;padding-bottom:44px;background:#F3C4B4;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif">
@@ -150,22 +164,26 @@ Cambiar quién va dentro
 </div>
 <p id="{{ person.dateNoticeId }}" aria-live="polite" style="display:{{ person.dateNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.dateNotice.text }}</p>
 <p id="{{ person.timeNoticeId }}" aria-live="polite" style="display:{{ person.timeNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.timeNotice.text }}</p>
-<label>
-<span class="lbl">País</span>
-<select class="field" value="{{ person.country }}" onChange="{{ person.setCountry }}">
-<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
-</label>
+<div class="city">
 <label>
 <span class="lbl">Ciudad</span>
-<select class="field" value="{{ person.cityId }}" onChange="{{ person.setCity }}">
-<sc-for list="{{ person.cities }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
+<input type="text" class="field city-input" id="{{ person.city.id }}" value="{{ person.city.value }}" placeholder="{{ person.city.placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ person.city.expanded }}" aria-controls="{{ person.city.listId }}" aria-activedescendant="{{ person.city.activeId }}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onFocus="{{ person.city.focus }}" onBlur="{{ person.city.blur }}" onInput="{{ person.city.type }}" onKeyDown="{{ person.city.keys }}">
 </label>
+<svg class="city-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3.3 3.3"></path></svg>
+<sc-if value="{{ person.city.open }}" hint-placeholder-val="{{ false }}">
+<div class="{{ person.city.popClass }}" onMouseDown="{{ person.city.hold }}">
+<sc-if value="{{ person.city.hasOptions }}" hint-placeholder-val="{{ true }}">
+<ul class="city-list" role="listbox" id="{{ person.city.listId }}" aria-label="Ciudades que coinciden">
+<sc-for list="{{ person.city.options }}" as="o" hint-placeholder-count="5">
+<li class="city-opt" role="option" id="{{ o.id }}" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}"><span class="city-text">{{ o.before }}<b>{{ o.match }}</b>{{ o.after }}<span class="city-country">{{ o.country }}</span></span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ person.city.more }}" hint-placeholder-val="{{ true }}"><p class="city-note">{{ person.city.more }}</p></sc-if>
+<sc-if value="{{ person.city.empty }}" hint-placeholder-val="{{ false }}"><p class="city-note" role="status">No está en la lista todavía. Elige la ciudad más cercana.</p></sc-if>
+</div>
+</sc-if>
+</div>
 <button type="button" class="chip" onClick="{{ person.toggleTime }}" aria-pressed="{{ person.timePressed }}" style="display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
 <span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:{{ person.timeMark }};color:#F3C4B4">
 <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ person.timeCheck }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg>

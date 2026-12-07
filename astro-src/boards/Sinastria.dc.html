@@ -48,6 +48,20 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 .ask{margin:16px 0 8px;padding:12px 14px;border:1.5px solid #2A1520;font-size:16px;font-weight:500;line-height:1.4}
 .ask b{display:block;margin-bottom:4px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.city{position:relative}
+.city-input{padding-right:28px;text-overflow:ellipsis}
+.city-input::placeholder{color:#2A1520;opacity:.5}
+.city-icon{position:absolute;right:4px;bottom:13px;pointer-events:none;color:#2A1520}
+.city-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#F8E6EE;color:#2A1520;border:1.5px solid #2A1520;box-shadow:3px 3px 0 #2A1520}
+.city-pop.up{top:auto;bottom:46px}
+.city-list{list-style:none;margin:0;padding:2px 0}
+.city-opt{display:flex;align-items:center;min-height:44px;padding:0 12px;font:16px/1.25 'Inter Tight',system-ui,sans-serif;cursor:pointer}
+.city-opt:hover{background:rgba(42,21,32,.1)}
+.city-opt[aria-selected="true"]{background:#2A1520;color:#F8E6EE}
+.city-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-text b{font-weight:700}
+.city-country{opacity:.72}
+.city-note{margin:0;padding:9px 12px 10px;border-top:1px dashed rgba(42,21,32,.5);font-size:14px;line-height:1.3}
 </style>
 </helmet>
 <div style="position:relative;width:390px;overflow:clip;display:flex;flex-direction:column;background:#F3C4B4;color:#2A1520;font-family:'Inter Tight',system-ui,sans-serif">
@@ -81,22 +95,26 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 </div>
 <p id="{{ person.dateNoticeId }}" aria-live="polite" style="display:{{ person.dateNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.dateNotice.text }}</p>
 <p id="{{ person.timeNoticeId }}" aria-live="polite" style="display:{{ person.timeNotice.display }};margin:-6px 0 0;font-size:14px;font-weight:600;line-height:1.2">{{ person.timeNotice.text }}</p>
-<label>
-<span class="lbl">País</span>
-<select class="field" value="{{ person.country }}" onChange="{{ person.setCountry }}">
-<sc-for list="{{ countries }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
-</label>
+<div class="city">
 <label>
 <span class="lbl">Ciudad</span>
-<select class="field" value="{{ person.cityId }}" onChange="{{ person.setCity }}">
-<sc-for list="{{ person.cities }}" as="c" hint-placeholder-count="4">
-<option value="{{ c.id }}">{{ c.label }}</option>
-</sc-for>
-</select>
+<input type="text" class="field city-input" id="{{ person.city.id }}" value="{{ person.city.value }}" placeholder="{{ person.city.placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ person.city.expanded }}" aria-controls="{{ person.city.listId }}" aria-activedescendant="{{ person.city.activeId }}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onFocus="{{ person.city.focus }}" onBlur="{{ person.city.blur }}" onInput="{{ person.city.type }}" onKeyDown="{{ person.city.keys }}">
 </label>
+<svg class="city-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3.3 3.3"></path></svg>
+<sc-if value="{{ person.city.open }}" hint-placeholder-val="{{ false }}">
+<div class="{{ person.city.popClass }}" onMouseDown="{{ person.city.hold }}">
+<sc-if value="{{ person.city.hasOptions }}" hint-placeholder-val="{{ true }}">
+<ul class="city-list" role="listbox" id="{{ person.city.listId }}" aria-label="Ciudades que coinciden">
+<sc-for list="{{ person.city.options }}" as="o" hint-placeholder-count="5">
+<li class="city-opt" role="option" id="{{ o.id }}" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}"><span class="city-text">{{ o.before }}<b>{{ o.match }}</b>{{ o.after }}<span class="city-country">{{ o.country }}</span></span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ person.city.more }}" hint-placeholder-val="{{ true }}"><p class="city-note">{{ person.city.more }}</p></sc-if>
+<sc-if value="{{ person.city.empty }}" hint-placeholder-val="{{ false }}"><p class="city-note" role="status">No está en la lista todavía. Elige la ciudad más cercana.</p></sc-if>
+</div>
+</sc-if>
+</div>
 <button type="button" class="chip" onClick="{{ person.toggleTime }}" aria-pressed="{{ person.timePressed }}" style="display:flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">
 <span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #2A1520;background:{{ person.timeMark }};color:#F3C4B4">
 <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ person.timeCheck }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg>
@@ -1145,7 +1163,8 @@ function makeAstro() {
     super(props);
     // filter: cuadro elegido (armonía, tensión… o un elemento en la compuesta); focus: planeta tocado en la rueda;
     // open: aspecto o planeta desplegado en la lista; more: lista completa en vez de los primeros.
-    this.state = { mode: 'sin', swapped: false, filter: null, focus: null, open: null, more: false };
+    // citySearch: la búsqueda de ciudad en curso (en qué persona, lo escrito, la sugerencia marcada y si sale encima).
+    this.state = { mode: 'sin', swapped: false, filter: null, focus: null, open: null, more: false, citySearch: null };
     this._defaultPeople = {
       a: { name: 'Martina', dateStr: '1992-03-14', timeStr: '08:30', cityId: 'rosario-ar', noTime: false },
       b: { name: 'Joaquín', dateStr: '1990-09-02', timeStr: '22:15', cityId: 'montevideo-uy', noTime: false }
@@ -1153,15 +1172,6 @@ function makeAstro() {
     this._localCharts = { a: {}, b: {} };
     const cities = this.astro().cities;
     this._cities = new Map(cities.map(city => [city.id, city]));
-    // La ciudad se elige en dos pasos: primero el país y después la ciudad, los dos en orden alfabético.
-    const byCountry = new Map();
-    for (const city of cities) byCountry.set(city.country, (byCountry.get(city.country) || []).concat(city));
-    const alphabetical = (a, b) => a.localeCompare(b, 'es');
-    this._countryOptions = [...byCountry.keys()].sort(alphabetical).map(country => ({ id: country, label: country }));
-    this._cityChoices = new Map([...byCountry].map(([country, list]) => [country,
-      list.map(city => ({ id: city.id, label: city.name })).sort((a, b) => alphabetical(a.label, b.label))]));
-    // Al cambiar de país queda elegida su ciudad principal: la primera de ese país en la lista del motor.
-    this._mainCity = new Map([...byCountry].map(([country, list]) => [country, list[0].id]));
     this._rotations = new Map();
     this._order = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
     this._colors = { a: '#F8E6EE', b: '#F2DC8F', composite: '#F8E6EE' };
@@ -1371,7 +1381,6 @@ function makeAstro() {
   personFields(slot, { input, person, date, dateError, timeError }) {
     const { dateStr, noTime } = input;
     const notice = text => ({ text, display: text ? 'block' : 'none' });
-    const { country } = this._cities.get(input.cityId);
     return {
       ...input, key: slot, color: person.color, heading: 'Datos de ' + person.name,
       summary: date ? dateStr.split('-').reverse().join('/') + (noTime ? ' · sin hora' : '') : '',
@@ -1384,10 +1393,152 @@ function makeAstro() {
       setName: event => this.editPerson(slot, 'name', event.target.value),
       setDate: event => this.editPerson(slot, 'dateStr', event.target.value),
       setTime: event => this.editPerson(slot, 'timeStr', event.target.value),
-      country, cities: this._cityChoices.get(country),
-      setCountry: event => this.editPerson(slot, 'cityId', this._mainCity.get(event.target.value) || input.cityId),
-      setCity: event => this.editPerson(slot, 'cityId', event.target.value),
+      city: this.cityField(slot, this._cities.get(input.cityId), cityId => this.editPerson(slot, 'cityId', cityId),
+        this.props && this.props.layout === 'desktop' ? 8 : 6),
       toggleTime: () => this.editPerson(slot, 'noTime')
+    };
+  }
+
+  // ---------- Buscador de ciudades ----------
+  // Escribes y aparecen las ciudades que coinciden, de todos los países y sin importar tildes ni mayúsculas.
+  fold(text) {
+    return String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  cleanQuery(text) {
+    return this.fold(text).replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  // Cada ciudad se prepara una vez: su nombre sin tildes ni signos y, para resaltar lo que coincide,
+  // en qué letra del nombre de verdad empieza cada letra de ese nombre limpio.
+  cityIndex() {
+    if (!this._cityIndex) {
+      this._collator = new Intl.Collator('es', { sensitivity: 'base' });
+      this._cityIndex = this.astro().cities.map(city => {
+        const folded = this.fold(city.name);
+        let plain = '';
+        const at = [];
+        for (let i = 0; i < folded.length; i += 1) {
+          const letter = /[a-z0-9]/.test(folded[i]);
+          if (!letter && (!plain || plain.endsWith(' '))) continue;
+          plain += letter ? folded[i] : ' ';
+          at.push(i);
+        }
+        return { city, plain: plain.trimEnd(), at, aligned: folded.length === city.name.length, country: this.cleanQuery(city.country) };
+      });
+    }
+    return this._cityIndex;
+  }
+
+  // Primero la que se llama exactamente así, después las que empiezan así, las que tienen una palabra que empieza así
+  // y al final las que lo contienen; en cada grupo, capitales y ciudades grandes antes que los pueblos, y por orden
+  // alfabético. «Mérida, ven» busca Mérida solo en los países que empiezan por «ven».
+  findCities(text, limit) {
+    const [namePart, ...rest] = String(text).split(',');
+    const query = this.cleanQuery(namePart);
+    const countryQuery = this.cleanQuery(rest.join(' '));
+    if (!query) return { list: [], total: 0, query };
+    const found = [];
+    for (const entry of this.cityIndex()) {
+      if (countryQuery && !entry.country.startsWith(countryQuery)) continue;
+      let tier;
+      let pos;
+      if (entry.plain.startsWith(query)) { pos = 0; tier = entry.plain === query ? 0 : 1; }
+      else if ((pos = (' ' + entry.plain).indexOf(' ' + query)) >= 0) tier = 2;
+      else if ((pos = entry.plain.indexOf(query)) >= 0) tier = 3;
+      else continue;
+      found.push({ entry, pos, rank: tier * 2 + (entry.city.minor ? 1 : 0) });
+    }
+    const collator = this._collator;
+    found.sort((a, b) => a.rank - b.rank || collator.compare(a.entry.city.name, b.entry.city.name)
+      || collator.compare(a.entry.city.country, b.entry.city.country));
+    return { list: found.slice(0, limit), total: found.length, query };
+  }
+
+  // El nombre partido en tres para poner en negrita lo que coincide con lo escrito.
+  cityParts({ entry, pos }, length) {
+    const name = entry.city.name;
+    if (!entry.aligned || !length) return { before: name, match: '', after: '' };
+    const start = entry.at[pos];
+    const end = entry.at[pos + length - 1] + 1;
+    return { before: name.slice(0, start), match: name.slice(start, end), after: name.slice(end) };
+  }
+
+  // En el móvil, con el teclado abierto, el campo suele quedar abajo: si debajo no caben las sugerencias, salen encima.
+  cityGoesUp(input) {
+    if (typeof window === 'undefined' || !input || typeof input.getBoundingClientRect !== 'function') return false;
+    const box = input.getBoundingClientRect();
+    const view = window.visualViewport;
+    const top = view ? view.offsetTop : 0;
+    const below = top + (view ? view.height : window.innerHeight) - box.bottom;
+    return below < 280 && box.top - top > below;
+  }
+
+  // Lo que la plantilla necesita para un campo de ciudad. Mientras buscas, el campo muestra lo que escribes y la
+  // ciudad elegida queda de pista; al salir del campo sin elegir, vuelve la ciudad de antes.
+  cityField(field, city, choose, limit) {
+    const search = this.state.citySearch;
+    const searching = Boolean(search && search.field === field);
+    const label = city.name + ', ' + city.country;
+    const { list, total, query } = searching ? this.findCities(search.text, limit) : { list: [], total: 0, query: '' };
+    const active = list.length ? Math.min(search.active, list.length - 1) : -1;
+    const id = 'ciudad-' + field;
+    const current = () => {
+      const now = this.state.citySearch;
+      return now && now.field === field ? now : null;
+    };
+    const pick = (cityId, event) => {
+      choose(cityId);
+      this.setState({ citySearch: null });
+      // Con el dedo o el ratón, elegir cierra el teclado del móvil; con Intro, el foco se queda en el campo.
+      const root = event.type === 'click' && event.target && event.target.getRootNode ? event.target.getRootNode() : null;
+      const input = root && root.activeElement;
+      if (input && input.blur) input.blur();
+    };
+    return {
+      id, listId: id + '-lista', value: searching ? search.text : label, placeholder: label,
+      open: Boolean(query), hasOptions: list.length > 0, expanded: String(list.length > 0),
+      activeId: active >= 0 ? id + '-' + active : '',
+      popClass: searching && search.up ? 'city-pop up' : 'city-pop',
+      options: list.map((item, index) => ({
+        id: id + '-' + index, selected: String(index === active), ...this.cityParts(item, query.length),
+        country: ', ' + item.entry.city.country,
+        pick: event => pick(item.entry.city.id, event)
+      })),
+      more: total > list.length ? 'Y ' + (total - list.length) + ' más. Sigue escribiendo para afinar.' : '',
+      empty: Boolean(query) && !total,
+      // Pulsar dentro de la lista no saca el foco del campo (si no, la lista se cerraría antes del clic).
+      hold: event => event.preventDefault(),
+      focus: () => { if (!current()) this.setState({ citySearch: { field, text: '', active: 0, up: false } }); },
+      blur: () => { if (current()) this.setState({ citySearch: null }); },
+      type: event => {
+        const now = current();
+        let text = String(event.target.value ?? '');
+        const native = event.nativeEvent;
+        if (!now && native && native.inputType) {
+          // El campo mostraba la ciudad elegida (por ejemplo, después de elegir con Intro): lo escrito la reemplaza.
+          text = typeof native.data === 'string' && /^insert/.test(native.inputType) ? native.data
+            : text.includes(label) ? text.replace(label, '') : '';
+        }
+        const up = now && now.text.trim() ? now.up : this.cityGoesUp(event.target);
+        this.setState({ citySearch: { field, text, active: 0, up } });
+      },
+      keys: event => {
+        const now = current();
+        if (!now) return;
+        if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && list.length) {
+          event.preventDefault();
+          const step = event.key === 'ArrowDown' ? 1 : list.length - 1;
+          this.setState({ citySearch: { ...now, active: (active + step) % list.length } });
+        } else if (event.key === 'Enter' && list.length) {
+          event.preventDefault();
+          pick(list[active].entry.city.id, event);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          this.setState({ citySearch: null });
+        }
+      }
     };
   }
 
@@ -1942,7 +2093,7 @@ function makeAstro() {
     return {
       title: personA.name + ' y ' + personB.name,
       subtitle: synastry ? 'Sinastría / ' + (total === 1 ? '1 aspecto' : total + ' aspectos') : data.houses ? 'Compuesta / casas Placidus' : 'Compuesta / sin casas',
-      countries: this._countryOptions, people: [this.personFields('a', birthA), this.personFields('b', birthB)],
+      people: [this.personFields('a', birthA), this.personFields('b', birthB)],
       showLegend: synastry, legend,
       sinBg: synastry ? '#2A1520' : 'transparent', sinInk: synastry ? '#F3C4B4' : '#2A1520',
       compBg: synastry ? 'transparent' : '#2A1520', compInk: synastry ? '#2A1520' : '#F3C4B4',

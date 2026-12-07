@@ -31,8 +31,11 @@ Los significados largos de las cartas se escriben en `detalle-src/*.json`, un ar
 
 Las lecturas de Vínculos (aspectos entre dos personas, planetas por signo y por casa, y la carta compuesta) se escriben en `vinculos-src/*.json`, un archivo por lote. `node vinculos-src/check.js vinculos-src/<lote>.json` revisa la extensión y el estilo de un lote, y `node vinculos-src/build.js` los junta en `js/data-vinculos.js`. Las pautas de redacción están en `vinculos-src/ENCARGO.md`.
 
+Las ciudades que se suman a la lista corta del motor salen de `ciudades-src/`. Por ahora son todos los municipios de Colombia, tomados del CSV oficial del DANE (`ciudades-src/colombia-divipola.csv`). `node ciudades-src/build.js` genera `js/data-ciudades.js`.
+
 ## Créditos
 
 - Cartas: mazo Rider-Waite-Smith de 1909, ilustrado por Pamela Colman Smith. Escaneos de dominio público de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)).
 - Tipografías: Inter Tight, Big Shoulders Display, Space Mono y Noto Sans Symbols, de Google Fonts.
 - Cálculos astronómicos: fórmulas de Jean Meeus (*Astronomical Algorithms*), las posiciones aproximadas de los planetas publicadas por el JPL y los polinomios de ΔT de Espenak y Meeus.
+- Municipios de Colombia: DANE, [DIVIPOLA - Códigos municipios](https://www.datos.gov.co/d/gdxc-w37w), con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). La lista adaptada (`ciudades-src/colombia-divipola.csv` y `js/data-ciudades.js`) se comparte con la misma licencia.

@@ -145,6 +145,13 @@ function makeAstro() {
     ['tokio-jp', 'Tokio', 'Japón', 35.68, 139.69, 'Asia/Tokyo'],
     ['sidney-au', 'Sídney', 'Australia', -33.87, 151.21, 'Australia/Sydney']
   ].map(([id, name, country, lat, lon, tz]) => ({ id, name, country, lat, lon, tz }));
+  // Las ciudades de js/data-ciudades.js (por ahora, todos los municipios de Colombia) se suman sin repetir las de arriba.
+  const extraCities = typeof window !== 'undefined' && Array.isArray(window.ASTRO_CIUDADES) ? window.ASTRO_CIUDADES : [];
+  const knownCities = new Set(cities.map(city => city.id));
+  // Un 1 al final de la fila marca una capital o una ciudad grande; las demás (minor) salen después en el buscador.
+  for (const [id, name, country, lat, lon, tz, major] of extraCities) {
+    if (!knownCities.has(id)) cities.push({ id, name, country, lat, lon, tz, minor: major !== 1 });
+  }
 
   const SIGNS = [
     ['aries', 'Aries', 'mars', 'mars', '21 mar – 19 abr', 'iniciativa', 'valor', 'impulso'],
