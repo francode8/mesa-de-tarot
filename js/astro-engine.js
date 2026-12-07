@@ -188,6 +188,38 @@ function makeAstro() {
     ['node', 'Nodo norte', '☊', 'Nodo', '18 años y medio']
   ].map(([id, name, glyph, short, period]) => ({ id, name, glyph: glyph + '\uFE0E', short, period }));
 
+  // Everything a natal chart can show, by group. Points without a glyph that
+  // phones draw reliably carry an empty glyph: the boards show `short` instead.
+  const POINT_GROUPS = [
+    { id: 'planetas', name: 'Planetas' },
+    { id: 'puntos', name: 'Puntos' },
+    { id: 'asteroides', name: 'Asteroides' },
+    { id: 'centauros', name: 'Centauros y Eris' }
+  ];
+  const EXTRA_POINTS = [
+    ['southnode', 'Nodo sur', '☋', 'NS', '18 años y medio', 'puntos'],
+    ['lilith', 'Lilith', '⚸', 'Lil', '8 años y 10 meses', 'puntos'],
+    ['fortune', 'Parte de la Fortuna', '⊗', 'PF', '', 'puntos'],
+    ['misfortune', 'Parte del Infortunio', '', 'Inf', '', 'puntos'],
+    ['vertex', 'Vértex', '', 'Vx', '', 'puntos'],
+    ['ceres', 'Ceres', '⚳', 'Cer', '4 años y 7 meses', 'asteroides'],
+    ['pallas', 'Palas', '⚴', 'Pal', '4 años y 7 meses', 'asteroides'],
+    ['juno', 'Juno', '⚵', 'Jun', '4 años y 4 meses', 'asteroides'],
+    ['vesta', 'Vesta', '⚶', 'Ves', '3 años y 8 meses', 'asteroides'],
+    ['psyche', 'Psique', '', 'Psi', '5 años', 'asteroides'],
+    ['eros', 'Eros', '', 'Ero', '1 año y 9 meses', 'asteroides'],
+    ['icarus', 'Ícaro', '', 'Íca', '1 año y 1 mes', 'asteroides'],
+    ['chiron', 'Quirón', '⚷', 'Qui', '50 años', 'centauros'],
+    ['pholus', 'Pholus', '', 'Pho', '92 años', 'centauros'],
+    ['nessus', 'Nessus', '', 'Nes', '122 años', 'centauros'],
+    ['chariklo', 'Chariklo', '', 'Cha', '63 años', 'centauros'],
+    ['eris', 'Eris', '', 'Eri', '559 años', 'centauros']
+  ].map(([id, name, glyph, short, period, group]) => ({ id, name, glyph: glyph && glyph + '\uFE0E', short, period, group }));
+  const POINTS = BODIES.map(body => ({ ...body, group: body.id === 'node' ? 'puntos' : 'planetas' }))
+    .concat(EXTRA_POINTS);
+  // Sensitive points never turn retrograde in the lists and only make conjunctions.
+  const sensitivePoints = new Set(['node', 'southnode', 'lilith', 'fortune', 'misfortune', 'vertex']);
+
   const ASPECTS = [
     ['conjunction', 'Conjunción', 0, 8, 'neutro'],
     ['sextile', 'Sextil', 60, 4, 'armónico'],
@@ -209,7 +241,7 @@ function makeAstro() {
 
   function positionRecord(id, lon, lat, speed) {
     const { sign, deg, min } = fmt(lon);
-    return { id, lon, lat, speed, retro: id !== 'node' && speed < 0, sign, deg, min };
+    return { id, lon, lat, speed, retro: !sensitivePoints.has(id) && speed < 0, sign, deg, min };
   }
 
   // Espenak–Meeus piecewise ΔT polynomials (seconds).
@@ -322,6 +354,7 @@ function makeAstro() {
     ]
   };
   const ephemerisIds = BODIES.map(body => body.id);
+  const classicIds = new Set(ephemerisIds);
   const lightDaysPerAU = 0.005775518331436995;
 
   function heliocentricVector(id, time) {
@@ -372,29 +405,30 @@ function makeAstro() {
     return sphericalPosition(x - earth[0], y - earth[1], z - earth[2], longitudeCorrection, includeLatitude);
   }
 
-  // Meeus 47.A (longitude) and 47.B (latitude). Coefficients are in
-  // millionths of a degree, with argument multipliers D, M, M′, F.
+  // Meeus 47.A (longitude and distance) and 47.B (latitude). Argument
+  // multipliers D, M, M′, F, then Σl and Σb in millionths of a degree
+  // and Σr in metres.
   const lunarLongitudeTerms = [
-    [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314],
-    [0, 0, 2, 0, 213618], [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332],
-    [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066], [2, 0, 1, 0, 53322],
-    [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
-    [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528],
-    [0, 0, 1, -2, 10980], [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034],
-    [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888], [2, 1, 0, 0, -6766],
-    [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
-    [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665],
-    [0, 1, -2, 0, -2689], [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390],
-    [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236], [0, 1, 2, 0, -2120],
-    [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
-    [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110],
-    [3, 0, -1, 0, -892], [2, 1, 1, 0, -810], [4, -1, -2, 0, 759],
-    [0, 2, -1, 0, -713], [2, 2, -1, 0, -700], [2, 1, -2, 0, 691],
-    [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
-    [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399],
-    [0, 0, 2, -2, -381], [1, 1, 1, 0, 351], [3, 0, -2, 0, -340],
-    [4, 0, -3, 0, 330], [2, -1, 2, 0, 327], [0, 2, 1, 0, -323],
-    [1, 1, -1, 0, 299], [2, 0, 3, 0, 294]
+    [0, 0, 1, 0, 6288774, -20905355], [2, 0, -1, 0, 1274027, -3699111], [2, 0, 0, 0, 658314, -2955968],
+    [0, 0, 2, 0, 213618, -569925], [0, 1, 0, 0, -185116, 48888], [0, 0, 0, 2, -114332, -3149],
+    [2, 0, -2, 0, 58793, 246158], [2, -1, -1, 0, 57066, -152138], [2, 0, 1, 0, 53322, -170733],
+    [2, -1, 0, 0, 45758, -204586], [0, 1, -1, 0, -40923, -129620], [1, 0, 0, 0, -34720, 108743],
+    [0, 1, 1, 0, -30383, 104755], [2, 0, 0, -2, 15327, 10321], [0, 0, 1, 2, -12528, 0],
+    [0, 0, 1, -2, 10980, 79661], [4, 0, -1, 0, 10675, -34782], [0, 0, 3, 0, 10034, -23210],
+    [4, 0, -2, 0, 8548, -21636], [2, 1, -1, 0, -7888, 24208], [2, 1, 0, 0, -6766, 30824],
+    [1, 0, -1, 0, -5163, -8379], [1, 1, 0, 0, 4987, -16675], [2, -1, 1, 0, 4036, -12831],
+    [2, 0, 2, 0, 3994, -10445], [4, 0, 0, 0, 3861, -11650], [2, 0, -3, 0, 3665, 14403],
+    [0, 1, -2, 0, -2689, -7003], [2, 0, -1, 2, -2602, 0], [2, -1, -2, 0, 2390, 10056],
+    [1, 0, 1, 0, -2348, 6322], [2, -2, 0, 0, 2236, -9884], [0, 1, 2, 0, -2120, 5751],
+    [0, 2, 0, 0, -2069, 0], [2, -2, -1, 0, 2048, -4950], [2, 0, 1, -2, -1773, 4130],
+    [2, 0, 0, 2, -1595, 0], [4, -1, -1, 0, 1215, -3958], [0, 0, 2, 2, -1110, 0],
+    [3, 0, -1, 0, -892, 3258], [2, 1, 1, 0, -810, 2616], [4, -1, -2, 0, 759, -1897],
+    [0, 2, -1, 0, -713, -2117], [2, 2, -1, 0, -700, 2354], [2, 1, -2, 0, 691, 0],
+    [2, -1, 0, -2, 596, 0], [4, 0, 1, 0, 549, -1423], [0, 0, 4, 0, 537, -1117],
+    [4, -1, 0, 0, 520, -1571], [1, 0, -2, 0, -487, -1739], [2, 1, 0, -2, -399, 0],
+    [0, 0, 2, -2, -381, -4421], [1, 1, 1, 0, 351, 0], [3, 0, -2, 0, -340, 0],
+    [4, 0, -3, 0, 330, 0], [2, -1, 2, 0, 327, 0], [0, 2, 1, 0, -323, 1165],
+    [1, 1, -1, 0, 299, 0], [2, 0, 3, 0, 294, 0], [2, 0, -1, -2, 0, 8752]
   ];
   const lunarLatitudeTerms = [
     [0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693],
@@ -419,19 +453,22 @@ function makeAstro() {
     [1, 0, -1, -1, -119], [4, -1, 0, -1, 115], [2, -2, 0, 1, 107]
   ];
 
-  function lunarSeries(terms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity) {
+  function lunarSeries(terms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity, column = 4, wave = sinDeg) {
     const factors = [1, eccentricity, eccentricity * eccentricity];
     let sum = 0;
     for (const term of terms) {
+      const coefficient = term[column];
+      if (!coefficient) continue;
       const solarMultiple = term[1];
       const angle = term[0] * elongation + solarMultiple * solarAnomaly
         + term[2] * lunarAnomaly + term[3] * latitudeArg;
-      sum += term[4] * factors[Math.abs(solarMultiple)] * sinDeg(angle);
+      sum += coefficient * factors[Math.abs(solarMultiple)] * wave(angle);
     }
     return sum;
   }
 
-  function moonAt(t, meanLon, nutation, includeLatitude) {
+  // With includeDistance it also returns the distance from the Earth in km (Σr).
+  function moonAt(t, meanLon, nutation, includeLatitude, includeDistance) {
     const elongation = norm(297.8501921 + 445267.1114034 * t - 0.0018819 * t ** 2
       + t ** 3 / 545868 - t ** 4 / 113065000);
     const solarAnomaly = norm(357.5291092 + 35999.0502909 * t - 0.0001536 * t ** 2 + t ** 3 / 24490000);
@@ -452,11 +489,17 @@ function makeAstro() {
         + 175 * sinDeg(a1 - latitudeArg) + 175 * sinDeg(a1 + latitudeArg)
         + 127 * sinDeg(meanLon - lunarAnomaly) - 115 * sinDeg(meanLon + lunarAnomaly);
     }
-    return { lon: norm(meanLon + longitude / 1e6 + nutation), lat: latitude / 1e6 };
+    const result = { lon: norm(meanLon + longitude / 1e6 + nutation), lat: latitude / 1e6 };
+    if (includeDistance) {
+      result.dist = 385000.56 + lunarSeries(lunarLongitudeTerms, elongation, solarAnomaly, lunarAnomaly,
+        latitudeArg, eccentricity, 5, cosDeg) / 1000;
+    }
+    return result;
   }
 
-  function ephemerisAt(day, ids, includeLatitude = true) {
-    const t = ttCenturies(day);
+  // What changes slowly with the date: the mean longitudes of the Moon and of
+  // its node, the nutation in longitude and the shift from J2000 to the date.
+  function frameAt(t) {
     const meanLunarLon = norm(218.3164477 + 481267.88123421 * t - 0.0015786 * t ** 2
       + t ** 3 / 538841 - t ** 4 / 65194000);
     const meanNode = norm(125.0445479 - 1934.1362891 * t + 0.0020754 * t ** 2
@@ -464,15 +507,257 @@ function makeAstro() {
     const meanSolarLon = 280.4665 + 36000.7698 * t;
     const nutation = (-17.20 * sinDeg(meanNode) - 1.32 * sinDeg(2 * meanSolarLon)
       - 0.23 * sinDeg(2 * meanLunarLon) + 0.21 * sinDeg(2 * meanNode)) / 3600;
-    const longitudeCorrection = (5028.796 * t + 1.105 * t ** 2) / 3600 + nutation;
+    const precession = (5028.796 * t + 1.105 * t ** 2) / 3600;
+    return { meanLunarLon, meanNode, nutation, precession, longitudeCorrection: precession + nutation };
+  }
+
+  // From the J2000 ecliptic to the mean ecliptic of the date, turning the whole
+  // vector (IAU 2006 precession, Capitaine et al. 2003): objects far from the
+  // ecliptic also shift in longitude when the ecliptic tilts.
+  function precessEcliptic([x, y, z], t) {
+    const tilt = radians((46.998973 * t - 0.0334926 * t ** 2 - 0.00012559 * t ** 3) / 3600);
+    const axis = radians((629546.7936 - 867.95758 * t + 0.157992 * t ** 2) / 3600);
+    const advance = radians((5028.796195 * t + 1.1054348 * t ** 2 + 0.00007964 * t ** 3) / 3600);
+    const along = Math.cos(axis) * x + Math.sin(axis) * y;
+    const across = -Math.sin(axis) * x + Math.cos(axis) * y;
+    const raised = Math.cos(tilt) * across + Math.sin(tilt) * z;
+    const turn = axis + advance;
+    return [
+      Math.cos(turn) * along - Math.sin(turn) * raised,
+      Math.sin(turn) * along + Math.cos(turn) * raised,
+      -Math.sin(tilt) * across + Math.cos(tilt) * z
+    ];
+  }
+
+  // Mean Lilith: the Moon's mean apogee, 180° from the mean perigee L′ − M′,
+  // carried from the plane of the mean lunar orbit onto the ecliptic, as Swiss
+  // Ephemeris does.
+  const lunarInclination = 5.1453964;
+  function meanApogee(t, frame) {
+    const lunarAnomaly = 134.9633964 + 477198.8675055 * t + 0.0087414 * t ** 2
+      + t ** 3 / 69699 - t ** 4 / 14712000;
+    const fromNode = radians(frame.meanLunarLon - lunarAnomaly + 180 - frame.meanNode);
+    return {
+      lon: norm(frame.meanNode + frame.nutation
+        + atan2Deg(cosDeg(lunarInclination) * Math.sin(fromNode), Math.cos(fromNode))),
+      lat: degrees(Math.asin(sinDeg(lunarInclination) * Math.sin(fromNode)))
+    };
+  }
+
+  // The geocentric Moon in km, on the ecliptic of the date but with longitudes
+  // counted from the J2000 equinox, so the axes barely turn.
+  function moonVector(day) {
+    const t = ttCenturies(day);
+    const frame = frameAt(t);
+    const { lon, lat, dist } = moonAt(t, frame.meanLunarLon, -frame.precession, true, true);
+    const cosLat = cosDeg(lat);
+    return [dist * cosLat * cosDeg(lon), dist * cosLat * sinDeg(lon), dist * sinDeg(lat)];
+  }
+
+  // True node and true Lilith: the node and the apogee of the Moon's osculating
+  // orbit, the ellipse it would follow if only the Earth pulled on it from now on.
+  const earthMoonGM = 403503.2356 * 86400 * 86400; // km³/day², Earth plus Moon (JPL)
+  function osculatingMoon(day, frame) {
+    const step = 0.005;
+    const r = moonVector(day);
+    const before = moonVector(day - step);
+    const after = moonVector(day + step);
+    const v = [0, 1, 2].map(i => (after[i] - before[i]) / (2 * step));
+    const h = [r[1] * v[2] - r[2] * v[1], r[2] * v[0] - r[0] * v[2], r[0] * v[1] - r[1] * v[0]];
+    const distance = Math.hypot(r[0], r[1], r[2]);
+    const speed2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    const radial = r[0] * v[0] + r[1] * v[1] + r[2] * v[2];
+    // The eccentricity vector points to the perigee; the apogee is opposite.
+    const e = [0, 1, 2].map(i => ((speed2 - earthMoonGM / distance) * r[i] - radial * v[i]) / earthMoonGM);
+    return {
+      node: norm(atan2Deg(h[0], -h[1]) + frame.longitudeCorrection),
+      apogee: {
+        lon: norm(atan2Deg(-e[1], -e[0]) + frame.longitudeCorrection),
+        lat: degrees(Math.asin(-e[2] / Math.hypot(e[0], e[1], e[2])))
+      }
+    };
+  }
+
+  // Asteroids and centaurs from js/data-asteroides.js (NASA/JPL Horizons
+  // osculating elements, see asteroides-src/build.js). The same file brings
+  // Jupiter and Saturn, which the approximate elements put up to 8′ off.
+  const asteroidIds = ['ceres', 'pallas', 'juno', 'vesta', 'psyche', 'eros', 'icarus',
+    'chiron', 'pholus', 'nessus', 'chariklo', 'eris'];
+  const asteroidSet = new Set(asteroidIds);
+  const horizonsPlanets = new Set(['jupiter', 'saturn']);
+  const asteroidSource = typeof window !== 'undefined' && window.ASTRO_ASTEROIDES ? window.ASTRO_ASTEROIDES : null;
+  const asteroidOrbits = new Map();
+  const lightSpeed = 1 / lightDaysPerAU; // AU per day
+  const kmPerAU = 149597870.7;
+  const moonMassShare = 1 / 82.30057; // Moon / (Earth + Moon)
+
+  function asteroidOrbit(id) {
+    if (asteroidOrbits.has(id)) return asteroidOrbits.get(id);
+    const body = asteroidSource && asteroidSource.bodies[id];
+    let orbit = null;
+    if (body) {
+      const { alphabet, quanta } = asteroidSource;
+      const digits = new Map(Array.from(alphabet, (ch, i) => [ch, i]));
+      const values = [];
+      let value = 0;
+      let scale = 1;
+      for (const ch of body.data) {
+        const digit = digits.get(ch);
+        if (digit < 32) {
+          value += digit * scale;
+          scale *= 32;
+        } else {
+          value += (digit - 32) * scale;
+          values.push(value % 2 === 0 ? value / 2 : -(value + 1) / 2);
+          value = 0;
+          scale = 1;
+        }
+      }
+      const count = body.count;
+      const columns = [];
+      for (let c = 0; c < 6; c++) {
+        const column = values.slice(c * count, (c + 1) * count);
+        if (body.order[c] === '2') for (let i = 2; i < count; i++) column[i] += column[i - 1];
+        for (let i = 1; i < count; i++) column[i] += column[i - 1];
+        columns.push(column.map(v => v * quanta[c]));
+      }
+      if (values.length === 6 * count) {
+        orbit = { start: asteroidSource.start, step: body.step, count, end: body.end, gm: body.gm || asteroidSource.gm, columns };
+      }
+    }
+    asteroidOrbits.set(id, orbit);
+    return orbit;
+  }
+
+  function orbitEpoch(orbit, i) {
+    return i < orbit.count - 1 ? orbit.start + i * orbit.step : orbit.end;
+  }
+
+  // Two-body position and velocity from the equinoctial elements of epoch i.
+  function orbitState(orbit, i, time) {
+    const [as, hs, ks, ps, qs, lambdas] = orbit.columns;
+    const a = as[i];
+    const h = hs[i];
+    const k = ks[i];
+    const p = ps[i];
+    const q = qs[i];
+    const motion = Math.sqrt(orbit.gm / (a * a * a));
+    const meanLon = radians(lambdas[i]) + motion * (time - orbitEpoch(orbit, i));
+    let F = meanLon + k * Math.sin(meanLon) - h * Math.cos(meanLon);
+    for (let n = 0; n < 50; n++) {
+      const correction = (F + h * Math.cos(F) - k * Math.sin(F) - meanLon) / (1 - h * Math.sin(F) - k * Math.cos(F));
+      F -= correction;
+      if (Math.abs(correction) < 1e-14) break;
+    }
+    const sinF = Math.sin(F);
+    const cosF = Math.cos(F);
+    const beta = 1 / (1 + Math.sqrt(1 - h * h - k * k));
+    const x = a * ((1 - h * h * beta) * cosF + h * k * beta * sinF - k);
+    const y = a * ((1 - k * k * beta) * sinF + h * k * beta * cosF - h);
+    const rate = motion * a / (1 - h * sinF - k * cosF);
+    const vx = rate * (h * k * beta * cosF - (1 - h * h * beta) * sinF);
+    const vy = rate * ((1 - k * k * beta) * cosF - h * k * beta * sinF);
+    const s2 = 1 + p * p + q * q;
+    const f = [(1 - p * p + q * q) / s2, 2 * p * q / s2, -2 * p / s2];
+    const g = [2 * p * q / s2, (1 + p * p - q * q) / s2, 2 * q / s2];
+    return {
+      r: [x * f[0] + y * g[0], x * f[1] + y * g[1], x * f[2] + y * g[2]],
+      v: [vx * f[0] + vy * g[0], vx * f[1] + vy * g[1], vx * f[2] + vy * g[2]]
+    };
+  }
+
+  // Heliocentric J2000 position at a TDB date. Kepler from the epoch before,
+  // plus a cubic Hermite correction that reaches the next epoch's real position
+  // and velocity: the perturbations between epochs are smooth.
+  function asteroidVector(id, time) {
+    const orbit = asteroidOrbit(id);
+    if (!orbit || !(time >= orbit.start && time <= orbit.end)) return null;
+    const i = Math.min(Math.floor((time - orbit.start) / orbit.step), orbit.count - 2);
+    const t0 = orbitEpoch(orbit, i);
+    const span = orbitEpoch(orbit, i + 1) - t0;
+    const s = (time - t0) / span;
+    const here = orbitState(orbit, i, time).r;
+    const guess = orbitState(orbit, i, t0 + span);
+    const truth = orbitState(orbit, i + 1, t0 + span);
+    const grow = s * s * (3 - 2 * s);
+    const bend = span * s * s * (s - 1);
+    return [0, 1, 2].map(c => here[c] + (truth.r[c] - guess.r[c]) * grow + (truth.v[c] - guess.v[c]) * bend);
+  }
+
+  // The Earth's centre (not the Earth–Moon barycentre) and its velocity, J2000.
+  function earthAt(t, frame) {
+    const barycentre = heliocentricVector('emb', t);
+    const moon = moonAt(t, frame.meanLunarLon, -frame.precession, true, true);
+    const reach = moonMassShare * moon.dist / kmPerAU;
+    const cosLat = cosDeg(moon.lat);
+    const later = heliocentricVector('emb', t + 0.5 / 36525);
+    const earlier = heliocentricVector('emb', t - 0.5 / 36525);
+    return {
+      position: [
+        barycentre[0] - reach * cosLat * cosDeg(moon.lon),
+        barycentre[1] - reach * cosLat * sinDeg(moon.lon),
+        barycentre[2] - reach * sinDeg(moon.lat)
+      ],
+      velocity: [later[0] - earlier[0], later[1] - earlier[1], later[2] - earlier[2]]
+    };
+  }
+
+  // Apparent geocentric position: light-time, annual aberration, precession
+  // and nutation.
+  function asteroidAt(id, t, frame, earth, includeLatitude) {
+    const time = j2000 + t * 36525;
+    const [ex, ey, ez] = earth.position;
+    let target = asteroidVector(id, time);
+    for (let pass = 0; pass < 2 && target; pass++) {
+      const distance = Math.hypot(target[0] - ex, target[1] - ey, target[2] - ez);
+      target = asteroidVector(id, time - distance * lightDaysPerAU);
+    }
+    if (!target) return null;
+    const dx = target[0] - ex;
+    const dy = target[1] - ey;
+    const dz = target[2] - ez;
+    const distance = Math.hypot(dx, dy, dz);
+    const [vx, vy, vz] = earth.velocity;
+    const [x, y, z] = precessEcliptic([
+      dx / distance + vx / lightSpeed,
+      dy / distance + vy / lightSpeed,
+      dz / distance + vz / lightSpeed
+    ], t);
+    return sphericalPosition(x, y, z, frame.nutation, includeLatitude);
+  }
+
+  // opts.node and opts.lilith: 'true' for the osculating (true) node and Lilith,
+  // anything else for the mean ones. Asteroids outside the data come back null.
+  function ephemerisAt(day, ids, includeLatitude = true, opts) {
+    const t = ttCenturies(day);
+    const frame = frameAt(t);
+    const { meanLunarLon, meanNode, nutation, longitudeCorrection } = frame;
     const result = {};
     let earth;
+    let osculating;
+    let geocentre;
+    const osculatingOrbit = () => osculating || (osculating = osculatingMoon(day, frame));
     for (const id of ids) {
       if (id === 'moon') {
         result[id] = moonAt(t, meanLunarLon, nutation, includeLatitude);
-      } else if (id === 'node') {
-        result[id] = { lon: meanNode, lat: 0 };
-      } else {
+      } else if (id === 'node' || id === 'southnode') {
+        const lon = opts && opts.node === 'true' ? osculatingOrbit().node : meanNode;
+        result[id] = { lon: id === 'node' ? lon : norm(lon + 180), lat: 0 };
+      } else if (id === 'lilith') {
+        result[id] = opts && opts.lilith === 'true' ? osculatingOrbit().apogee : meanApogee(t, frame);
+      } else if (asteroidSet.has(id)) {
+        if (!geocentre) geocentre = earthAt(t, frame);
+        result[id] = asteroidAt(id, t, frame, geocentre, includeLatitude);
+      } else if (id === 'sun' || orbitalElements[id]) {
+        // Jupiter and Saturn as the asteroids while the Horizons data covers the date.
+        if (horizonsPlanets.has(id) && asteroidOrbit(id)) {
+          if (!geocentre) geocentre = earthAt(t, frame);
+          const precise = asteroidAt(id, t, frame, geocentre, includeLatitude);
+          if (precise) {
+            result[id] = precise;
+            continue;
+          }
+        }
         if (!earth) earth = heliocentricVector('emb', t);
         if (id === 'sun') {
           const [x, y, z] = earth;
@@ -493,13 +778,17 @@ function makeAstro() {
     return delta(later[id].lon, earlier[id].lon) / 0.5;
   }
 
-  function positions(date) {
+  // opts.ids picks the bodies (the classic ten and the node by default);
+  // opts.node and opts.lilith as in ephemerisAt.
+  function positions(date, opts) {
     const day = typeof date === 'number' ? date : jd(date);
-    const current = ephemerisAt(day, ephemerisIds);
-    const earlier = ephemerisAt(day - 0.25, ephemerisIds, false);
-    const later = ephemerisAt(day + 0.25, ephemerisIds, false);
+    const ids = opts && opts.ids ? opts.ids : ephemerisIds;
+    const current = ephemerisAt(day, ids, true, opts);
+    const earlier = ephemerisAt(day - 0.25, ids, false, opts);
+    const later = ephemerisAt(day + 0.25, ids, false, opts);
     const result = {};
-    for (const id of ephemerisIds) {
+    for (const id of ids) {
+      if (!current[id] || !earlier[id] || !later[id]) continue;
       const { lon, lat } = current[id];
       const speed = delta(later[id].lon, earlier[id].lon) / 0.5;
       result[id] = positionRecord(id, lon, lat, speed);
@@ -540,7 +829,12 @@ function makeAstro() {
     const mc = eclipticAtRA(ramc, cosEps);
     const horizon = -(sinDeg(ramc) * cosEps + Math.tan(radians(lat)) * sinDeg(eps));
     const asc = ascAfterMC(norm(atan2Deg(cosDeg(ramc), horizon)), mc);
-    return { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180), ramc };
+    // The Vertex: where the prime vertical meets the ecliptic in the west
+    // (Swiss Ephemeris: the ascendant of the co-latitude at RAMC − 90°). In the
+    // tropics that point can fall east of the meridian; then it is the other one.
+    let vertex = norm(atan2Deg(-cosDeg(ramc), cosEps * sinDeg(ramc) - sinDeg(eps) / Math.tan(radians(lat))));
+    if (delta(vertex, mc) > 0) vertex = norm(vertex + 180);
+    return { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180), ramc, vertex };
   }
 
   function porphyry(asc, ic, dsc, mc) {
@@ -632,6 +926,8 @@ function makeAstro() {
     }
     const scale = opts && opts.orbScale != null ? opts.orbScale : 1;
     const other = listB || listA;
+    // The new points (asteroids, Lilith, parts, Vertex…) only aspect the classic
+    // bodies, with 3° at most; sensitive points only by conjunction, as the node.
     const result = [];
     for (let i = 0; i < listA.length; i++) {
       const a = listA[i];
@@ -639,11 +935,14 @@ function makeAstro() {
         const b = other[j];
         const separation = delta(a.lon, b.lon);
         const angle = Math.abs(separation);
-        const node = a.id === 'node' || b.id === 'node';
+        const extraA = !classicIds.has(a.id);
+        const extraB = !classicIds.has(b.id);
+        if (extraA && extraB) continue;
+        const node = sensitivePoints.has(a.id) || sensitivePoints.has(b.id);
         const luminary = a.id === 'sun' || a.id === 'moon' || b.id === 'sun' || b.id === 'moon';
         for (const type of ASPECTS) {
           if (node && type.angle !== 0) continue;
-          const allowed = node ? 3 : type.orb + (luminary ? 1 : 0);
+          const allowed = node ? 3 : extraA || extraB ? Math.min(type.orb, 3) : type.orb + (luminary ? 1 : 0);
           const error = angle - type.angle;
           const orb = Math.abs(error);
           if (orb <= allowed * scale) {
@@ -862,23 +1161,54 @@ function makeAstro() {
     return result;
   }
 
-  function chart({ y, m, d, hh, mi, tz, lat, lon, system }) {
-    const date = localToUTC({ y, m, d, hh, mi, tz });
-    const pos = positions(date);
+  // Parts of Fortune and Misfortune. With mode 'reverse' (day ≠ night) they flip
+  // when the Sun is below the horizon.
+  function lots(pos, asc, mode) {
+    const night = mode === 'reverse' && norm(pos.sun.lon - asc) < 180;
+    return {
+      night,
+      fortune: norm(night ? asc + pos.sun.lon - pos.moon.lon : asc + pos.moon.lon - pos.sun.lon),
+      misfortune: norm(night ? asc + pos.saturn.lon - pos.mars.lon : asc + pos.mars.lon - pos.saturn.lon)
+    };
+  }
+
+  // opts.points: extra points to add (ids from POINTS); opts.node and opts.lilith
+  // ('true' or 'mean'); opts.parts ('same' or 'reverse').
+  function chartAt(date, lat, lon, system, opts = {}) {
+    const wanted = new Set(opts.points || []);
+    const ids = ephemerisIds.concat(Array.from(wanted).filter(id => !classicIds.has(id)
+      && (id === 'southnode' || id === 'lilith' || asteroidSet.has(id))));
+    const pos = positions(date, { ids, node: opts.node, lilith: opts.lilith });
     const chartAngles = angles(date, lat, lon);
     const chartHouses = houses(date, lat, lon, system);
+    if (wanted.has('fortune') || wanted.has('misfortune')) {
+      const parts = lots(pos, chartAngles.asc, opts.parts);
+      if (wanted.has('fortune')) pos.fortune = positionRecord('fortune', parts.fortune, 0, 0);
+      if (wanted.has('misfortune')) pos.misfortune = positionRecord('misfortune', parts.misfortune, 0, 0);
+    }
+    if (wanted.has('vertex')) pos.vertex = positionRecord('vertex', chartAngles.vertex, 0, 0);
     const list = Object.values(pos);
     const houseOfBody = Object.fromEntries(list.map(body => [body.id, houseOf(body.lon, chartHouses.cusps)]));
     return { date, jd: jd(date), positions: pos, angles: chartAngles, houses: chartHouses,
       aspects: aspects(list), houseOfBody };
   }
 
+  function chart({ y, m, d, hh, mi, tz, lat, lon, system }, opts) {
+    return chartAt(localToUTC({ y, m, d, hh, mi, tz }), lat, lon, system, opts);
+  }
+
+  // Dates the asteroid data covers (null without js/data-asteroides.js).
+  const asteroidSpan = asteroidSource ? {
+    from: fromJD(asteroidSource.start),
+    to: fromJD(Math.min(...asteroidIds.filter(id => asteroidSource.bodies[id]).map(id => asteroidSource.bodies[id].end)))
+  } : null;
+
   const api = {
     jd, fromJD, offsetMinutes, localToUTC, deltaT,
-    cities, SIGNS, BODIES, ASPECTS, positions,
+    cities, SIGNS, BODIES, POINTS, POINT_GROUPS, ASPECTS, positions,
     obliquity, gmst, lst, angles, houses, houseOf,
     aspects, moonPhase, findEvents, solarReturn, lunarReturn,
-    midpoint, composite, compositeAngles, fmt, chart, norm, delta
+    midpoint, composite, compositeAngles, fmt, chart, chartAt, lots, asteroidSpan, norm, delta
   };
   return api;
 }

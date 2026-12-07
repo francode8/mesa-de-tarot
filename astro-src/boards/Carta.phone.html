@@ -47,6 +47,9 @@ details[open] .chev{transform:rotate(180deg)}
 .city-text b{font-weight:700}
 .city-country{opacity:.72}
 .city-note{margin:0;padding:9px 12px 10px;border-top:1px dashed rgba(75,45,66,.5);font-size:14px;line-height:1.3}
+.abbr{font-family:'Inter Tight',system-ui,sans-serif;font-weight:700;line-height:1;letter-spacing:-.02em;font-style:normal}
+.c-check:active>span:first-child{background-color:rgba(75,45,66,.18)}
+.c-link{min-height:44px;padding:0 2px;border:0;background:transparent;color:#4B2D42;font:12px/1.25 'Space Mono',monospace;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 </style>
 </helmet>
 <div style="position:relative;width:390px;overflow:clip;display:flex;flex-direction:column;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
@@ -159,6 +162,45 @@ No sé la hora
 <p id="carta-m-sin-hora" style="display:{{ timeNoteDisplay }};margin:-8px 0 0;font-size:14px;line-height:1.25">Sin hora exacta no hay casas ni Ascendente, y la Luna puede variar unos grados.</p>
 </div>
 </details>
+<details style="border-bottom:1.5px solid #4B2D42">
+<summary class="c-sum" style="display:flex;align-items:center;gap:10px;min-height:50px;padding:0 2px;cursor:pointer">
+<span style="font-size:16px;font-weight:600">Puntos de la carta</span>
+<span style="margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em;white-space:nowrap">{{ pointsPanel.count }}</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</summary>
+<div style="padding:0 2px 16px">
+<sc-for list="{{ pointsPanel.groups }}" as="g" hint-placeholder-count="4">
+<div role="group" aria-label="{{ g.name }}" style="padding-bottom:6px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<h3 class="lbl" style="margin:0">{{ g.name }}</h3>
+<button type="button" class="c-link" onClick="{{ g.toggle }}" aria-label="{{ g.toggleAria }}">{{ g.toggleLabel }}</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="6">
+<button type="button" role="checkbox" class="c-check" onClick="{{ it.pick }}" aria-checked="{{ it.checked }}" style="display:flex;align-items:center;gap:9px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:#4B2D42;font:500 15px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer;opacity:{{ it.dim }}">
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:20px;height:20px;box-sizing:border-box;border:1.5px solid #4B2D42;background:{{ it.box }};color:#F1C6DA"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ it.check }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg></span>
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#4B2D42;color:#F8E6EE"><span class="{{ it.markClass }}" style="font-size:{{ it.markSize }};zoom:1.15">{{ it.mark }}</span></span>
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.name }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display:grid;gap:12px;padding-top:12px;border-top:1px solid rgba(75,45,66,.38)">
+<sc-for list="{{ pointsPanel.options }}" as="o" hint-placeholder-count="3">
+<div role="group" aria-label="{{ o.label }}">
+<span class="lbl" style="margin-bottom:6px">{{ o.label }}</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<sc-for list="{{ o.choices }}" as="c" hint-placeholder-count="2">
+<button type="button" class="c-chip" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="min-height:44px;padding:0 6px;border:1.5px solid #4B2D42;background:{{ c.bg }};color:{{ c.fg }};font:11px/1.2 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<p style="margin:0;font-size:14px;line-height:1.3">{{ pointsPanel.note }}</p>
+</div>
+</div>
+</details>
 <section aria-label="Rueda zodiacal" style="position:relative;width:354px;height:354px;margin-top:22px">
 <div style="position:absolute;left:0;top:0;width:540px;height:540px;border-radius:50%;background:#4B2D42;color:#F8E6EE;transform:scale(.6556);transform-origin:0 0">
 <svg aria-hidden="true" width="540" height="540" viewBox="0 0 540 540" style="position:absolute;inset:0;pointer-events:none" fill="none">
@@ -200,8 +242,8 @@ No sé la hora
 </sc-for>
 <sc-for list="{{ wheel.planets }}" as="p" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;z-index:{{ p.stack }};pointer-events:none;transform:rotate({{ p.arm }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
-<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
-<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:{{ p.bg }};color:#2A1520;--ring:{{ p.bg }};transition:box-shadow .2s"><span class="glyph" style="font-size:21.5px">{{ p.glyph }}</span></span>
+<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;display:grid;place-items:center;width:{{ p.hit }}px;height:{{ p.hit }}px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:{{ p.size }}px;height:{{ p.size }}px;border-radius:50%;background:{{ p.bg }};color:#2A1520;--ring:{{ p.bg }};transition:box-shadow .2s"><span class="{{ p.markClass }}" style="font-size:{{ p.font }}px">{{ p.glyph }}</span></span>
 </button>
 </div>
 </sc-for>

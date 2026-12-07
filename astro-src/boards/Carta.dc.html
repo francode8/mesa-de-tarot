@@ -39,9 +39,14 @@ a:hover,.c-chip:hover,.c-row:hover,.c-cell:hover,.c-card:hover{filter:brightness
 .city-text b{font-weight:700}
 .city-country{opacity:.72}
 .city-note{margin:0;padding:7px 10px 8px;border-top:1px dashed rgba(75,45,66,.5);font-size:13px;line-height:1.3}
+.abbr{font-family:'Inter Tight',system-ui,sans-serif;font-weight:700;line-height:1;letter-spacing:-.02em;font-style:normal}
+.c-check:hover>span:first-child{background-color:rgba(75,45,66,.18)}
+.c-check[aria-checked="true"]:hover>span:first-child{background-color:#4B2D42;filter:brightness(1.25)}
+.c-link{padding:2px 0;border:0;background:transparent;color:#4B2D42;font:11px/1.25 'Space Mono',monospace;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.c-link:hover{text-decoration-thickness:2px}
 </style>
 </helmet>
-<div style="position:relative;width:1280px;height:936px;overflow:hidden;display:grid;grid-template-rows:104px 702px 130px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
+<div style="position:relative;width:1280px;height:{{ boardHeight }}px;overflow:hidden;display:grid;grid-template-rows:104px 702px {{ footRow }}px;background:#F1C6DA;color:#4B2D42;font-family:'Inter Tight',system-ui,sans-serif">
 <div class="grain"></div>
 <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #4B2D42">
 <h1 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em">Carta natal{{ titleName }}</h1>
@@ -216,13 +221,19 @@ No sé la hora
 </sc-for>
 <sc-for list="{{ wheel.planets }}" as="p" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;z-index:{{ p.stack }};pointer-events:none;transform:rotate({{ p.arm }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
-<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
-<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:{{ p.bg }};color:#2A1520;--ring:{{ p.bg }};transition:box-shadow .2s"><span class="glyph" style="font-size:21px">{{ p.glyph }}</span></span>
+<button type="button" class="c-planet" onClick="{{ p.pick }}" aria-label="{{ p.aria }}" aria-pressed="{{ p.pressed }}" style="position:absolute;left:270px;top:50%;display:grid;place-items:center;width:{{ p.hit }}px;height:{{ p.hit }}px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer;transform:translate(calc(-50% - {{ p.radius }}px),-50%) rotate({{ p.counter }}deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:{{ p.size }}px;height:{{ p.size }}px;border-radius:50%;background:{{ p.bg }};color:#2A1520;--ring:{{ p.bg }};transition:box-shadow .2s"><span class="{{ p.markClass }}" style="font-size:{{ p.font }}px">{{ p.glyph }}</span></span>
 </button>
 </div>
 </sc-for>
 </section>
-<aside aria-label="Lectura de la carta" style="min-width:0;padding-right:4px">
+<aside aria-label="Lectura y puntos de la carta" style="min-width:0;padding-right:4px">
+<div role="group" aria-label="Qué mostrar en esta columna" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
+<sc-for list="{{ panes }}" as="pane" hint-placeholder-count="2">
+<button type="button" class="c-chip" onClick="{{ pane.pick }}" aria-pressed="{{ pane.pressed }}" style="min-height:32px;padding:0 8px;border:1.5px solid #4B2D42;background:{{ pane.bg }};color:{{ pane.fg }};font:11px/1.25 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer">{{ pane.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ readingPane }}" hint-placeholder-val="{{ true }}">
 <div role="group" aria-label="{{ cardsLabel }}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
 <sc-for list="{{ cards }}" as="card" hint-placeholder-count="3">
 <button type="button" class="c-card" onClick="{{ card.pick }}" aria-label="{{ card.aria }}" aria-pressed="{{ card.pressed }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;aspect-ratio:1;box-sizing:border-box;padding:5px 2px;border:{{ card.border }};background:{{ card.bg }};color:#2A1520;cursor:pointer">
@@ -268,11 +279,44 @@ No sé la hora
 <p style="display:{{ returnSummary.details }};margin:7px 0 0;font-size:15px;line-height:1.25">{{ returnSummary.sun }}</p>
 </section>
 </sc-if>
+</sc-if>
+<sc-if value="{{ pointsPane }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Puntos de la carta">
+<sc-for list="{{ pointsPanel.groups }}" as="g" hint-placeholder-count="4">
+<div role="group" aria-label="{{ g.name }}" style="padding:5px 0 6px;border-top:1px solid rgba(75,45,66,.38)">
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px">
+<h3 style="margin:0;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ g.name }}</h3>
+<button type="button" class="c-link" onClick="{{ g.toggle }}" aria-label="{{ g.toggleAria }}">{{ g.toggleLabel }}</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:8px">
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="6">
+<button type="button" role="checkbox" class="c-check" onClick="{{ it.pick }}" aria-checked="{{ it.checked }}" style="display:flex;align-items:center;gap:7px;min-width:0;min-height:23px;padding:0;border:0;background:transparent;color:#4B2D42;font:500 14px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer;opacity:{{ it.dim }}">
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:15px;height:15px;box-sizing:border-box;border:1.5px solid #4B2D42;background:{{ it.box }};color:#F1C6DA"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ it.check }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg></span>
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;background:#4B2D42;color:#F8E6EE"><span class="{{ it.markClass }}" style="font-size:{{ it.markSize }}">{{ it.mark }}</span></span>
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.name }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display:grid;gap:6px;padding-top:8px;border-top:1.5px solid #4B2D42">
+<sc-for list="{{ pointsPanel.options }}" as="o" hint-placeholder-count="3">
+<div role="group" aria-label="{{ o.label }}" style="display:grid;grid-template-columns:54px 1fr 1fr;align-items:center;gap:6px">
+<span style="font-size:14px;font-weight:600">{{ o.label }}</span>
+<sc-for list="{{ o.choices }}" as="c" hint-placeholder-count="2">
+<button type="button" class="c-chip" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="min-height:28px;padding:0 4px;border:1.5px solid #4B2D42;background:{{ c.bg }};color:{{ c.fg }};font:10px/1.2 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+</sc-for>
+<p style="margin:2px 0 0;font-size:12.5px;line-height:1.3">{{ pointsPanel.note }}</p>
+</div>
+</section>
+</sc-if>
 </aside>
 </main>
-<footer aria-label="Posiciones de los cuerpos y los ángulos" style="position:relative;display:grid;grid-template-columns:repeat({{ stripCount }},minmax(0,1fr));height:110px;box-sizing:border-box;margin:6px 28px 0;border-top:1.5px solid #4B2D42;border-bottom:1.5px solid #4B2D42">
+<footer aria-label="Posiciones de los cuerpos y los ángulos" style="position:relative;display:grid;grid-template-columns:repeat({{ stripColumns }},minmax(0,1fr));height:{{ stripHeight }}px;box-sizing:border-box;margin:6px 28px 0;border-top:1.5px solid #4B2D42;border-bottom:1.5px solid #4B2D42">
 <sc-for list="{{ strip }}" as="cell" hint-placeholder-count="13">
-<button type="button" class="c-cell" onClick="{{ cell.pick }}" aria-label="{{ cell.aria }}" aria-pressed="{{ cell.pressed }}" style="position:relative;display:grid;grid-template-rows:24px 15px 15px 14px;align-content:center;justify-items:center;gap:3px;min-width:0;padding:5px 2px;border:0;border-right:{{ cell.rule }};background:{{ cell.bg }};color:{{ cell.fg }};cursor:pointer">
+<button type="button" class="c-cell" onClick="{{ cell.pick }}" aria-label="{{ cell.aria }}" aria-pressed="{{ cell.pressed }}" style="position:relative;display:grid;grid-template-rows:24px 15px 15px 14px;align-content:center;justify-items:center;gap:3px;min-width:0;padding:5px 2px;border:0;border-right:{{ cell.rule }};border-top:{{ cell.top }};background:{{ cell.bg }};color:{{ cell.fg }};cursor:pointer">
 <span aria-hidden="true" class="{{ cell.markClass }}" style="display:grid;place-items:center;align-self:center;font-size:{{ cell.markSize }}">{{ cell.mark }}</span>
 <span style="font:600 13px/1.1 'Inter Tight',system-ui,sans-serif;white-space:nowrap">{{ cell.name }}</span>
 <span style="font:11px/1 'Space Mono',monospace;white-space:nowrap">{{ cell.degree }} <span class="glyph" style="font-size:13px">{{ cell.sign }}</span></span>
@@ -433,6 +477,13 @@ function makeAstro() {
     ['tokio-jp', 'Tokio', 'Japón', 35.68, 139.69, 'Asia/Tokyo'],
     ['sidney-au', 'Sídney', 'Australia', -33.87, 151.21, 'Australia/Sydney']
   ].map(([id, name, country, lat, lon, tz]) => ({ id, name, country, lat, lon, tz }));
+  // Las ciudades de js/data-ciudades.js (por ahora, todos los municipios de Colombia) se suman sin repetir las de arriba.
+  const extraCities = typeof window !== 'undefined' && Array.isArray(window.ASTRO_CIUDADES) ? window.ASTRO_CIUDADES : [];
+  const knownCities = new Set(cities.map(city => city.id));
+  // Un 1 al final de la fila marca una capital o una ciudad grande; las demás (minor) salen después en el buscador.
+  for (const [id, name, country, lat, lon, tz, major] of extraCities) {
+    if (!knownCities.has(id)) cities.push({ id, name, country, lat, lon, tz, minor: major !== 1 });
+  }
 
   const SIGNS = [
     ['aries', 'Aries', 'mars', 'mars', '21 mar – 19 abr', 'iniciativa', 'valor', 'impulso'],
@@ -469,6 +520,38 @@ function makeAstro() {
     ['node', 'Nodo norte', '☊', 'Nodo', '18 años y medio']
   ].map(([id, name, glyph, short, period]) => ({ id, name, glyph: glyph + '\uFE0E', short, period }));
 
+  // Everything a natal chart can show, by group. Points without a glyph that
+  // phones draw reliably carry an empty glyph: the boards show `short` instead.
+  const POINT_GROUPS = [
+    { id: 'planetas', name: 'Planetas' },
+    { id: 'puntos', name: 'Puntos' },
+    { id: 'asteroides', name: 'Asteroides' },
+    { id: 'centauros', name: 'Centauros y Eris' }
+  ];
+  const EXTRA_POINTS = [
+    ['southnode', 'Nodo sur', '☋', 'NS', '18 años y medio', 'puntos'],
+    ['lilith', 'Lilith', '⚸', 'Lil', '8 años y 10 meses', 'puntos'],
+    ['fortune', 'Parte de la Fortuna', '⊗', 'PF', '', 'puntos'],
+    ['misfortune', 'Parte del Infortunio', '', 'Inf', '', 'puntos'],
+    ['vertex', 'Vértex', '', 'Vx', '', 'puntos'],
+    ['ceres', 'Ceres', '⚳', 'Cer', '4 años y 7 meses', 'asteroides'],
+    ['pallas', 'Palas', '⚴', 'Pal', '4 años y 7 meses', 'asteroides'],
+    ['juno', 'Juno', '⚵', 'Jun', '4 años y 4 meses', 'asteroides'],
+    ['vesta', 'Vesta', '⚶', 'Ves', '3 años y 8 meses', 'asteroides'],
+    ['psyche', 'Psique', '', 'Psi', '5 años', 'asteroides'],
+    ['eros', 'Eros', '', 'Ero', '1 año y 9 meses', 'asteroides'],
+    ['icarus', 'Ícaro', '', 'Íca', '1 año y 1 mes', 'asteroides'],
+    ['chiron', 'Quirón', '⚷', 'Qui', '50 años', 'centauros'],
+    ['pholus', 'Pholus', '', 'Pho', '92 años', 'centauros'],
+    ['nessus', 'Nessus', '', 'Nes', '122 años', 'centauros'],
+    ['chariklo', 'Chariklo', '', 'Cha', '63 años', 'centauros'],
+    ['eris', 'Eris', '', 'Eri', '559 años', 'centauros']
+  ].map(([id, name, glyph, short, period, group]) => ({ id, name, glyph: glyph && glyph + '\uFE0E', short, period, group }));
+  const POINTS = BODIES.map(body => ({ ...body, group: body.id === 'node' ? 'puntos' : 'planetas' }))
+    .concat(EXTRA_POINTS);
+  // Sensitive points never turn retrograde in the lists and only make conjunctions.
+  const sensitivePoints = new Set(['node', 'southnode', 'lilith', 'fortune', 'misfortune', 'vertex']);
+
   const ASPECTS = [
     ['conjunction', 'Conjunción', 0, 8, 'neutro'],
     ['sextile', 'Sextil', 60, 4, 'armónico'],
@@ -490,7 +573,7 @@ function makeAstro() {
 
   function positionRecord(id, lon, lat, speed) {
     const { sign, deg, min } = fmt(lon);
-    return { id, lon, lat, speed, retro: id !== 'node' && speed < 0, sign, deg, min };
+    return { id, lon, lat, speed, retro: !sensitivePoints.has(id) && speed < 0, sign, deg, min };
   }
 
   // Espenak–Meeus piecewise ΔT polynomials (seconds).
@@ -603,6 +686,7 @@ function makeAstro() {
     ]
   };
   const ephemerisIds = BODIES.map(body => body.id);
+  const classicIds = new Set(ephemerisIds);
   const lightDaysPerAU = 0.005775518331436995;
 
   function heliocentricVector(id, time) {
@@ -653,29 +737,30 @@ function makeAstro() {
     return sphericalPosition(x - earth[0], y - earth[1], z - earth[2], longitudeCorrection, includeLatitude);
   }
 
-  // Meeus 47.A (longitude) and 47.B (latitude). Coefficients are in
-  // millionths of a degree, with argument multipliers D, M, M′, F.
+  // Meeus 47.A (longitude and distance) and 47.B (latitude). Argument
+  // multipliers D, M, M′, F, then Σl and Σb in millionths of a degree
+  // and Σr in metres.
   const lunarLongitudeTerms = [
-    [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314],
-    [0, 0, 2, 0, 213618], [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332],
-    [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066], [2, 0, 1, 0, 53322],
-    [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
-    [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528],
-    [0, 0, 1, -2, 10980], [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034],
-    [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888], [2, 1, 0, 0, -6766],
-    [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
-    [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665],
-    [0, 1, -2, 0, -2689], [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390],
-    [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236], [0, 1, 2, 0, -2120],
-    [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
-    [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110],
-    [3, 0, -1, 0, -892], [2, 1, 1, 0, -810], [4, -1, -2, 0, 759],
-    [0, 2, -1, 0, -713], [2, 2, -1, 0, -700], [2, 1, -2, 0, 691],
-    [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
-    [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399],
-    [0, 0, 2, -2, -381], [1, 1, 1, 0, 351], [3, 0, -2, 0, -340],
-    [4, 0, -3, 0, 330], [2, -1, 2, 0, 327], [0, 2, 1, 0, -323],
-    [1, 1, -1, 0, 299], [2, 0, 3, 0, 294]
+    [0, 0, 1, 0, 6288774, -20905355], [2, 0, -1, 0, 1274027, -3699111], [2, 0, 0, 0, 658314, -2955968],
+    [0, 0, 2, 0, 213618, -569925], [0, 1, 0, 0, -185116, 48888], [0, 0, 0, 2, -114332, -3149],
+    [2, 0, -2, 0, 58793, 246158], [2, -1, -1, 0, 57066, -152138], [2, 0, 1, 0, 53322, -170733],
+    [2, -1, 0, 0, 45758, -204586], [0, 1, -1, 0, -40923, -129620], [1, 0, 0, 0, -34720, 108743],
+    [0, 1, 1, 0, -30383, 104755], [2, 0, 0, -2, 15327, 10321], [0, 0, 1, 2, -12528, 0],
+    [0, 0, 1, -2, 10980, 79661], [4, 0, -1, 0, 10675, -34782], [0, 0, 3, 0, 10034, -23210],
+    [4, 0, -2, 0, 8548, -21636], [2, 1, -1, 0, -7888, 24208], [2, 1, 0, 0, -6766, 30824],
+    [1, 0, -1, 0, -5163, -8379], [1, 1, 0, 0, 4987, -16675], [2, -1, 1, 0, 4036, -12831],
+    [2, 0, 2, 0, 3994, -10445], [4, 0, 0, 0, 3861, -11650], [2, 0, -3, 0, 3665, 14403],
+    [0, 1, -2, 0, -2689, -7003], [2, 0, -1, 2, -2602, 0], [2, -1, -2, 0, 2390, 10056],
+    [1, 0, 1, 0, -2348, 6322], [2, -2, 0, 0, 2236, -9884], [0, 1, 2, 0, -2120, 5751],
+    [0, 2, 0, 0, -2069, 0], [2, -2, -1, 0, 2048, -4950], [2, 0, 1, -2, -1773, 4130],
+    [2, 0, 0, 2, -1595, 0], [4, -1, -1, 0, 1215, -3958], [0, 0, 2, 2, -1110, 0],
+    [3, 0, -1, 0, -892, 3258], [2, 1, 1, 0, -810, 2616], [4, -1, -2, 0, 759, -1897],
+    [0, 2, -1, 0, -713, -2117], [2, 2, -1, 0, -700, 2354], [2, 1, -2, 0, 691, 0],
+    [2, -1, 0, -2, 596, 0], [4, 0, 1, 0, 549, -1423], [0, 0, 4, 0, 537, -1117],
+    [4, -1, 0, 0, 520, -1571], [1, 0, -2, 0, -487, -1739], [2, 1, 0, -2, -399, 0],
+    [0, 0, 2, -2, -381, -4421], [1, 1, 1, 0, 351, 0], [3, 0, -2, 0, -340, 0],
+    [4, 0, -3, 0, 330, 0], [2, -1, 2, 0, 327, 0], [0, 2, 1, 0, -323, 1165],
+    [1, 1, -1, 0, 299, 0], [2, 0, 3, 0, 294, 0], [2, 0, -1, -2, 0, 8752]
   ];
   const lunarLatitudeTerms = [
     [0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693],
@@ -700,19 +785,22 @@ function makeAstro() {
     [1, 0, -1, -1, -119], [4, -1, 0, -1, 115], [2, -2, 0, 1, 107]
   ];
 
-  function lunarSeries(terms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity) {
+  function lunarSeries(terms, elongation, solarAnomaly, lunarAnomaly, latitudeArg, eccentricity, column = 4, wave = sinDeg) {
     const factors = [1, eccentricity, eccentricity * eccentricity];
     let sum = 0;
     for (const term of terms) {
+      const coefficient = term[column];
+      if (!coefficient) continue;
       const solarMultiple = term[1];
       const angle = term[0] * elongation + solarMultiple * solarAnomaly
         + term[2] * lunarAnomaly + term[3] * latitudeArg;
-      sum += term[4] * factors[Math.abs(solarMultiple)] * sinDeg(angle);
+      sum += coefficient * factors[Math.abs(solarMultiple)] * wave(angle);
     }
     return sum;
   }
 
-  function moonAt(t, meanLon, nutation, includeLatitude) {
+  // With includeDistance it also returns the distance from the Earth in km (Σr).
+  function moonAt(t, meanLon, nutation, includeLatitude, includeDistance) {
     const elongation = norm(297.8501921 + 445267.1114034 * t - 0.0018819 * t ** 2
       + t ** 3 / 545868 - t ** 4 / 113065000);
     const solarAnomaly = norm(357.5291092 + 35999.0502909 * t - 0.0001536 * t ** 2 + t ** 3 / 24490000);
@@ -733,11 +821,17 @@ function makeAstro() {
         + 175 * sinDeg(a1 - latitudeArg) + 175 * sinDeg(a1 + latitudeArg)
         + 127 * sinDeg(meanLon - lunarAnomaly) - 115 * sinDeg(meanLon + lunarAnomaly);
     }
-    return { lon: norm(meanLon + longitude / 1e6 + nutation), lat: latitude / 1e6 };
+    const result = { lon: norm(meanLon + longitude / 1e6 + nutation), lat: latitude / 1e6 };
+    if (includeDistance) {
+      result.dist = 385000.56 + lunarSeries(lunarLongitudeTerms, elongation, solarAnomaly, lunarAnomaly,
+        latitudeArg, eccentricity, 5, cosDeg) / 1000;
+    }
+    return result;
   }
 
-  function ephemerisAt(day, ids, includeLatitude = true) {
-    const t = ttCenturies(day);
+  // What changes slowly with the date: the mean longitudes of the Moon and of
+  // its node, the nutation in longitude and the shift from J2000 to the date.
+  function frameAt(t) {
     const meanLunarLon = norm(218.3164477 + 481267.88123421 * t - 0.0015786 * t ** 2
       + t ** 3 / 538841 - t ** 4 / 65194000);
     const meanNode = norm(125.0445479 - 1934.1362891 * t + 0.0020754 * t ** 2
@@ -745,15 +839,257 @@ function makeAstro() {
     const meanSolarLon = 280.4665 + 36000.7698 * t;
     const nutation = (-17.20 * sinDeg(meanNode) - 1.32 * sinDeg(2 * meanSolarLon)
       - 0.23 * sinDeg(2 * meanLunarLon) + 0.21 * sinDeg(2 * meanNode)) / 3600;
-    const longitudeCorrection = (5028.796 * t + 1.105 * t ** 2) / 3600 + nutation;
+    const precession = (5028.796 * t + 1.105 * t ** 2) / 3600;
+    return { meanLunarLon, meanNode, nutation, precession, longitudeCorrection: precession + nutation };
+  }
+
+  // From the J2000 ecliptic to the mean ecliptic of the date, turning the whole
+  // vector (IAU 2006 precession, Capitaine et al. 2003): objects far from the
+  // ecliptic also shift in longitude when the ecliptic tilts.
+  function precessEcliptic([x, y, z], t) {
+    const tilt = radians((46.998973 * t - 0.0334926 * t ** 2 - 0.00012559 * t ** 3) / 3600);
+    const axis = radians((629546.7936 - 867.95758 * t + 0.157992 * t ** 2) / 3600);
+    const advance = radians((5028.796195 * t + 1.1054348 * t ** 2 + 0.00007964 * t ** 3) / 3600);
+    const along = Math.cos(axis) * x + Math.sin(axis) * y;
+    const across = -Math.sin(axis) * x + Math.cos(axis) * y;
+    const raised = Math.cos(tilt) * across + Math.sin(tilt) * z;
+    const turn = axis + advance;
+    return [
+      Math.cos(turn) * along - Math.sin(turn) * raised,
+      Math.sin(turn) * along + Math.cos(turn) * raised,
+      -Math.sin(tilt) * across + Math.cos(tilt) * z
+    ];
+  }
+
+  // Mean Lilith: the Moon's mean apogee, 180° from the mean perigee L′ − M′,
+  // carried from the plane of the mean lunar orbit onto the ecliptic, as Swiss
+  // Ephemeris does.
+  const lunarInclination = 5.1453964;
+  function meanApogee(t, frame) {
+    const lunarAnomaly = 134.9633964 + 477198.8675055 * t + 0.0087414 * t ** 2
+      + t ** 3 / 69699 - t ** 4 / 14712000;
+    const fromNode = radians(frame.meanLunarLon - lunarAnomaly + 180 - frame.meanNode);
+    return {
+      lon: norm(frame.meanNode + frame.nutation
+        + atan2Deg(cosDeg(lunarInclination) * Math.sin(fromNode), Math.cos(fromNode))),
+      lat: degrees(Math.asin(sinDeg(lunarInclination) * Math.sin(fromNode)))
+    };
+  }
+
+  // The geocentric Moon in km, on the ecliptic of the date but with longitudes
+  // counted from the J2000 equinox, so the axes barely turn.
+  function moonVector(day) {
+    const t = ttCenturies(day);
+    const frame = frameAt(t);
+    const { lon, lat, dist } = moonAt(t, frame.meanLunarLon, -frame.precession, true, true);
+    const cosLat = cosDeg(lat);
+    return [dist * cosLat * cosDeg(lon), dist * cosLat * sinDeg(lon), dist * sinDeg(lat)];
+  }
+
+  // True node and true Lilith: the node and the apogee of the Moon's osculating
+  // orbit, the ellipse it would follow if only the Earth pulled on it from now on.
+  const earthMoonGM = 403503.2356 * 86400 * 86400; // km³/day², Earth plus Moon (JPL)
+  function osculatingMoon(day, frame) {
+    const step = 0.005;
+    const r = moonVector(day);
+    const before = moonVector(day - step);
+    const after = moonVector(day + step);
+    const v = [0, 1, 2].map(i => (after[i] - before[i]) / (2 * step));
+    const h = [r[1] * v[2] - r[2] * v[1], r[2] * v[0] - r[0] * v[2], r[0] * v[1] - r[1] * v[0]];
+    const distance = Math.hypot(r[0], r[1], r[2]);
+    const speed2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    const radial = r[0] * v[0] + r[1] * v[1] + r[2] * v[2];
+    // The eccentricity vector points to the perigee; the apogee is opposite.
+    const e = [0, 1, 2].map(i => ((speed2 - earthMoonGM / distance) * r[i] - radial * v[i]) / earthMoonGM);
+    return {
+      node: norm(atan2Deg(h[0], -h[1]) + frame.longitudeCorrection),
+      apogee: {
+        lon: norm(atan2Deg(-e[1], -e[0]) + frame.longitudeCorrection),
+        lat: degrees(Math.asin(-e[2] / Math.hypot(e[0], e[1], e[2])))
+      }
+    };
+  }
+
+  // Asteroids and centaurs from js/data-asteroides.js (NASA/JPL Horizons
+  // osculating elements, see asteroides-src/build.js). The same file brings
+  // Jupiter and Saturn, which the approximate elements put up to 8′ off.
+  const asteroidIds = ['ceres', 'pallas', 'juno', 'vesta', 'psyche', 'eros', 'icarus',
+    'chiron', 'pholus', 'nessus', 'chariklo', 'eris'];
+  const asteroidSet = new Set(asteroidIds);
+  const horizonsPlanets = new Set(['jupiter', 'saturn']);
+  const asteroidSource = typeof window !== 'undefined' && window.ASTRO_ASTEROIDES ? window.ASTRO_ASTEROIDES : null;
+  const asteroidOrbits = new Map();
+  const lightSpeed = 1 / lightDaysPerAU; // AU per day
+  const kmPerAU = 149597870.7;
+  const moonMassShare = 1 / 82.30057; // Moon / (Earth + Moon)
+
+  function asteroidOrbit(id) {
+    if (asteroidOrbits.has(id)) return asteroidOrbits.get(id);
+    const body = asteroidSource && asteroidSource.bodies[id];
+    let orbit = null;
+    if (body) {
+      const { alphabet, quanta } = asteroidSource;
+      const digits = new Map(Array.from(alphabet, (ch, i) => [ch, i]));
+      const values = [];
+      let value = 0;
+      let scale = 1;
+      for (const ch of body.data) {
+        const digit = digits.get(ch);
+        if (digit < 32) {
+          value += digit * scale;
+          scale *= 32;
+        } else {
+          value += (digit - 32) * scale;
+          values.push(value % 2 === 0 ? value / 2 : -(value + 1) / 2);
+          value = 0;
+          scale = 1;
+        }
+      }
+      const count = body.count;
+      const columns = [];
+      for (let c = 0; c < 6; c++) {
+        const column = values.slice(c * count, (c + 1) * count);
+        if (body.order[c] === '2') for (let i = 2; i < count; i++) column[i] += column[i - 1];
+        for (let i = 1; i < count; i++) column[i] += column[i - 1];
+        columns.push(column.map(v => v * quanta[c]));
+      }
+      if (values.length === 6 * count) {
+        orbit = { start: asteroidSource.start, step: body.step, count, end: body.end, gm: body.gm || asteroidSource.gm, columns };
+      }
+    }
+    asteroidOrbits.set(id, orbit);
+    return orbit;
+  }
+
+  function orbitEpoch(orbit, i) {
+    return i < orbit.count - 1 ? orbit.start + i * orbit.step : orbit.end;
+  }
+
+  // Two-body position and velocity from the equinoctial elements of epoch i.
+  function orbitState(orbit, i, time) {
+    const [as, hs, ks, ps, qs, lambdas] = orbit.columns;
+    const a = as[i];
+    const h = hs[i];
+    const k = ks[i];
+    const p = ps[i];
+    const q = qs[i];
+    const motion = Math.sqrt(orbit.gm / (a * a * a));
+    const meanLon = radians(lambdas[i]) + motion * (time - orbitEpoch(orbit, i));
+    let F = meanLon + k * Math.sin(meanLon) - h * Math.cos(meanLon);
+    for (let n = 0; n < 50; n++) {
+      const correction = (F + h * Math.cos(F) - k * Math.sin(F) - meanLon) / (1 - h * Math.sin(F) - k * Math.cos(F));
+      F -= correction;
+      if (Math.abs(correction) < 1e-14) break;
+    }
+    const sinF = Math.sin(F);
+    const cosF = Math.cos(F);
+    const beta = 1 / (1 + Math.sqrt(1 - h * h - k * k));
+    const x = a * ((1 - h * h * beta) * cosF + h * k * beta * sinF - k);
+    const y = a * ((1 - k * k * beta) * sinF + h * k * beta * cosF - h);
+    const rate = motion * a / (1 - h * sinF - k * cosF);
+    const vx = rate * (h * k * beta * cosF - (1 - h * h * beta) * sinF);
+    const vy = rate * ((1 - k * k * beta) * cosF - h * k * beta * sinF);
+    const s2 = 1 + p * p + q * q;
+    const f = [(1 - p * p + q * q) / s2, 2 * p * q / s2, -2 * p / s2];
+    const g = [2 * p * q / s2, (1 + p * p - q * q) / s2, 2 * q / s2];
+    return {
+      r: [x * f[0] + y * g[0], x * f[1] + y * g[1], x * f[2] + y * g[2]],
+      v: [vx * f[0] + vy * g[0], vx * f[1] + vy * g[1], vx * f[2] + vy * g[2]]
+    };
+  }
+
+  // Heliocentric J2000 position at a TDB date. Kepler from the epoch before,
+  // plus a cubic Hermite correction that reaches the next epoch's real position
+  // and velocity: the perturbations between epochs are smooth.
+  function asteroidVector(id, time) {
+    const orbit = asteroidOrbit(id);
+    if (!orbit || !(time >= orbit.start && time <= orbit.end)) return null;
+    const i = Math.min(Math.floor((time - orbit.start) / orbit.step), orbit.count - 2);
+    const t0 = orbitEpoch(orbit, i);
+    const span = orbitEpoch(orbit, i + 1) - t0;
+    const s = (time - t0) / span;
+    const here = orbitState(orbit, i, time).r;
+    const guess = orbitState(orbit, i, t0 + span);
+    const truth = orbitState(orbit, i + 1, t0 + span);
+    const grow = s * s * (3 - 2 * s);
+    const bend = span * s * s * (s - 1);
+    return [0, 1, 2].map(c => here[c] + (truth.r[c] - guess.r[c]) * grow + (truth.v[c] - guess.v[c]) * bend);
+  }
+
+  // The Earth's centre (not the Earth–Moon barycentre) and its velocity, J2000.
+  function earthAt(t, frame) {
+    const barycentre = heliocentricVector('emb', t);
+    const moon = moonAt(t, frame.meanLunarLon, -frame.precession, true, true);
+    const reach = moonMassShare * moon.dist / kmPerAU;
+    const cosLat = cosDeg(moon.lat);
+    const later = heliocentricVector('emb', t + 0.5 / 36525);
+    const earlier = heliocentricVector('emb', t - 0.5 / 36525);
+    return {
+      position: [
+        barycentre[0] - reach * cosLat * cosDeg(moon.lon),
+        barycentre[1] - reach * cosLat * sinDeg(moon.lon),
+        barycentre[2] - reach * sinDeg(moon.lat)
+      ],
+      velocity: [later[0] - earlier[0], later[1] - earlier[1], later[2] - earlier[2]]
+    };
+  }
+
+  // Apparent geocentric position: light-time, annual aberration, precession
+  // and nutation.
+  function asteroidAt(id, t, frame, earth, includeLatitude) {
+    const time = j2000 + t * 36525;
+    const [ex, ey, ez] = earth.position;
+    let target = asteroidVector(id, time);
+    for (let pass = 0; pass < 2 && target; pass++) {
+      const distance = Math.hypot(target[0] - ex, target[1] - ey, target[2] - ez);
+      target = asteroidVector(id, time - distance * lightDaysPerAU);
+    }
+    if (!target) return null;
+    const dx = target[0] - ex;
+    const dy = target[1] - ey;
+    const dz = target[2] - ez;
+    const distance = Math.hypot(dx, dy, dz);
+    const [vx, vy, vz] = earth.velocity;
+    const [x, y, z] = precessEcliptic([
+      dx / distance + vx / lightSpeed,
+      dy / distance + vy / lightSpeed,
+      dz / distance + vz / lightSpeed
+    ], t);
+    return sphericalPosition(x, y, z, frame.nutation, includeLatitude);
+  }
+
+  // opts.node and opts.lilith: 'true' for the osculating (true) node and Lilith,
+  // anything else for the mean ones. Asteroids outside the data come back null.
+  function ephemerisAt(day, ids, includeLatitude = true, opts) {
+    const t = ttCenturies(day);
+    const frame = frameAt(t);
+    const { meanLunarLon, meanNode, nutation, longitudeCorrection } = frame;
     const result = {};
     let earth;
+    let osculating;
+    let geocentre;
+    const osculatingOrbit = () => osculating || (osculating = osculatingMoon(day, frame));
     for (const id of ids) {
       if (id === 'moon') {
         result[id] = moonAt(t, meanLunarLon, nutation, includeLatitude);
-      } else if (id === 'node') {
-        result[id] = { lon: meanNode, lat: 0 };
-      } else {
+      } else if (id === 'node' || id === 'southnode') {
+        const lon = opts && opts.node === 'true' ? osculatingOrbit().node : meanNode;
+        result[id] = { lon: id === 'node' ? lon : norm(lon + 180), lat: 0 };
+      } else if (id === 'lilith') {
+        result[id] = opts && opts.lilith === 'true' ? osculatingOrbit().apogee : meanApogee(t, frame);
+      } else if (asteroidSet.has(id)) {
+        if (!geocentre) geocentre = earthAt(t, frame);
+        result[id] = asteroidAt(id, t, frame, geocentre, includeLatitude);
+      } else if (id === 'sun' || orbitalElements[id]) {
+        // Jupiter and Saturn as the asteroids while the Horizons data covers the date.
+        if (horizonsPlanets.has(id) && asteroidOrbit(id)) {
+          if (!geocentre) geocentre = earthAt(t, frame);
+          const precise = asteroidAt(id, t, frame, geocentre, includeLatitude);
+          if (precise) {
+            result[id] = precise;
+            continue;
+          }
+        }
         if (!earth) earth = heliocentricVector('emb', t);
         if (id === 'sun') {
           const [x, y, z] = earth;
@@ -774,13 +1110,17 @@ function makeAstro() {
     return delta(later[id].lon, earlier[id].lon) / 0.5;
   }
 
-  function positions(date) {
+  // opts.ids picks the bodies (the classic ten and the node by default);
+  // opts.node and opts.lilith as in ephemerisAt.
+  function positions(date, opts) {
     const day = typeof date === 'number' ? date : jd(date);
-    const current = ephemerisAt(day, ephemerisIds);
-    const earlier = ephemerisAt(day - 0.25, ephemerisIds, false);
-    const later = ephemerisAt(day + 0.25, ephemerisIds, false);
+    const ids = opts && opts.ids ? opts.ids : ephemerisIds;
+    const current = ephemerisAt(day, ids, true, opts);
+    const earlier = ephemerisAt(day - 0.25, ids, false, opts);
+    const later = ephemerisAt(day + 0.25, ids, false, opts);
     const result = {};
-    for (const id of ephemerisIds) {
+    for (const id of ids) {
+      if (!current[id] || !earlier[id] || !later[id]) continue;
       const { lon, lat } = current[id];
       const speed = delta(later[id].lon, earlier[id].lon) / 0.5;
       result[id] = positionRecord(id, lon, lat, speed);
@@ -821,7 +1161,12 @@ function makeAstro() {
     const mc = eclipticAtRA(ramc, cosEps);
     const horizon = -(sinDeg(ramc) * cosEps + Math.tan(radians(lat)) * sinDeg(eps));
     const asc = ascAfterMC(norm(atan2Deg(cosDeg(ramc), horizon)), mc);
-    return { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180), ramc };
+    // The Vertex: where the prime vertical meets the ecliptic in the west
+    // (Swiss Ephemeris: the ascendant of the co-latitude at RAMC − 90°). In the
+    // tropics that point can fall east of the meridian; then it is the other one.
+    let vertex = norm(atan2Deg(-cosDeg(ramc), cosEps * sinDeg(ramc) - sinDeg(eps) / Math.tan(radians(lat))));
+    if (delta(vertex, mc) > 0) vertex = norm(vertex + 180);
+    return { asc, mc, dsc: norm(asc + 180), ic: norm(mc + 180), ramc, vertex };
   }
 
   function porphyry(asc, ic, dsc, mc) {
@@ -913,6 +1258,8 @@ function makeAstro() {
     }
     const scale = opts && opts.orbScale != null ? opts.orbScale : 1;
     const other = listB || listA;
+    // The new points (asteroids, Lilith, parts, Vertex…) only aspect the classic
+    // bodies, with 3° at most; sensitive points only by conjunction, as the node.
     const result = [];
     for (let i = 0; i < listA.length; i++) {
       const a = listA[i];
@@ -920,11 +1267,14 @@ function makeAstro() {
         const b = other[j];
         const separation = delta(a.lon, b.lon);
         const angle = Math.abs(separation);
-        const node = a.id === 'node' || b.id === 'node';
+        const extraA = !classicIds.has(a.id);
+        const extraB = !classicIds.has(b.id);
+        if (extraA && extraB) continue;
+        const node = sensitivePoints.has(a.id) || sensitivePoints.has(b.id);
         const luminary = a.id === 'sun' || a.id === 'moon' || b.id === 'sun' || b.id === 'moon';
         for (const type of ASPECTS) {
           if (node && type.angle !== 0) continue;
-          const allowed = node ? 3 : type.orb + (luminary ? 1 : 0);
+          const allowed = node ? 3 : extraA || extraB ? Math.min(type.orb, 3) : type.orb + (luminary ? 1 : 0);
           const error = angle - type.angle;
           const orb = Math.abs(error);
           if (orb <= allowed * scale) {
@@ -1143,23 +1493,54 @@ function makeAstro() {
     return result;
   }
 
-  function chart({ y, m, d, hh, mi, tz, lat, lon, system }) {
-    const date = localToUTC({ y, m, d, hh, mi, tz });
-    const pos = positions(date);
+  // Parts of Fortune and Misfortune. With mode 'reverse' (day ≠ night) they flip
+  // when the Sun is below the horizon.
+  function lots(pos, asc, mode) {
+    const night = mode === 'reverse' && norm(pos.sun.lon - asc) < 180;
+    return {
+      night,
+      fortune: norm(night ? asc + pos.sun.lon - pos.moon.lon : asc + pos.moon.lon - pos.sun.lon),
+      misfortune: norm(night ? asc + pos.saturn.lon - pos.mars.lon : asc + pos.mars.lon - pos.saturn.lon)
+    };
+  }
+
+  // opts.points: extra points to add (ids from POINTS); opts.node and opts.lilith
+  // ('true' or 'mean'); opts.parts ('same' or 'reverse').
+  function chartAt(date, lat, lon, system, opts = {}) {
+    const wanted = new Set(opts.points || []);
+    const ids = ephemerisIds.concat(Array.from(wanted).filter(id => !classicIds.has(id)
+      && (id === 'southnode' || id === 'lilith' || asteroidSet.has(id))));
+    const pos = positions(date, { ids, node: opts.node, lilith: opts.lilith });
     const chartAngles = angles(date, lat, lon);
     const chartHouses = houses(date, lat, lon, system);
+    if (wanted.has('fortune') || wanted.has('misfortune')) {
+      const parts = lots(pos, chartAngles.asc, opts.parts);
+      if (wanted.has('fortune')) pos.fortune = positionRecord('fortune', parts.fortune, 0, 0);
+      if (wanted.has('misfortune')) pos.misfortune = positionRecord('misfortune', parts.misfortune, 0, 0);
+    }
+    if (wanted.has('vertex')) pos.vertex = positionRecord('vertex', chartAngles.vertex, 0, 0);
     const list = Object.values(pos);
     const houseOfBody = Object.fromEntries(list.map(body => [body.id, houseOf(body.lon, chartHouses.cusps)]));
     return { date, jd: jd(date), positions: pos, angles: chartAngles, houses: chartHouses,
       aspects: aspects(list), houseOfBody };
   }
 
+  function chart({ y, m, d, hh, mi, tz, lat, lon, system }, opts) {
+    return chartAt(localToUTC({ y, m, d, hh, mi, tz }), lat, lon, system, opts);
+  }
+
+  // Dates the asteroid data covers (null without js/data-asteroides.js).
+  const asteroidSpan = asteroidSource ? {
+    from: fromJD(asteroidSource.start),
+    to: fromJD(Math.min(...asteroidIds.filter(id => asteroidSource.bodies[id]).map(id => asteroidSource.bodies[id].end)))
+  } : null;
+
   const api = {
     jd, fromJD, offsetMinutes, localToUTC, deltaT,
-    cities, SIGNS, BODIES, ASPECTS, positions,
+    cities, SIGNS, BODIES, POINTS, POINT_GROUPS, ASPECTS, positions,
     obliquity, gmst, lst, angles, houses, houseOf,
     aspects, moonPhase, findEvents, solarReturn, lunarReturn,
-    midpoint, composite, compositeAngles, fmt, chart, norm, delta
+    midpoint, composite, compositeAngles, fmt, chart, chartAt, lots, asteroidSpan, norm, delta
   };
   return api;
 }
@@ -1184,7 +1565,14 @@ function makeAstro() {
       selected: 'natal:sun',
       aspectsOff: { quincunx: true },
       // La búsqueda de ciudad en curso: en qué campo, lo escrito, la sugerencia marcada y si la lista sale encima.
-      citySearch: null
+      citySearch: null,
+      // Qué puntos se ven en la carta y cómo se calculan los nodos, Lilith y las partes (se guarda entre visitas).
+      points: [],
+      nodeType: 'mean',
+      lilithType: 'mean',
+      partsMode: 'same',
+      // En escritorio, la columna derecha muestra la lectura o el panel de puntos.
+      pane: 'reading'
     };
     this._localCharts = {};
     this._armAngles = new Map();
@@ -1213,8 +1601,29 @@ function makeAstro() {
       uranus: 'dónde buscas libertad y cambios bruscos',
       neptune: 'dónde sueñas, te inspiras o te confundes',
       pluto: 'dónde vives transformaciones profundas',
-      node: 'hacia dónde te empuja el crecimiento'
+      node: 'hacia dónde te empuja el crecimiento',
+      southnode: 'lo que ya sabes hacer y tiendes a repetir por costumbre',
+      lilith: 'lo que no se deja domesticar: tu deseo propio y lo que aprendiste a callar',
+      fortune: 'dónde el bienestar te llega con más facilidad',
+      misfortune: 'dónde las cosas se traban y te piden paciencia',
+      vertex: 'los encuentros que parecen cosa del destino',
+      ceres: 'cómo cuidas, nutres y te dejas cuidar',
+      pallas: 'tu inteligencia práctica y tu forma de resolver',
+      juno: 'lo que buscas en un compromiso de pareja',
+      vesta: 'aquello a lo que te entregas con devoción',
+      psyche: 'tu sensibilidad para conectar de alma a alma',
+      eros: 'tu deseo y lo que te apasiona',
+      icarus: 'tus ganas de ir más allá y el riesgo de pasarte',
+      chiron: 'tu herida más honda y el don de acompañar a otros a sanar',
+      pholus: 'lo pequeño que desata cambios grandes',
+      nessus: 'los excesos y abusos heredados que te toca cortar',
+      chariklo: 'cómo cuidas los límites y el espacio de los demás',
+      eris: 'lo que reclama su lugar aunque despierte discordia'
     };
+    // Puntos que dependen de la hora y el lugar: sin hora de nacimiento no se muestran.
+    this._timeBound = new Set(['fortune', 'misfortune', 'vertex']);
+    // Nombres cortos para la franja y el panel.
+    this._shortNames = { node: 'Nodo norte', fortune: 'Fortuna', misfortune: 'Infortunio' };
     this._houseAreas = [
       'la identidad y el cuerpo',
       'el dinero y lo que valoras',
@@ -1256,6 +1665,9 @@ function makeAstro() {
     this._typeById = new Map(this._aspectTypes.map(type => [type.id, type]));
     // Los datos de nacimiento se guardan entre visitas; Vínculos los usa como primera persona.
     Object.assign(this.state, this.savedBirth());
+    // Por defecto, los diez planetas y el nodo norte, como antes de poder elegir.
+    this.state.points = this.astro().BODIES.map(body => body.id);
+    Object.assign(this.state, this.savedPoints());
   }
 
   store() {
@@ -1295,7 +1707,44 @@ function makeAstro() {
     this.setState(patch);
   }
 
-  art(t) { return /^(Sol|Nodo)\b/.test(t) ? 'el ' + t : /^Luna\b/.test(t) ? 'la ' + t : t; }
+  savedPoints() {
+    const store = this.store();
+    const saved = store && store.get('puntos');
+    if (!saved || typeof saved !== 'object') return {};
+    const out = {};
+    if (Array.isArray(saved.points)) {
+      const wanted = new Set(saved.points);
+      out.points = this.astro().POINTS.filter(point => wanted.has(point.id)).map(point => point.id);
+    }
+    if (saved.node === 'mean' || saved.node === 'true') out.nodeType = saved.node;
+    if (saved.lilith === 'mean' || saved.lilith === 'true') out.lilithType = saved.lilith;
+    if (saved.parts === 'same' || saved.parts === 'reverse') out.partsMode = saved.parts;
+    return out;
+  }
+
+  // Cambia qué puntos se ven o cómo se calculan, y lo guarda.
+  setPoints(patch) {
+    const store = this.store();
+    if (store) {
+      const next = { ...this.state, ...patch };
+      store.set('puntos', { points: next.points, node: next.nodeType, lilith: next.lilithType, parts: next.partsMode });
+    }
+    this.setState(patch);
+  }
+
+  select(key) {
+    this.setState({ selected: key, pane: 'reading' });
+  }
+
+  // Lo que el motor necesita para calcular los puntos elegidos. Los tránsitos no llevan partes ni Vértex:
+  // dependen del lugar y la hora de la carta.
+  chartOptions(st, forTransit) {
+    const classic = new Set(this.astro().BODIES.map(body => body.id));
+    const points = st.points.filter(id => !classic.has(id) && !(forTransit && this._timeBound.has(id)));
+    return { points, node: st.nodeType, lilith: st.lilithType, parts: st.partsMode };
+  }
+
+  art(t) { return /^(Sol|Nodo|Vértex)\b/.test(t) ? 'el ' + t : /^(Luna|Parte)\b/.test(t) ? 'la ' + t : t; }
   Art(t) { const s = this.art(t); return s.charAt(0).toUpperCase() + s.slice(1); }
 
   astro() {
@@ -1319,15 +1768,15 @@ function makeAstro() {
     return match ? { hh: Number(match[1]), mi: Number(match[2]) } : null;
   }
 
-  localChart(slot, date, time, city, system) {
+  localChart(slot, date, time, city, system, opts) {
     const saved = this._localCharts[slot];
     if (!date || !time) return saved.result;
-    const key = [date.y, date.m, date.d, time.hh, time.mi, city.id, system].join('/');
+    const key = [date.y, date.m, date.d, time.hh, time.mi, city.id, system, JSON.stringify(opts)].join('/');
     if (saved && saved.key === key) return saved.result;
 
     let result;
     try {
-      const chart = this.astro().chart({ ...date, ...time, tz: city.tz, lat: city.lat, lon: city.lon, system });
+      const chart = this.astro().chart({ ...date, ...time, tz: city.tz, lat: city.lat, lon: city.lon, system }, opts);
       result = { chart, error: '' };
     } catch (error) {
       if (!saved) throw error;
@@ -1337,7 +1786,7 @@ function makeAstro() {
     return result;
   }
 
-  returnChart(sunLon, year, city, system) {
+  returnChart(sunLon, year, city, system, opts) {
     const astro = this.astro();
     const momentKey = sunLon + '/' + year;
     if (!this._returnMoment || this._returnMoment.key !== momentKey) {
@@ -1346,15 +1795,10 @@ function makeAstro() {
     const date = this._returnMoment.date;
     if (!Number.isFinite(date.getTime())) return null;
 
-    const key = [momentKey, city.id, system].join('/');
+    const key = [momentKey, city.id, system, JSON.stringify(opts)].join('/');
     if (this._solarChart && this._solarChart.key === key) return this._solarChart.chart;
 
-    const positions = astro.positions(date);
-    const angles = astro.angles(date, city.lat, city.lon);
-    const houses = astro.houses(date, city.lat, city.lon, system);
-    const list = Object.values(positions);
-    const houseOfBody = Object.fromEntries(list.map(body => [body.id, astro.houseOf(body.lon, houses.cusps)]));
-    const chart = { date, positions, angles, houses, houseOfBody, aspects: astro.aspects(list) };
+    const chart = astro.chartAt(date, city.lat, city.lon, system, opts);
     this._solarChart = { key, chart };
     return chart;
   }
@@ -1415,7 +1859,9 @@ function makeAstro() {
     return previous === undefined ? angle : previous + this.astro().delta(angle, previous);
   }
 
-  fan(track, separation) {
+  // Reparte los discos de una pista para que no se pisen. widthOf da el ancho (en grados) de cada disco:
+  // los grupos que chocan se juntan y se abren alrededor de su posición media.
+  fan(track, widthOf) {
     if (!track.length) return new Map();
     const ordered = track.slice().sort((a, b) => a.lon - b.lon);
     let widest = -1;
@@ -1430,19 +1876,29 @@ function makeAstro() {
       }
     });
 
+    // Each group keeps its bodies side by side; `offsets` are their places around the group's mean angle.
+    const makeGroup = (bodies, sum) => {
+      const steps = [0];
+      for (let i = 1; i < bodies.length; i++) {
+        steps.push(steps[i - 1] + (widthOf(bodies[i - 1]) + widthOf(bodies[i])) / 2);
+      }
+      const middle = steps.reduce((total, step) => total + step, 0) / steps.length;
+      const center = sum / bodies.length;
+      const offsets = steps.map(step => step - middle);
+      return { bodies, sum, offsets, first: center + offsets[0], last: center + offsets[offsets.length - 1] };
+    };
     const groups = [];
     for (let offset = 0; offset < ordered.length; offset += 1) {
       const index = first + offset;
       const body = ordered[index % ordered.length];
       const angle = body.lon + (index >= ordered.length ? 360 : 0);
-      let group = { bodies: [body], sum: angle };
+      let group = makeGroup([body], angle);
       while (groups.length) {
         const left = groups[groups.length - 1];
-        const leftEdge = left.sum / left.bodies.length + (left.bodies.length - 1) * separation / 2;
-        const rightEdge = group.sum / group.bodies.length - (group.bodies.length - 1) * separation / 2;
-        if (rightEdge - leftEdge >= separation) break;
+        const needed = (widthOf(left.bodies[left.bodies.length - 1]) + widthOf(group.bodies[0])) / 2;
+        if (group.first - left.last >= needed) break;
         groups.pop();
-        group = { bodies: left.bodies.concat(group.bodies), sum: left.sum + group.sum };
+        group = makeGroup(left.bodies.concat(group.bodies), left.sum + group.sum);
       }
       groups.push(group);
     }
@@ -1450,9 +1906,7 @@ function makeAstro() {
     const fanned = new Map();
     for (const group of groups) {
       const center = group.sum / group.bodies.length;
-      group.bodies.forEach((body, i) => {
-        fanned.set(body.key, center + (i - (group.bodies.length - 1) / 2) * separation);
-      });
+      group.bodies.forEach((body, i) => fanned.set(body.key, center + group.offsets[i]));
     }
     return fanned;
   }
@@ -1460,12 +1914,15 @@ function makeAstro() {
   // Los planetas son discos de color, como en Vínculos: los natales en rosa claro y los tránsitos en amarillo.
   // Una línea fina une cada disco con su grado exacto, marcado con un punto en el círculo de los aspectos.
   wheelTrack(track, asc, radius, transit, selected, hub) {
-    const disc = 17.5;
-    const fanned = this.fan(track, 2 * Math.asin(20.5 / radius) * 180 / Math.PI);
+    // Los planetas van en discos grandes; los nodos, Lilith, las partes y los asteroides, en discos chicos.
+    const discOf = body => (body.group === 'planetas' ? 17.5 : 13.5);
+    const phone = this.props && this.props.layout === 'phone';
+    const fanned = this.fan(track, body => 2 * Math.asin((discOf(body) + 3) / radius) * 180 / Math.PI);
     const color = transit ? '#F2DC8F' : '#F8E6EE';
     let leaders = '';
     let dots = '';
     const planets = track.map(body => {
+      const disc = discOf(body);
       const angle = this.astro().norm(fanned.get(body.key) - asc);
       const exact = body.lon - asc;
       const placed = this.continuous(this._armAngles.get(body.key), angle);
@@ -1476,16 +1933,21 @@ function makeAstro() {
         : this.segment(this.point(angle, radius - disc - 1), this.point(exact, hub));
       dots += this.dotPath(this.point(exact, hub), 3.1);
       const on = selected === body.key;
+      const big = disc > 15;
       return {
         radius,
         arm: -placed,
         counter: placed,
         stack: on ? 3 : transit ? 2 : 1,
-        glyph: body.glyph,
+        glyph: body.glyph || body.short,
+        markClass: body.glyph ? 'glyph' : 'abbr',
+        size: 2 * disc,
+        hit: 2 * disc + (phone ? 11 : 5),
+        font: body.glyph ? (big ? (phone ? 21.5 : 21) : 16) : (phone ? 12.5 : 11),
         bg: color,
         aria: body.aria,
         pressed: String(on),
-        pick: () => this.setState({ selected: body.key })
+        pick: () => this.select(body.key)
       };
     });
     return { planets, leaders, dots };
@@ -1570,7 +2032,7 @@ function makeAstro() {
 
   bodies(chart, reference, showHouses, track) {
     const astro = this.astro();
-    return astro.BODIES.map(body => {
+    return astro.POINTS.filter(body => chart.positions[body.id]).map(body => {
       const { lon, retro } = chart.positions[body.id];
       const house = !showHouses ? null : chart === reference
         ? chart.houseOfBody[body.id]
@@ -1615,7 +2077,7 @@ function makeAstro() {
         bg: this._elements.find(element => element.id === sign.element).color,
         border: '1.5px solid ' + (on ? '#4B2D42' : 'rgba(75,45,66,.38)'),
         pressed: String(on),
-        pick: () => this.setState({ selected: key })
+        pick: () => this.select(key)
       };
     });
   }
@@ -1654,7 +2116,7 @@ function makeAstro() {
           icon: type.icon,
           orb: this.orbText(aspect.orb),
           motion: aspect.applying ? 'se acerca' : 'se separa',
-          pick: () => this.setState({ selected: other.key })
+          pick: () => this.select(other.key)
         };
       });
     return {
@@ -1682,7 +2144,7 @@ function makeAstro() {
         icon: type.icon,
         orb,
         aria: transit.name + ' en ' + type.name.toLowerCase() + ' con tu ' + natal.name + ', ' + orb,
-        pick: () => this.setState({ selected: transit.key })
+        pick: () => this.select(transit.key)
       };
     });
   }
@@ -1712,25 +2174,27 @@ function makeAstro() {
     };
   }
 
-  strip(bodies, selected) {
+  strip(bodies, selected, columns) {
     return bodies.map((body, index) => {
-      const angle = body.track === 'angle';
+      const text = body.track === 'angle' || !body.glyph;
       const on = selected === body.key;
+      const lastInRow = (index + 1) % columns === 0 || index === bodies.length - 1;
       return {
-        mark: angle ? body.short : body.glyph,
-        markClass: angle ? '' : 'glyph',
-        markSize: angle ? '14px' : '24px',
-        name: body.id === 'node' ? 'Nodo' : body.name,
+        mark: text ? body.short : body.glyph,
+        markClass: text ? '' : 'glyph',
+        markSize: text ? '14px' : '24px',
+        name: this._shortNames[body.id] || body.name,
+        top: index >= columns ? '1px solid rgba(75,45,66,.38)' : '0',
         degree: body.position.short,
         sign: body.position.glyph,
         house: body.houseLabel,
         retro: body.retro ? 'R' : '',
-        rule: index === bodies.length - 1 ? '0' : '1px solid rgba(75,45,66,.38)',
+        rule: lastInRow ? '0' : '1px solid rgba(75,45,66,.38)',
         aria: body.aria,
         bg: on ? '#4B2D42' : 'transparent',
         fg: on ? '#F1C6DA' : '#4B2D42',
         pressed: String(on),
-        pick: () => this.setState({ selected: body.key })
+        pick: () => this.select(body.key)
       };
     });
   }
@@ -1760,6 +2224,72 @@ function makeAstro() {
 
   chip(on) {
     return { pressed: String(on), bg: on ? '#4B2D42' : 'transparent', fg: on ? '#F1C6DA' : '#4B2D42' };
+  }
+
+  // El panel para elegir qué puntos se ven y cómo se calculan los nodos, Lilith y las partes.
+  // Cada casilla se aplica al momento: rueda, franja, aspectos y lectura.
+  pointsPanel(st, showHouses, missing) {
+    const astro = this.astro();
+    const shown = new Set(st.points);
+    const inOrder = ids => astro.POINTS.filter(point => ids.has(point.id)).map(point => point.id);
+    const groups = astro.POINT_GROUPS.map(group => {
+      const members = astro.POINTS.filter(point => point.group === group.id);
+      const all = members.every(point => shown.has(point.id));
+      return {
+        name: group.name,
+        toggleLabel: all ? 'Ninguno' : 'Todos',
+        toggleAria: (all ? 'Quitar todos los de ' : 'Mostrar todos los de ') + group.name.toLowerCase(),
+        toggle: () => {
+          const next = new Set(shown);
+          members.forEach(point => (all ? next.delete(point.id) : next.add(point.id)));
+          this.setPoints({ points: inOrder(next) });
+        },
+        items: members.map(point => {
+          const on = shown.has(point.id);
+          return {
+            name: this._shortNames[point.id] || point.name,
+            mark: point.glyph || point.short,
+            markClass: point.glyph ? 'glyph' : 'abbr',
+            markSize: point.glyph ? '14px' : '8.5px',
+            checked: String(on),
+            box: on ? '#4B2D42' : 'transparent',
+            check: on ? '1' : '0',
+            dim: on && !showHouses && this._timeBound.has(point.id) ? '.5' : '1',
+            pick: () => {
+              const next = new Set(shown);
+              if (on) next.delete(point.id);
+              else next.add(point.id);
+              this.setPoints({ points: inOrder(next) });
+            }
+          };
+        })
+      };
+    });
+    const option = (label, field, choices) => ({
+      label,
+      choices: choices.map(([value, text]) => ({
+        label: text,
+        ...this.chip(st[field] === value),
+        pick: () => this.setPoints({ [field]: value })
+      }))
+    });
+    const notes = [];
+    if (!showHouses && st.points.some(id => this._timeBound.has(id))) {
+      notes.push('Las partes y el Vértex necesitan la hora de nacimiento.');
+    }
+    notes.push(missing
+      ? 'Para esta fecha no hay datos de asteroides ni centauros: se calculan de 1900 a 2099.'
+      : 'Asteroides y centauros: datos de la NASA, de 1900 a 2099.');
+    return {
+      groups,
+      options: [
+        option('Nodos', 'nodeType', [['mean', 'Medio'], ['true', 'Verdadero']]),
+        option('Lilith', 'lilithType', [['mean', 'Media'], ['true', 'Verdadera']]),
+        option('Partes', 'partsMode', [['same', 'Día = noche'], ['reverse', 'Día ≠ noche']])
+      ],
+      count: shown.size + ' de ' + astro.POINTS.length,
+      note: notes.join(' ')
+    };
   }
 
   notice(text) {
@@ -1917,33 +2447,50 @@ function makeAstro() {
     const cityLimit = this.props && this.props.layout === 'phone' ? 6 : 8;
     const date = this.dateParts(st.dateStr);
     const time = st.noTime ? { hh: 12, mi: 0 } : this.timeParts(st.timeStr);
-    const birth = this.localChart('birth', date, time, city, st.system);
+    const options = this.chartOptions(st, false);
+    const birth = this.localChart('birth', date, time, city, st.system, options);
     const isTransit = st.mode === 'transit';
     const isReturn = st.mode === 'return';
     const transitDate = this.dateParts(st.transitDateStr);
     const transitResult = isTransit
-      ? this.localChart('transit', transitDate, { hh: 12, mi: 0 }, this._cityOptions[0], 'placidus')
+      ? this.localChart('transit', transitDate, { hh: 12, mi: 0 }, this._cityOptions[0], 'placidus', this.chartOptions(st, true))
       : null;
     const solar = isReturn
-      ? this.returnChart(birth.chart.positions.sun.lon, st.year, returnCity, st.system)
+      ? this.returnChart(birth.chart.positions.sun.lon, st.year, returnCity, st.system, options)
       : null;
     const current = solar || birth.chart;
     const showHouses = !st.noTime;
-    const natal = this.bodies(current, current, showHouses, 'natal');
-    const transit = isTransit ? this.bodies(transitResult.chart, current, showHouses, 'transit') : [];
+    // Se calcula todo lo elegido, pero solo se dibuja lo que tiene la casilla marcada (sin hora, ni partes ni Vértex).
+    const shown = new Set(st.points);
+    const visible = body => shown.has(body.id) && (showHouses || !this._timeBound.has(body.id));
+    const natalAll = this.bodies(current, current, showHouses, 'natal');
+    const natal = natalAll.filter(visible);
+    const transit = isTransit ? this.bodies(transitResult.chart, current, showHouses, 'transit').filter(visible) : [];
     const angles = this.angles(current, showHouses);
     const stripBodies = natal.concat(angles);
-    const byKey = new Map(stripBodies.concat(transit).map(body => [body.key, body]));
+    const byKey = new Map(natalAll.concat(angles, transit).map(body => [body.key, body]));
+    const visibleKeys = new Set(stripBodies.concat(transit).map(body => body.key));
     const source = isTransit ? this.crossAspects(transitResult.chart, current) : current.aspects;
     const counts = {};
     const aspects = [];
     for (const aspect of source) {
+      const aKey = (isTransit ? 'transit:' : 'natal:') + aspect.a;
+      const bKey = 'natal:' + aspect.b;
+      if (!visibleKeys.has(aKey) || !visibleKeys.has(bKey)) continue;
       counts[aspect.type] = (counts[aspect.type] || 0) + 1;
-      if (!st.aspectsOff[aspect.type]) {
-        aspects.push({ ...aspect, aKey: (isTransit ? 'transit:' : 'natal:') + aspect.a, bKey: 'natal:' + aspect.b });
-      }
+      if (!st.aspectsOff[aspect.type]) aspects.push({ ...aspect, aKey, bKey });
     }
-    const selected = st.selected === null && showHouses ? null : byKey.has(st.selected) ? st.selected : 'natal:sun';
+    // Un punto que se acaba de ocultar deja de estar elegido; el Sol y la Luna siguen a mano desde las tarjetas.
+    const pickable = key => visibleKeys.has(key) || key === 'natal:sun' || key === 'natal:moon';
+    const selected = st.selected === null && showHouses ? null
+      : st.selected && byKey.has(st.selected) && pickable(st.selected) ? st.selected : 'natal:sun';
+    const minor = new Set(this.astro().POINTS.filter(point => point.group === 'asteroides' || point.group === 'centauros')
+      .map(point => point.id));
+    const missing = st.points.some(id => minor.has(id) && (!current.positions[id]
+      || (isTransit && !transitResult.chart.positions[id])));
+    // En escritorio la franja de posiciones pasa a dos filas cuando hay más de quince casillas.
+    const stripRows = Math.max(1, Math.ceil(stripBodies.length / 15));
+    const stripColumns = Math.max(1, Math.ceil(stripBodies.length / stripRows));
     const selectedBody = byKey.get(selected === null ? 'angle:asc' : selected);
     const dateError = !date ? 'Escribe una fecha completa' : time ? birth.error : '';
     const timeError = !time ? 'Escribe una hora completa' : '';
@@ -1967,7 +2514,7 @@ function makeAstro() {
       }))
     }));
     return {
-      ...this.balance(natal),
+      ...this.balance(natalAll),
       titleName: st.name.trim() ? ' de ' + st.name.trim() : '',
       name: st.name,
       dateStr: st.dateStr,
@@ -2002,14 +2549,24 @@ function makeAstro() {
       modes,
       chips,
       wheel: this.drawWheel(current, showHouses, natal, transit, byKey, aspects, selected),
-      cards: this.cards(natal, angles, selected, isReturn && Boolean(solar)),
+      cards: this.cards(natalAll, angles, selected, isReturn && Boolean(solar)),
       cardsLabel: isReturn && solar ? 'Sol, Ascendente y Luna de la revolución' : 'Sol, Luna y Ascendente natal',
       reading: this.reading(selectedBody, aspects, byKey),
       activeTransits: isTransit ? this.activeTransits(aspects, byKey) : [],
       transitsEmptyDisplay: aspects.length ? 'none' : 'block',
       returnSummary: this.returnSummary(solar, returnCity, st.year, showHouses),
-      strip: this.strip(stripBodies, selected),
-      stripCount: stripBodies.length,
+      strip: this.strip(stripBodies, selected, stripColumns),
+      stripColumns,
+      stripHeight: stripRows * 110,
+      footRow: stripRows * 110 + 20,
+      boardHeight: 806 + stripRows * 110 + 20,
+      pointsPanel: this.pointsPanel(st, showHouses, missing),
+      panes: [
+        { label: 'Lectura', ...this.chip(st.pane !== 'points'), pick: () => this.setState({ pane: 'reading' }) },
+        { label: 'Puntos (' + shown.size + ')', ...this.chip(st.pane === 'points'), pick: () => this.setState({ pane: 'points' }) }
+      ],
+      readingPane: st.pane !== 'points',
+      pointsPane: st.pane === 'points',
       setName: event => this.setBirth({ name: event.target.value }),
       setDate: event => this.setBirth({ dateStr: event.target.value }),
       setTime: event => this.setBirth({ timeStr: event.target.value }),
