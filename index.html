@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono&family=Noto+Sans+Symbols:wght@400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=2">
-<link rel="stylesheet" href="css/astro.css">
+<link rel="stylesheet" href="css/astro.css?v=2">
 <link rel="stylesheet" href="css/astro-boards.css?v=3">
 </head>
 <body data-view="mesa">
@@ -46,7 +46,7 @@
 
 <div class="app">
   <div class="topbg" aria-hidden="true"></div>
-  <button class="brand" data-view="mesa" aria-label="Mesa de Tarot, ir a la mesa"><svg class="ico mark"><use href="#i-mark"/></svg><span>Mesa de Tarot</span></button>
+  <button class="brand" data-view="mesa" aria-label="Mesa de Tarot, ir a la mesa"><svg class="ico mark"><use href="#i-mark"/></svg><span class="brand-name"><span>Mesa de Tarot</span><span>Astrología</span></span></button>
   <nav class="worlds" aria-label="Mundos"><button type="button" data-view="mesa" aria-current="page">Tarot</button><button type="button" data-astro-open="hoy">Astrología</button></nav>
   <nav class="tabs" aria-label="Secciones">
     <button data-view="mesa" class="active" aria-current="page"><svg class="ico"><use href="#i-table"/></svg><span>Mesa</span></button>
@@ -304,7 +304,7 @@
 <script src="js/data-ciudades.js"></script>
 <script src="js/data-asteroides.js?v=2"></script>
 <script src="js/astro-engine.js?v=2"></script>
-<script src="js/astro-runtime.js?v=3"></script>
+<script src="js/astro-runtime.js?v=4"></script>
 <script src="js/astro-boards.js?v=3"></script>
 </body>
 </html>

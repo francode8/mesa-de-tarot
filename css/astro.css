@@ -9,6 +9,13 @@
 .worlds button[aria-current=page]{background:var(--ink);color:var(--bg)}
 @media(hover:hover){.worlds button:not([aria-current]):hover{background:var(--soft)}}
 
+/* ---------- La marca dice en qué mundo estás ---------- */
+/* Los dos nombres ocupan la misma celda: la marca no cambia de ancho y el interruptor no se mueve. */
+.brand-name{display:grid;justify-items:start}
+.brand-name>span{grid-area:1/1;transition:opacity .3s,visibility .3s}
+body[data-view=astro] .brand-name>span:first-child,
+body:not([data-view=astro]) .brand-name>span:last-child{opacity:0;visibility:hidden}
+
 @media(min-width:761px){
 .app{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"brand worlds nav sync" "main main main main"}
 .topbg{grid-area:1/1/2/5}

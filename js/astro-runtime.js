@@ -318,6 +318,9 @@ function markTabs(id) {
 function markWorld(astro) {
   document.querySelectorAll('nav.worlds [data-view]').forEach((button) => mark(button, !astro));
   document.querySelectorAll('nav.worlds [data-astro-open]').forEach((button) => mark(button, astro));
+  // La marca dice en qué mundo estás (el nombre cambia en astro.css) y lleva a su inicio.
+  const brand = document.querySelector('.brand');
+  if (brand) brand.setAttribute('aria-label', astro ? 'Astrología, ir a Hoy' : 'Mesa de Tarot, ir a la mesa');
 }
 
 function fit() {
@@ -389,6 +392,13 @@ function init() {
   document.querySelectorAll('nav.worlds [data-view]').forEach((button) => {
     button.onclick = () => window.showView(lastTarot);
   });
+  // La marca lleva al inicio del mundo en el que estás: la mesa del tarot o Hoy.
+  const brand = document.querySelector('.brand');
+  if (brand) brand.onclick = () => {
+    if (document.body.dataset.view !== 'astro') { window.showView('mesa'); return; }
+    if (location.hash === '#astrologia-hoy') open('hoy'); else location.hash = '#astrologia-hoy';
+    document.getElementById('main').scrollTop = 0;
+  };
   // Al volver al tarot desde sus propias pestañas, la astrología se pausa.
   new MutationObserver(() => {
     const view = document.body.dataset.view;
