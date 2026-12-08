@@ -11,7 +11,7 @@ Una mesa para leer y aprender el tarot Rider-Waite-Smith: baraja, saca cartas de
 - **Aprender:** carta del día, tarjetas de estudio que repiten más las que te cuestan y un quiz.
 - **Guías:** cómo está hecho el mazo, los palos y sus elementos, los números, la corte, las invertidas y cómo leer cada tirada.
 - **Historial:** tus tiradas guardadas, con la pregunta y tus notas.
-- **Astrología:** el cielo de hoy, la carta natal con tránsitos y revolución solar, vínculos (sinastría y carta compuesta), una biblioteca de signos, planetas, casas y aspectos, y ejercicios para aprender. En la carta eliges qué puntos ver: además de los planetas, los nodos, Lilith, las partes de la Fortuna y del Infortunio, el Vértex, siete asteroides (Ceres, Palas, Juno, Vesta, Psique, Eros e Ícaro), Quirón, Pholus, Nessus, Chariklo y Eris. Se abre con el botón Astrología, junto al nombre.
+- **Astrología:** el cielo de hoy, la carta natal con tránsitos y revolución solar, vínculos (sinastría y carta compuesta), una biblioteca de signos, planetas, casas y aspectos, y ejercicios para aprender. En la carta natal y en vínculos eliges qué puntos ver (la selección es la misma en las dos): además de los planetas, los nodos, Lilith, las partes de la Fortuna y del Infortunio, el Vértex, siete asteroides (Ceres, Palas, Juno, Vesta, Psique, Eros e Ícaro), Quirón, Pholus, Nessus, Chariklo y Eris. Se abre con el botón Astrología, junto al nombre.
 
 El progreso, el historial y la carta del día se guardan en el navegador. No hay servidor ni cuentas.
 

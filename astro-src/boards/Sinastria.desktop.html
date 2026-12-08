@@ -45,6 +45,12 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 .rlist li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;padding:9px 0;border-top:1px solid rgba(42,21,32,.25);font-size:15px;line-height:1.4}
 .ask{margin:16px 0 8px;padding:12px 14px;border:1.5px solid #2A1520;font-size:16px;font-weight:500;line-height:1.4}
 .ask b{display:block;margin-bottom:4px;font:400 10px/1.4 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.abbr{font-family:'Inter Tight',system-ui,sans-serif;font-weight:700;line-height:1;letter-spacing:-.02em;font-style:normal}
+.rh-dot.abbr{font-size:8.5px}
+.v-check:hover>span:first-child{background-color:rgba(42,21,32,.16)}
+.v-check[aria-checked="true"]:hover>span:first-child{background-color:#2A1520;filter:brightness(1.4)}
+.v-link{min-height:32px;padding:0 2px;border:0;background:transparent;color:#2A1520;font:11px/1.25 'Space Mono',monospace;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.v-link:hover{text-decoration-thickness:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .city{position:relative}
 .city-input{padding-right:28px;text-overflow:ellipsis}
@@ -124,8 +130,8 @@ Cambiar quién va dentro
 <span aria-hidden="true" style="position:absolute;left:{{ axis.x }}%;top:{{ axis.y }}%;transform:translate(-50%,-50%);pointer-events:none;color:#F8E6EE;font:11px/1 'Space Mono',monospace;letter-spacing:.08em">{{ axis.label }}</span>
 </sc-for>
 <sc-for list="{{ markers }}" as="m" hint-placeholder-count="20">
-<button type="button" class="mk dark-focus" key="{{ m.key }}" onClick="{{ m.pick }}" aria-label="{{ m.label }}" aria-pressed="{{ m.pressed }}" style="position:absolute;left:{{ m.x }}%;top:{{ m.y }}%;z-index:{{ m.z }};display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:{{ m.opacity }}">
-<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:{{ m.bg }};color:{{ m.ink }};box-shadow:{{ m.ring }};transition:box-shadow .2s"><span class="glyph" style="font-size:22px">{{ m.glyph }}</span></span>
+<button type="button" class="mk dark-focus" key="{{ m.key }}" onClick="{{ m.pick }}" aria-label="{{ m.label }}" aria-pressed="{{ m.pressed }}" style="position:absolute;left:{{ m.x }}%;top:{{ m.y }}%;z-index:{{ m.z }};display:grid;place-items:center;width:{{ m.hit }}px;height:{{ m.hit }}px;margin:{{ m.half }}px 0 0 {{ m.half }}px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:{{ m.opacity }}">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:{{ m.size }}px;height:{{ m.size }}px;border-radius:50%;background:{{ m.bg }};color:{{ m.ink }};box-shadow:{{ m.ring }};transition:box-shadow .2s"><span class="{{ m.markClass }}" style="font-size:{{ m.font }}px">{{ m.glyph }}</span></span>
 </button>
 </sc-for>
 </section>
@@ -194,6 +200,44 @@ No sé la hora
 </div>
 </details>
 </sc-for>
+<details style="border-bottom:1.5px solid #2A1520">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 2px;cursor:pointer">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" style="flex:none"><circle cx="6" cy="6" r="5.25" stroke="#2A1520" stroke-width="1.5"></circle><circle cx="6" cy="6" r="1.7" fill="#2A1520"></circle></svg>
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600">Puntos de la carta</span>
+<span style="flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em">{{ pointsPanel.count }}</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</summary>
+<div style="padding:0 2px 16px">
+<sc-for list="{{ pointsPanel.groups }}" as="g" hint-placeholder-count="4">
+<div role="group" aria-label="{{ g.name }}" key="{{ g.key }}" style="padding:4px 0 8px;border-top:1px solid rgba(42,21,32,.3)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<h3 class="lbl" style="margin:0">{{ g.name }}</h3>
+<button type="button" class="v-link" onClick="{{ g.toggle }}" aria-label="{{ g.toggleAria }}">{{ g.toggleLabel }}</button>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px">
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="6">
+<button type="button" role="checkbox" class="v-check" key="{{ it.key }}" onClick="{{ it.pick }}" aria-checked="{{ it.checked }}" style="display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;padding:0;border:0;background:transparent;color:#2A1520;font:500 15px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer;opacity:{{ it.dim }}">
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:18px;height:18px;box-sizing:border-box;border:1.5px solid #2A1520;background:{{ it.box }};color:#F3C4B4"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ it.check }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg></span>
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#2A1520;color:#F8E6EE"><span class="{{ it.markClass }}" style="font-size:{{ it.markSize }}">{{ it.mark }}</span></span>
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.name }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display:grid;gap:8px;padding-top:12px;border-top:1.5px solid #2A1520">
+<sc-for list="{{ pointsPanel.options }}" as="o" hint-placeholder-count="3">
+<div role="group" aria-label="{{ o.label }}" key="{{ o.key }}" style="display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);align-items:center">
+<span style="font-size:15px;font-weight:600">{{ o.label }}</span>
+<sc-for list="{{ o.choices }}" as="c" hint-placeholder-count="2">
+<button type="button" class="chip" key="{{ c.key }}" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="min-height:36px;padding:0 4px;border:1.5px solid #2A1520;border-left-width:{{ c.edge }};background:{{ c.bg }};color:{{ c.fg }};font:10px/1.2 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+</sc-for>
+<p style="margin:4px 0 0;font-size:14px;line-height:1.35">{{ pointsPanel.note }}</p>
+</div>
+</div>
+</details>
 </section>
 <div role="group" aria-label="{{ scoresLabel }}" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 3px 3px 0">
 <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
@@ -232,7 +276,7 @@ No sé la hora
 <button type="button" class="row-btn" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ r.regionId }}" aria-label="{{ r.label }}" style="display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box;padding:8px 10px;border:0;background:{{ r.bg }};color:{{ r.ink }};text-align:left;cursor:pointer;font:inherit">
 <span aria-hidden="true" style="display:grid;place-items:center">
 <sc-if value="{{ r.showIcon }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></sc-if>
-<sc-if value="{{ r.showGlyph }}" hint-placeholder-val="{{ false }}"><span class="glyph" style="font-size:18px">{{ r.mark }}</span></sc-if>
+<sc-if value="{{ r.showGlyph }}" hint-placeholder-val="{{ false }}"><span class="{{ r.markClass }}" style="font-size:{{ r.markSize }}">{{ r.mark }}</span></sc-if>
 </span>
 <span style="min-width:0">
 <span style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;font:600 16px/1.25 'Inter Tight',system-ui,sans-serif"><span>{{ r.leading }}</span><span style="white-space:nowrap"><span class="glyph" aria-hidden="true" style="font-size:14px;margin-right:7px">{{ r.middle }}</span>{{ r.trailing }}</span></span>
@@ -250,7 +294,7 @@ No sé la hora
 </sc-if>
 <sc-for list="{{ r.reading.blocks }}" as="b" hint-placeholder-count="2">
 <div class="rblock">
-<h3 class="rh"><sc-if value="{{ b.glyph }}" hint-placeholder-val="{{ true }}"><span class="rh-dot glyph" aria-hidden="true" style="background:{{ b.color }}">{{ b.glyph }}</span></sc-if><span>{{ b.title }}</span></h3>
+<h3 class="rh"><sc-if value="{{ b.glyph }}" hint-placeholder-val="{{ true }}"><span class="rh-dot {{ b.markClass }}" aria-hidden="true" style="background:{{ b.color }}">{{ b.glyph }}</span></sc-if><span>{{ b.title }}</span></h3>
 <p class="rp">{{ b.text }}</p>
 <sc-if value="{{ b.houseTitle }}" hint-placeholder-val="{{ true }}">
 <p class="rp"><b style="font-weight:600">{{ b.houseTitle }}</b> {{ b.houseText }}</p>

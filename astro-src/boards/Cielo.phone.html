@@ -99,8 +99,8 @@ a{color:#4B2D42}
 </div>
 <sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
-<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:59px;top:284px;width:52px;height:52px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
-<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:24px">{{ planet.glyph }}</span></span>
+<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:61px;top:286px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:20px">{{ planet.glyph }}</span></span>
 </button>
 </div>
 </sc-for>

@@ -162,6 +162,12 @@ function morphElement(f, t) {
   if (f.tagName === 'SELECT') syncSelect(f);
 }
 
+// Campos que se escriben (texto, fecha, hora…): su onChange sigue al evento input, como en React.
+function isTyped(el) {
+  if (el.tagName === 'TEXTAREA') return true;
+  return el.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit|reset|image)$/i.test(el.type);
+}
+
 function syncSelect(select) {
   const value = select.getAttribute('value');
   if (value != null && select.value !== value) select.value = value;
@@ -191,6 +197,7 @@ class Board {
     this.queue = [];
     this.pending = false;
     this.mounted = false;
+    this.typed = new WeakMap();
     this.logic = new def.Logic({});
     this.logic.__host = this;
     // Como en el lienzo, onFocus y onBlur también llegan desde los hijos (focusin y focusout sí suben).
@@ -205,6 +212,25 @@ class Board {
     // Un clic o una pulsación sobre el texto de un botón cuentan para el botón.
     if (type === 'click' || type === 'mousedown') el = el.closest ? el.closest('[data-on-' + type + ']') : null;
     if (!el || !el.getAttribute || !this.root.contains(el)) return;
+    // Como en el lienzo, onChange de un campo de texto, fecha u hora llega con cada cambio y no
+    // solo al pulsar Intro o salir del campo: la carta se redibuja mientras escribes. El «change»
+    // del navegador que cierra la edición no repite el aviso si el valor ya se había mandado.
+    if ((type === 'input' || type === 'change') && isTyped(el)) {
+      if (type === 'input') {
+        this.call('input', el, event);
+        this.typed.set(el, el.value);
+        this.call('change', el, event);
+      } else {
+        const sent = this.typed.get(el);
+        this.typed.delete(el);
+        if (sent !== el.value) this.call('change', el, event);
+      }
+      return;
+    }
+    this.call(type, el, event);
+  }
+
+  call(type, el, event) {
     const id = el.getAttribute('data-on-' + type);
     if (id == null) return;
     const fn = this.handlers[Number(id)];

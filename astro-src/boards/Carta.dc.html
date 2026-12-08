@@ -1726,7 +1726,7 @@ function makeAstro() {
   setPoints(patch) {
     const store = this.store();
     if (store) {
-      const next = { ...this.state, ...patch };
+      const next = { ...this.state, ...this.savedPoints(), ...patch };
       store.set('puntos', { points: next.points, node: next.nodeType, lilith: next.lilithType, parts: next.partsMode });
     }
     this.setState(patch);
@@ -1914,10 +1914,11 @@ function makeAstro() {
   // Los planetas son discos de color, como en Vínculos: los natales en rosa claro y los tránsitos en amarillo.
   // Una línea fina une cada disco con su grado exacto, marcado con un punto en el círculo de los aspectos.
   wheelTrack(track, asc, radius, transit, selected, hub) {
-    // Los planetas van en discos grandes; los nodos, Lilith, las partes y los asteroides, en discos chicos.
-    const discOf = body => (body.group === 'planetas' ? 17.5 : 13.5);
+    // Discos chicos, para que casi ninguno tenga que correrse de su grado: los planetas, un poco más
+    // grandes que los nodos, Lilith, las partes y los asteroides. En el móvil la rueda se ve a 2/3.
     const phone = this.props && this.props.layout === 'phone';
-    const fanned = this.fan(track, body => 2 * Math.asin((discOf(body) + 3) / radius) * 180 / Math.PI);
+    const discOf = body => (body.group === 'planetas' ? (phone ? 14 : 12) : (phone ? 11 : 9));
+    const fanned = this.fan(track, body => 2 * Math.asin((discOf(body) + 2) / radius) * 180 / Math.PI);
     const color = transit ? '#F2DC8F' : '#F8E6EE';
     let leaders = '';
     let dots = '';
@@ -1927,13 +1928,18 @@ function makeAstro() {
       const exact = body.lon - asc;
       const placed = this.continuous(this._armAngles.get(body.key), angle);
       this._armAngles.set(body.key, placed);
-      // Los tránsitos van por fuera: su línea sale del borde del zodíaco. La de los natales baja hasta el centro.
-      leaders += transit
-        ? this.radial(exact, 231.5, 238) + this.segment(this.point(exact, 231.5), this.point(angle, radius + disc + 1))
-        : this.segment(this.point(angle, radius - disc - 1), this.point(exact, hub));
+      // La línea fina solo aparece si el disco tuvo que correrse de su grado. Los tránsitos marcan además
+      // su grado en el borde del zodíaco; los natales, con el punto del círculo de los aspectos.
+      const moved = Math.abs(this.astro().delta(fanned.get(body.key), body.lon)) > .5;
+      if (transit) leaders += this.radial(exact, 231.5, 238);
+      if (moved) {
+        leaders += transit
+          ? this.segment(this.point(exact, 231.5), this.point(angle, radius + disc + 1))
+          : this.segment(this.point(angle, radius - disc - 1), this.point(exact, hub));
+      }
       dots += this.dotPath(this.point(exact, hub), 3.1);
       const on = selected === body.key;
-      const big = disc > 15;
+      const big = body.group === 'planetas';
       return {
         radius,
         arm: -placed,
@@ -1942,8 +1948,8 @@ function makeAstro() {
         glyph: body.glyph || body.short,
         markClass: body.glyph ? 'glyph' : 'abbr',
         size: 2 * disc,
-        hit: 2 * disc + (phone ? 11 : 5),
-        font: body.glyph ? (big ? (phone ? 21.5 : 21) : 16) : (phone ? 12.5 : 11),
+        hit: 2 * disc + (phone ? 14 : 6),
+        font: body.glyph ? (big ? (phone ? 18.5 : 15.5) : (phone ? 15 : 12)) : (phone ? 12.5 : 8.5),
         bg: color,
         aria: body.aria,
         pressed: String(on),
@@ -2440,7 +2446,8 @@ function makeAstro() {
   }
 
   renderVals() {
-    const st = this.state;
+    // Los puntos elegidos se leen de lo guardado en cada vuelta: Vínculos los puede haber cambiado.
+    const st = { ...this.state, ...this.savedPoints() };
     const fallbackCity = this._cityOptions.find(option => option.id === 'rosario-ar') || this._cityOptions[0];
     const city = this._cityOptions.find(option => option.id === st.cityId) || fallbackCity;
     const returnCity = this._cityOptions.find(option => option.id === (st.returnCityId || st.cityId)) || city;

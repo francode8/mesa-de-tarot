@@ -78,8 +78,8 @@ a{color:#4B2D42}a:hover{color:#7E3D4B}
 </div>
 <sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
 <div style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
-<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:63px;top:288px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
-<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:23px">{{ planet.glyph }}</span></span>
+<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:69px;top:294px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:16px">{{ planet.glyph }}</span></span>
 </button>
 </div>
 </sc-for>
@@ -1330,7 +1330,7 @@ function makeAstro() {
 
     const ordered = sorted.slice(start).concat(sorted.slice(0, start));
     // Un disco y un poco de aire entre cada planeta.
-    const spacing = 2 * Math.asin(23.5 / 225) * 180 / Math.PI;
+    const spacing = 2 * Math.asin((this.discRadius() + 2.5) / 225) * 180 / Math.PI;
     const blocks = [];
     // Unwrap at the largest gap, then pool neighbors until their angles have enough room.
     for (let i = 0; i < ordered.length; i += 1) {
@@ -1355,8 +1355,14 @@ function makeAstro() {
     return angles;
   }
 
-  // Los planetas son discos de color, como en Vínculos. Una línea fina une cada disco con su grado exacto,
-  // marcado con un punto en el círculo de los aspectos.
+  // Radio de los discos de la rueda (en la medida de la rueda, 620): chicos, para que casi ninguno tenga que
+  // correrse de su grado. En el móvil la rueda se ve más chica, así que sus discos son un poco más grandes.
+  discRadius() {
+    return this.props && this.props.layout === 'phone' ? 16 : 13;
+  }
+
+  // Los planetas son discos de color, como en Vínculos. Su grado exacto se marca con un punto en el círculo
+  // de los aspectos; si el disco tuvo que correrse para no pisar a otro, una línea fina los une.
   wheelPositions(positions, active) {
     const astro = this.astro();
     const angles = this.fanAngles(positions);
@@ -1370,7 +1376,9 @@ function makeAstro() {
       const angle = last === undefined ? astro.norm(fanned) : last + astro.delta(fanned, last);
       this._angles[id] = angle;
       const picked = active === id;
-      leaders += 'M' + this.svgPoint(this.point(fanned, 203.5)) + 'L' + this.svgPoint(this.point(lon, 169));
+      if (Math.abs(astro.delta(fanned, lon)) > .5) {
+        leaders += 'M' + this.svgPoint(this.point(fanned, 225 - this.discRadius() - 1.5)) + 'L' + this.svgPoint(this.point(lon, 169));
+      }
       dots += this.dotPath(this.point(lon, 169), 3.6);
       return {
         glyph,
