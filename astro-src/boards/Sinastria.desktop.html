@@ -73,7 +73,7 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 <div class="grain"></div>
 <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 28px;border-bottom:1.5px solid #2A1520">
 <div style="min-width:0">
-<h1 style="margin:0;font-size:52px;line-height:1;font-weight:400;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ title }}</h1>
+<h1 style="margin:0;padding:0 .08em .1em 0;font-size:52px;line-height:1.1;font-weight:400;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ title }}</h1>
 <p style="margin:8px 0 0;font:11px/1.25 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase">{{ subtitle }}</p>
 </div>
 <div style="display:flex;flex:none;gap:6px">
@@ -242,14 +242,14 @@ No sé la hora
 </section>
 <section aria-labelledby="vin-d-afinidad" style="margin-bottom:22px">
 <h2 id="vin-d-afinidad" style="margin:0;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ affinity.title }}</h2>
-<p style="margin:6px 0 12px;font-size:20px;line-height:1.25;font-weight:500;letter-spacing:-.01em">{{ affinity.lead }}</p>
+<p style="margin:6px 0 10px;font-size:17px;line-height:1.3;font-weight:500">{{ affinity.lead }}</p>
 <div style="border-top:1.5px solid #2A1520">
 <sc-for list="{{ affinity.rows }}" as="r" hint-placeholder-count="8">
 <div key="{{ r.key }}" style="border-bottom:1px solid rgba(42,21,32,.42)">
-<button type="button" class="row-btn" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ r.regionId }}" aria-label="{{ r.aria }}" style="display:grid;grid-template-columns:124px minmax(0,1fr) 60px 16px;align-items:center;gap:12px;width:100%;min-height:48px;box-sizing:border-box;padding:6px 10px;border:0;background:{{ r.bg }};color:{{ r.ink }};text-align:left;cursor:pointer;font:inherit">
-<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.2 'Inter Tight',system-ui,sans-serif">{{ r.label }}</span>
-<span aria-hidden="true" style="position:relative;display:block;height:10px;box-sizing:border-box;border:1.5px solid currentColor"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{ r.width }};background:currentColor"></span></span>
-<span style="text-align:right;white-space:nowrap;font:900 28px/.9 'Big Shoulders Display',sans-serif">{{ r.pctText }}</span>
+<button type="button" class="row-btn" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ r.regionId }}" aria-label="{{ r.aria }}" style="display:grid;grid-template-columns:118px minmax(0,1fr) 44px 14px;align-items:center;gap:12px;width:100%;min-height:38px;box-sizing:border-box;padding:4px 8px;border:0;background:{{ r.bg }};color:{{ r.ink }};text-align:left;cursor:pointer;font:inherit">
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px/1.2 'Inter Tight',system-ui,sans-serif">{{ r.label }}</span>
+<span aria-hidden="true" style="position:relative;display:block;height:6px;box-sizing:border-box;border:1px solid currentColor"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{ r.width }};background:currentColor"></span></span>
+<span style="text-align:right;white-space:nowrap;font:600 15px/1 'Inter Tight',system-ui,sans-serif;font-variant-numeric:tabular-nums">{{ r.pctText }}</span>
 <svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
 </button>
 <sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ false }}">
