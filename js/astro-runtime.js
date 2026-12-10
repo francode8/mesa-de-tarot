@@ -279,6 +279,11 @@ class Board {
     } else {
       morphChildren(this.frame, next);
     }
+    // Un <textarea> nuevo no toma su valor del atributo: se lo damos aquí (sin tocar el que se está escribiendo).
+    this.frame.querySelectorAll('textarea[value]').forEach((field) => {
+      const value = field.getAttribute('value');
+      if (field.value !== value && document.activeElement !== field && (!field.getRootNode || field.getRootNode().activeElement !== field)) field.value = value;
+    });
   }
 
   mount(stage, layout) {

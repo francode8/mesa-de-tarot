@@ -496,6 +496,60 @@ No sé la hora
 </sc-if>
 </section>
 </sc-if>
+<section aria-labelledby="vin-tuyo" style="margin-top:28px;border-top:1.5px solid #2A1520">
+<h2 id="vin-tuyo" style="margin:12px 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">Lo tuyo</h2>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Tus personas</span><span style="font:11px 'Space Mono',monospace">{{ mine.count }}</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{ mine.saveButtons }}" as="s" hint-placeholder-count="2">
+<button type="button" class="chip" key="{{ s.key }}" onClick="{{ s.save }}" aria-pressed="{{ s.pressed }}" style="min-height:44px;padding:6px 8px;border:1.5px solid #2A1520;background:transparent;color:#2A1520;font:600 14px/1.2 'Inter Tight',system-ui,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis">{{ s.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ mine.noPeople }}" hint-placeholder-val="{{ false }}"><p class="rp" style="margin-top:12px">Guarda a las personas con las que te comparas para volver a ellas cuando quieras y ver con quién tienes más afinidad en cada área.</p></sc-if>
+<sc-if value="{{ mine.hasPeople }}" hint-placeholder-val="{{ true }}">
+<ul class="rlist" style="margin-top:12px">
+<sc-for list="{{ mine.people }}" as="p" hint-placeholder-count="3">
+<li key="{{ p.key }}" style="display:block">
+<span style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600">{{ p.name }}</b><span style="font:11px/1.6 'Space Mono',monospace">{{ p.date }}</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+<sc-if value="{{ p.other }}" hint-placeholder-val="{{ true }}"><button type="button" class="chip" onClick="{{ p.load }}" aria-label="{{ p.withAria }}" style="min-height:34px;padding:0 10px;border:1px solid #2A1520;background:transparent;color:#2A1520;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">{{ p.withLabel }}</button>
+<button type="button" class="chip" onClick="{{ p.asFirst }}" aria-label="{{ p.firstAria }}" style="min-height:34px;padding:0 10px;border:1px solid #2A1520;background:transparent;color:#2A1520;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Poner primero</button>
+</sc-if>
+<button type="button" class="chip" onClick="{{ p.remove }}" aria-label="{{ p.removeAria }}" style="min-height:34px;padding:0 10px;border:1px solid rgba(42,21,32,.5);background:transparent;color:#2A1520;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Quitar</button>
+</span>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ mine.hasRanked }}" hint-placeholder-val="{{ true }}">
+<div class="rblock">
+<h3 class="rh">{{ mine.rankTitle }}</h3>
+<div role="group" aria-label="Área para comparar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+<sc-for list="{{ mine.areaChips }}" as="c" hint-placeholder-count="8">
+<button type="button" class="chip" key="{{ c.key }}" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="min-height:32px;padding:0 10px;border:1px solid #2A1520;background:{{ c.bg }};color:{{ c.ink }};font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+<sc-for list="{{ mine.ranked }}" as="r" hint-placeholder-count="3">
+<button type="button" class="row-btn" key="{{ r.key }}" onClick="{{ r.load }}" aria-label="{{ r.aria }}" aria-expanded="false" style="display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;align-items:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;padding:4px 4px;border:0;border-top:1px solid rgba(42,21,32,.25);background:transparent;color:#2A1520;text-align:left;cursor:pointer;font:inherit">
+<span style="min-width:0"><b style="display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</b><span style="font-size:13px">{{ r.top }}</span></span>
+<span aria-hidden="true" style="position:relative;display:block;height:6px;box-sizing:border-box;border:1px solid currentColor"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{ r.width }};background:currentColor"></span></span>
+<span style="text-align:right;font:600 15px/1 'Inter Tight',system-ui,sans-serif;font-variant-numeric:tabular-nums">{{ r.pctText }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</details>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Tus notas</span><sc-if value="{{ mine.hasNote }}" hint-placeholder-val="{{ true }}"><span aria-label="Hay notas" style="width:8px;height:8px;border-radius:50%;background:#2A1520"></span></sc-if><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<label class="lbl" for="vin-notas" style="margin-bottom:6px">{{ mine.noteLabel }}</label>
+<textarea id="vin-notas" value="{{ mine.note }}" onChange="{{ mine.setNote }}" rows="5" placeholder="Lo que quieras recordar de este vínculo: fechas, conversaciones, lo que notaste en una lectura…" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px/1.45 'Inter Tight',system-ui,sans-serif;resize:vertical"></textarea>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.35">Se guardan solo en este navegador.</p>
+</div>
+</details>
+</section>
 </main>
 </div>
 </x-dc>
@@ -3215,6 +3269,130 @@ function makeAstro() {
     return this._compExtras;
   }
 
+  /* ---------- Tus personas y tus notas (se guardan solo en este navegador) ---------- */
+  store() {
+    return typeof window !== 'undefined' && window.AstroStore ? window.AstroStore : null;
+  }
+
+  savedPeople() {
+    const store = this.store();
+    const list = (store && store.get('vinculos.personas')) || this.state.personas || [];
+    return Array.isArray(list) ? list.filter(p => p && typeof p.name === 'string' && typeof p.dateStr === 'string') : [];
+  }
+
+  writePeople(list) {
+    const store = this.store();
+    if (store) store.set('vinculos.personas', list);
+    this.setState({ personas: list });
+  }
+
+  personId(person) {
+    return (person.name.trim().toLowerCase() || 'sin-nombre') + '|' + person.dateStr;
+  }
+
+  savePerson(slot) {
+    const person = this.person(slot);
+    const entry = { id: this.personId(person), name: person.name.trim() || (slot === 'a' ? 'Persona 1' : 'Persona 2'), dateStr: person.dateStr, timeStr: person.timeStr, cityId: person.cityId, noTime: person.noTime };
+    const list = this.savedPeople().filter(p => p.id !== entry.id);
+    this.writePeople([entry].concat(list).slice(0, 40));
+  }
+
+  removePerson(id) {
+    this.writePeople(this.savedPeople().filter(p => p.id !== id));
+  }
+
+  loadPerson(id, slot) {
+    const saved = this.savedPeople().find(p => p.id === id);
+    if (!saved) return;
+    const next = { name: saved.name, dateStr: saved.dateStr, timeStr: saved.timeStr, cityId: saved.cityId, noTime: Boolean(saved.noTime) };
+    const store = this.store();
+    if (store) store.set('vinculos.' + slot, next);
+    this.setState({ [slot]: next, focus: null, open: null, filter: null, more: false });
+  }
+
+  // Afinidad de la persona 1 con cada persona guardada, en el área elegida.
+  comparison(data, prefs, areaId) {
+    const self = this.personId(this.person('a'));
+    const key = [this._dataKey, areaId, JSON.stringify(this.savedPeople())].join('#');
+    if (this._comparisonKey === key) return this._comparison;
+    const rows = [];
+    for (const saved of this.savedPeople()) {
+      if (saved.id === self) continue;
+      const date = this.dateParts(saved.dateStr);
+      const time = saved.noTime ? { hh: 12, mi: 0 } : this.timeParts(saved.timeStr);
+      const city = this._cities.get(saved.cityId);
+      if (!date || !time || !city) continue;
+      let chart;
+      try { chart = this.calculateChart(date, time, city, this.chartOptions({ ...prefs, points: [] }, saved.noTime)); } catch { continue; }
+      const areas = this.synastryAreas(data.chartA, chart, data.personA.noTime, saved.noTime);
+      const area = areas.find(item => item.id === areaId);
+      const top = areas.slice().sort((x, y) => y.pct - x.pct)[0];
+      rows.push({ id: saved.id, name: saved.name, pct: area.pct, top: this._areas[top.id].label });
+    }
+    rows.sort((x, y) => y.pct - x.pct);
+    this._comparison = rows;
+    this._comparisonKey = key;
+    return rows;
+  }
+
+  pairNoteKey() {
+    return [this.personId(this.person('a')), this.personId(this.person('b'))].sort().join('&');
+  }
+
+  notes() {
+    const store = this.store();
+    const all = (store && store.get('vinculos.notas')) || this.state.notas || {};
+    return all && typeof all === 'object' ? all : {};
+  }
+
+  writeNote(text) {
+    const all = { ...this.notes() };
+    const key = this.pairNoteKey();
+    if (text.trim()) all[key] = text.slice(0, 4000); else delete all[key];
+    const store = this.store();
+    if (store) store.set('vinculos.notas', all);
+    this.setState({ notas: all });
+  }
+
+  peopleBlock(data, prefs) {
+    const names = { a: data.personA.name, b: data.personB.name };
+    const saved = this.savedPeople();
+    const ids = { a: this.personId(this.person('a')), b: this.personId(this.person('b')) };
+    const savedIds = new Set(saved.map(p => p.id));
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const shortDate = value => { const d = this.dateParts(value); return d ? d.d + ' ' + months[d.m - 1] + ' ' + d.y : value; };
+    const saveButtons = ['a', 'b'].map(slot => ({
+      key: slot, label: savedIds.has(ids[slot]) ? names[slot] + ' ya está en tu lista' : 'Guardar a ' + names[slot],
+      pressed: String(savedIds.has(ids[slot])), save: () => this.savePerson(slot)
+    }));
+    const people = saved.map(p => ({
+      key: p.id, name: p.name, date: shortDate(p.dateStr) + (p.noTime ? ', sin hora' : ''),
+      current: p.id === ids.a || p.id === ids.b, other: p.id !== ids.a,
+      withLabel: 'Ver con ' + names.a, withAria: 'Ver la sinastría de ' + names.a + ' con ' + p.name,
+      load: () => this.loadPerson(p.id, 'b'), asFirst: () => this.loadPerson(p.id, 'a'),
+      firstAria: 'Poner a ' + p.name + ' como primera persona',
+      remove: () => this.removePerson(p.id), removeAria: 'Quitar a ' + p.name + ' de tus personas'
+    }));
+    const areaId = this._areas[this.state.compareArea] ? this.state.compareArea : 'amor';
+    const ranked = this.comparison(data, prefs, areaId).map(row => ({
+      key: row.id, name: row.name, pctText: row.pct + ' %', width: row.pct + '%', top: 'Lo más alto: ' + row.top.toLowerCase(),
+      load: () => this.loadPerson(row.id, 'b'), aria: 'Ver la sinastría de ' + names.a + ' con ' + row.name + ', ' + row.pct + ' por ciento'
+    }));
+    const areaChips = this._areaOrder.map(id => ({
+      key: id, label: this._areas[id].label, pressed: String(id === areaId),
+      bg: id === areaId ? '#2A1520' : 'transparent', ink: id === areaId ? '#F3C4B4' : '#2A1520',
+      pick: () => this.setState({ compareArea: id })
+    }));
+    const note = this.notes()[this.pairNoteKey()] || '';
+    return {
+      count: String(saved.length), saveButtons, people, hasPeople: people.length > 0, noPeople: people.length === 0,
+      ranked, hasRanked: ranked.length > 0, areaChips,
+      rankTitle: 'Con quién tiene ' + names.a + ' más ' + this._areas[areaId].label.toLowerCase(),
+      note, noteLabel: 'Notas sobre ' + names.a + ' y ' + names.b, hasNote: note ? '1' : '',
+      setNote: event => this.writeNote(String(event.target.value ?? ''))
+    };
+  }
+
   /* ---------- Puntos de la carta ---------- */
   // El mismo panel de Carta: qué puntos se ven y cómo se calculan los nodos, Lilith y las partes.
   pointsPanel(prefs, data) {
@@ -3683,6 +3861,7 @@ function makeAstro() {
       affinity,
       extras: synastry ? this.extras(data) : null, showExtras: synastry,
       compExtras: synastry ? null : this.cachedCompositeExtras(data), showCompExtras: !synastry,
+      mine: this.peopleBlock(data, prefs),
       showMore: Boolean(moreLabel), moreLabel,
       pointsPanel: this.pointsPanel(prefs, data),
       toggleMore: () => this.setState(s => ({ more: !s.more, open: s.more ? null : s.open })),

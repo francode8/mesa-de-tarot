@@ -505,6 +505,60 @@ No sé la hora
 </sc-if>
 </section>
 </sc-if>
+<section aria-labelledby="vin-d-tuyo" style="margin-top:28px;border-top:1.5px solid #2A1520">
+<h2 id="vin-d-tuyo" style="margin:12px 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">Lo tuyo</h2>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Tus personas</span><span style="font:11px 'Space Mono',monospace">{{ mine.count }}</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{ mine.saveButtons }}" as="s" hint-placeholder-count="2">
+<button type="button" class="chip" key="{{ s.key }}" onClick="{{ s.save }}" aria-pressed="{{ s.pressed }}" style="min-height:44px;padding:6px 8px;border:1.5px solid #2A1520;background:transparent;color:#2A1520;font:600 14px/1.2 'Inter Tight',system-ui,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis">{{ s.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ mine.noPeople }}" hint-placeholder-val="{{ false }}"><p class="rp" style="margin-top:12px">Guarda a las personas con las que te comparas para volver a ellas cuando quieras y ver con quién tienes más afinidad en cada área.</p></sc-if>
+<sc-if value="{{ mine.hasPeople }}" hint-placeholder-val="{{ true }}">
+<ul class="rlist" style="margin-top:12px">
+<sc-for list="{{ mine.people }}" as="p" hint-placeholder-count="3">
+<li key="{{ p.key }}" style="display:block">
+<span style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600">{{ p.name }}</b><span style="font:11px/1.6 'Space Mono',monospace">{{ p.date }}</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+<sc-if value="{{ p.other }}" hint-placeholder-val="{{ true }}"><button type="button" class="chip" onClick="{{ p.load }}" aria-label="{{ p.withAria }}" style="min-height:34px;padding:0 10px;border:1px solid #2A1520;background:transparent;color:#2A1520;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">{{ p.withLabel }}</button>
+<button type="button" class="chip" onClick="{{ p.asFirst }}" aria-label="{{ p.firstAria }}" style="min-height:34px;padding:0 10px;border:1px solid #2A1520;background:transparent;color:#2A1520;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Poner primero</button>
+</sc-if>
+<button type="button" class="chip" onClick="{{ p.remove }}" aria-label="{{ p.removeAria }}" style="min-height:34px;padding:0 10px;border:1px solid rgba(42,21,32,.5);background:transparent;color:#2A1520;font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">Quitar</button>
+</span>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ mine.hasRanked }}" hint-placeholder-val="{{ true }}">
+<div class="rblock">
+<h3 class="rh">{{ mine.rankTitle }}</h3>
+<div role="group" aria-label="Área para comparar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+<sc-for list="{{ mine.areaChips }}" as="c" hint-placeholder-count="8">
+<button type="button" class="chip" key="{{ c.key }}" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="min-height:32px;padding:0 10px;border:1px solid #2A1520;background:{{ c.bg }};color:{{ c.ink }};font:500 13px 'Inter Tight',system-ui,sans-serif;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+<sc-for list="{{ mine.ranked }}" as="r" hint-placeholder-count="3">
+<button type="button" class="row-btn" key="{{ r.key }}" onClick="{{ r.load }}" aria-label="{{ r.aria }}" aria-expanded="false" style="display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;align-items:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;padding:4px 4px;border:0;border-top:1px solid rgba(42,21,32,.25);background:transparent;color:#2A1520;text-align:left;cursor:pointer;font:inherit">
+<span style="min-width:0"><b style="display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</b><span style="font-size:13px">{{ r.top }}</span></span>
+<span aria-hidden="true" style="position:relative;display:block;height:6px;box-sizing:border-box;border:1px solid currentColor"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{ r.width }};background:currentColor"></span></span>
+<span style="text-align:right;font:600 15px/1 'Inter Tight',system-ui,sans-serif;font-variant-numeric:tabular-nums">{{ r.pctText }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</details>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Tus notas</span><sc-if value="{{ mine.hasNote }}" hint-placeholder-val="{{ true }}"><span aria-label="Hay notas" style="width:8px;height:8px;border-radius:50%;background:#2A1520"></span></sc-if><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<label class="lbl" for="vin-d-notas" style="margin-bottom:6px">{{ mine.noteLabel }}</label>
+<textarea id="vin-d-notas" value="{{ mine.note }}" onChange="{{ mine.setNote }}" rows="5" placeholder="Lo que quieras recordar de este vínculo: fechas, conversaciones, lo que notaste en una lectura…" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #2A1520;border-radius:0;background:transparent;color:#2A1520;font:16px/1.45 'Inter Tight',system-ui,sans-serif;resize:vertical"></textarea>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.35">Se guardan solo en este navegador.</p>
+</div>
+</details>
+</section>
 </aside>
 </main>
 </div>
