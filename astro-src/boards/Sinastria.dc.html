@@ -36,6 +36,7 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 .mk:hover .dot{outline:2px solid #F8E6EE;outline-offset:1px}
 .row-btn{transition:background-color .2s,color .2s}
 .row-btn[aria-expanded='false']:hover{background-color:rgba(42,21,32,.08)}
+.bar{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .reading{animation:rd .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes rd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .rp{margin:0 0 12px;font-size:16px;line-height:1.5}
@@ -230,7 +231,56 @@ No sé la hora
 </button>
 </div>
 </sc-if>
-<div role="group" aria-label="{{ scoresLabel }}" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;padding:0 3px 3px 0">
+<section aria-labelledby="vin-afinidad" style="margin-top:20px">
+<h2 id="vin-afinidad" style="margin:0;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ affinity.title }}</h2>
+<p style="margin:6px 0 10px;font-size:18px;line-height:1.25;font-weight:500;letter-spacing:-.01em">{{ affinity.lead }}</p>
+<div style="border-top:1.5px solid #2A1520">
+<sc-for list="{{ affinity.rows }}" as="r" hint-placeholder-count="8">
+<div key="{{ r.key }}" style="border-bottom:1px solid rgba(42,21,32,.42)">
+<button type="button" class="row-btn" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ r.regionId }}" aria-label="{{ r.aria }}" style="display:grid;grid-template-columns:108px minmax(0,1fr) 52px 16px;align-items:center;gap:10px;width:100%;min-height:46px;box-sizing:border-box;padding:6px 8px;border:0;background:{{ r.bg }};color:{{ r.ink }};text-align:left;cursor:pointer;font:inherit">
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 'Inter Tight',system-ui,sans-serif">{{ r.label }}</span>
+<span aria-hidden="true" style="position:relative;display:block;height:10px;box-sizing:border-box;border:1.5px solid currentColor"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{ r.width }};background:currentColor"></span></span>
+<span style="text-align:right;white-space:nowrap;font:900 26px/.9 'Big Shoulders Display',sans-serif">{{ r.pctText }}</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</button>
+<sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ false }}">
+<div id="{{ r.regionId }}" class="reading" style="padding:14px 4px 8px">
+<p class="rnote">{{ r.reading.about }}</p>
+<p class="rp" style="margin-top:12px">{{ r.reading.text }}</p>
+<sc-if value="{{ r.reading.showPlus }}" hint-placeholder-val="{{ true }}">
+<div class="rblock">
+<h3 class="rh">{{ r.reading.plusTitle }}</h3>
+<ul class="rlist">
+<sc-for list="{{ r.reading.plus }}" as="x" hint-placeholder-count="3">
+<li key="{{ x.key }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-top:3px"><path d="{{ x.icon }}"></path></svg><span>{{ x.text }}</span></li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+<sc-if value="{{ r.reading.showMinus }}" hint-placeholder-val="{{ true }}">
+<div class="rblock">
+<h3 class="rh">{{ r.reading.minusTitle }}</h3>
+<ul class="rlist">
+<sc-for list="{{ r.reading.minus }}" as="x" hint-placeholder-count="2">
+<li key="{{ x.key }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-top:3px"><path d="{{ x.icon }}"></path></svg><span>{{ x.text }}</span></li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+<sc-if value="{{ r.reading.ask }}" hint-placeholder-val="{{ true }}">
+<div class="ask"><b>Para conversar</b>{{ r.reading.ask }}</div>
+</sc-if>
+<sc-if value="{{ r.reading.foot }}" hint-placeholder-val="{{ true }}">
+<p style="margin:12px 0 4px;font:11px/1.45 'Space Mono',monospace;letter-spacing:.04em">{{ r.reading.foot }}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<p style="margin:8px 0 0;font-size:13px;line-height:1.35">{{ affinity.note }}</p>
+</section>
+<div role="group" aria-label="{{ scoresLabel }}" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px;padding:0 3px 3px 0">
 <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
 <button type="button" class="tile" key="{{ t.key }}" onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" aria-label="{{ t.aria }}" style="display:flex;flex-direction:column;justify-content:space-between;height:72px;box-sizing:border-box;padding:8px 8px 7px;border:1.5px solid #2A1520;background:{{ t.bg }};color:{{ t.ink }};box-shadow:{{ t.shadow }};transform:{{ t.shift }};text-align:left;cursor:pointer;font:inherit">
 <span style="display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%"><span style="font:9px/1 'Space Mono',monospace;letter-spacing:.09em;text-transform:uppercase">{{ t.label }}</span><svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{ t.icon }}"></path></svg></span>
@@ -1689,6 +1739,275 @@ function makeAstro() {
         none: 'Hay poca agua: las emociones pueden quedar sin decir. Les ayuda crear momentos de intimidad y preguntarse cómo están.'
       }
     };
+    /* ---------- Afinidad por área (sinastría) y tipo de vínculo (compuesta) ---------- */
+    // Los porcentajes salen siempre de los mismos cuerpos (los planetas, el nodo y algunos puntos de apoyo),
+    // se vean o no en la rueda: así no cambian al elegir qué puntos mirar.
+    this._areaExtras = ['southnode', 'lilith', 'juno', 'ceres', 'pallas', 'vesta', 'eros', 'psyche', 'chiron'];
+    this._sensitive = new Set(['node', 'southnode', 'lilith', 'fortune', 'misfortune', 'vertex']);
+    this._slow = new Set(['uranus', 'neptune', 'pluto', 'chiron', 'pholus', 'nessus', 'chariklo', 'eris']);
+    this._angleNames = { asc: 'Ascendente', dsc: 'Descendente', mc: 'Medio Cielo', ic: 'Fondo del Cielo' };
+    this._aspectPhrases = { conjunction: 'en conjunción con', sextile: 'en sextil con', square: 'en cuadratura con', trine: 'en trígono con', opposition: 'en oposición a' };
+    this._areaOrder = ['amor', 'pasion', 'amistad', 'comunicacion', 'trabajo', 'convivencia', 'compromiso', 'crecimiento'];
+    this._areas = {
+      amor: {
+        label: 'Amor', phrase: 'el amor',
+        about: 'El afecto, la ternura y las ganas de estar cerca: sobre todo el Sol, la Luna y Venus de cada quien.',
+        high: 'Hay mucho afecto entre sus cartas: se quieren con facilidad y cada quien se siente bien recibido por el otro. Es una base cálida para cualquier vínculo cercano.',
+        mid: 'Hay cariño y puntos de encuentro, aunque no todo sale solo: el afecto crece cuando se dan tiempo y gestos concretos.',
+        low: 'El afecto no es lo que más se enciende entre sus cartas. Puede haber otras cosas fuertes, como la amistad o los proyectos; el cariño, si lo buscan, se construye con presencia y detalles.',
+        ask: '¿Con qué gesto sientes más el cariño de la otra persona?'
+      },
+      pasion: {
+        label: 'Pasión', phrase: 'la pasión',
+        about: 'La atracción y la química: Marte, Venus y Plutón, que también suman cuando rozan.',
+        high: 'Hay mucha química: la atracción se nota y se renueva, incluso en los roces. Es un motor poderoso que pide hablar con honestidad de lo que cada quien desea.',
+        mid: 'Hay chispa, sin que domine el vínculo: la atracción aparece y se enciende más con novedad y juego.',
+        low: 'La química no es lo central entre sus cartas. Si es una pareja, la atracción puede nacer de la complicidad, el humor o la admiración, y crece con intención.',
+        ask: '¿Qué los hace tener ganas de estar cerca?'
+      },
+      amistad: {
+        label: 'Amistad', phrase: 'la amistad',
+        about: 'La complicidad, el humor y el gusto de pasar tiempo juntos: el Sol, Júpiter, Mercurio y Urano.',
+        high: 'Se llevan como buenos amigos: se divierten, se entienden y se dan espacio. Esa complicidad sostiene cualquier otro vínculo que tengan.',
+        mid: 'Hay buena sintonía y temas en común; la amistad crece con planes compartidos y tiempo de calidad.',
+        low: 'La amistad no sale sola: sus ritmos y sus gustos van por caminos distintos. Encontrar un plan o una pasión en común ayuda mucho.',
+        ask: '¿Qué plan disfrutan los dos sin tener que negociarlo?'
+      },
+      comunicacion: {
+        label: 'Comunicación', phrase: 'la comunicación',
+        about: 'Cómo se hablan y se entienden: sobre todo Mercurio, con el Sol y la Luna.',
+        high: 'Se entienden con facilidad: las conversaciones fluyen y las ideas de uno encienden las del otro.',
+        mid: 'Se entienden, aunque a veces hablan idiomas distintos: ayuda preguntar en vez de suponer.',
+        low: 'Hablar no siempre es fácil entre ustedes: piensan y se expresan a ritmos distintos. Les sirve escuchar hasta el final y confirmar lo que entendieron.',
+        ask: '¿De qué tema podrían hablar horas?'
+      },
+      trabajo: {
+        label: 'Trabajo', phrase: 'el trabajo',
+        about: 'Cómo colaboran y sacan adelante proyectos: Saturno, Marte, el Sol, Mercurio y Palas.',
+        high: 'Hacen buen equipo: se reparten las tareas con naturalidad, se exigen lo justo y cumplen. Es una muy buena base para emprender o trabajar juntos.',
+        mid: 'Pueden trabajar juntos si acuerdan roles y tiempos: cada quien aporta algo distinto.',
+        low: 'Trabajar juntos les puede costar: tienen ritmos y prioridades distintas. Funciona mejor con roles muy claros y acuerdos por escrito.',
+        ask: '¿Qué proyecto pequeño podrían sacar adelante juntos este mes?'
+      },
+      convivencia: {
+        label: 'Convivencia', phrase: 'la convivencia',
+        about: 'El día a día, el hogar y la familia: la Luna, Saturno y Ceres.',
+        high: 'La vida cotidiana fluye: necesitan cosas parecidas y cada quien se siente en casa con el otro.',
+        mid: 'Pueden convivir bien si acuerdan costumbres y espacios: lo cotidiano pide algo de ajuste.',
+        low: 'El día a día puede ser el terreno más difícil: necesitan cosas distintas para estar a gusto. Conviene hablar de rutinas, espacios y tiempos antes de que se vuelvan roces.',
+        ask: '¿Qué necesita cada quien para sentirse en casa?'
+      },
+      compromiso: {
+        label: 'Compromiso', phrase: 'el compromiso',
+        about: 'La estabilidad y las ganas de durar: Saturno, Juno, el Descendente y los nodos.',
+        high: 'Hay ganas de durar: el vínculo tiene peso, lealtad y sentido de futuro.',
+        mid: 'El compromiso es posible, pero se construye paso a paso, con acuerdos claros.',
+        low: 'El compromiso no es lo que más se activa: el vínculo vive más del presente que de los planes a largo plazo. Si quieren durar, conviene hablar de qué espera cada quien.',
+        ask: '¿Cómo se imaginan este vínculo dentro de cinco años?'
+      },
+      crecimiento: {
+        label: 'Crecimiento', phrase: 'el crecimiento',
+        about: 'Lo que aprenden el uno del otro, también en los roces: Júpiter, los nodos, Plutón y Quirón.',
+        high: 'Es un vínculo que transforma: cada quien saca lo mejor, y a veces lo más difícil, del otro, y los dos cambian.',
+        mid: 'Aprenden cosas el uno del otro, sobre todo cuando atraviesan juntos algún desafío.',
+        low: 'El vínculo no empuja a grandes cambios: es más un lugar donde estar que un camino de transformación. Eso también tiene su valor.',
+        ask: '¿Qué aprendiste de la otra persona que no habrías aprendido sola o solo?'
+      }
+    };
+    // Qué suma cada aspecto en cada área: [en armonía (trígono, sextil), en conjunción, en tensión (cuadratura, oposición)].
+    // En la pasión y el crecimiento la tensión también suma: el roce enciende y hace crecer.
+    const personal = ['sun', 'moon', 'mercury', 'venus', 'mars'];
+    const areaRules = [
+      [['sun'], ['moon'], { amor: [1, 1, -.3], convivencia: [1, 1, -.6], compromiso: [.8, .9, -.2], amistad: [.5, .5, -.3] }],
+      [['moon'], ['moon'], { convivencia: [1, .9, -.7], amor: [.5, .5, -.3], amistad: [.4, .4, -.3] }],
+      [['sun'], ['sun'], { amistad: [.9, .7, -.5], trabajo: [.4, .4, -.3], crecimiento: [.2, .3, .3] }],
+      [['venus'], ['mars'], { pasion: [1, 1.1, .9], amor: [.6, .7, .1] }],
+      [['venus'], ['venus'], { amor: [.8, .8, -.3], amistad: [.6, .6, -.2] }],
+      [['mars'], ['mars'], { pasion: [.6, .6, .4], trabajo: [.5, .4, -.6] }],
+      [['sun'], ['venus'], { amor: [1, 1, -.2], amistad: [.5, .5, -.1] }],
+      [['moon'], ['venus'], { amor: [1, 1, -.2], convivencia: [.7, .7, -.3] }],
+      [['sun'], ['mars'], { pasion: [.7, .8, .5], trabajo: [.6, .5, -.5], amistad: [.3, .2, -.4] }],
+      [['moon'], ['mars'], { pasion: [.6, .6, .5], convivencia: [.2, 0, -.8] }],
+      [['mercury'], ['mercury'], { comunicacion: [1, 1, -.8], amistad: [.4, .4, -.3], trabajo: [.3, .3, -.3] }],
+      [['mercury'], ['sun'], { comunicacion: [.8, .9, -.5], amistad: [.3, .3, -.2] }],
+      [['mercury'], ['moon'], { comunicacion: [.8, .8, -.6], convivencia: [.3, .3, -.3] }],
+      [['mercury'], ['venus'], { comunicacion: [.6, .6, -.3], amor: [.3, .3, -.1], amistad: [.4, .4, -.1] }],
+      [['mercury'], ['mars'], { comunicacion: [.5, .4, -.8], trabajo: [.5, .4, -.4] }],
+      [['mercury'], ['jupiter'], { comunicacion: [.7, .7, -.2], crecimiento: [.5, .5, .2], amistad: [.4, .4, -.1] }],
+      [['mercury'], ['saturn'], { comunicacion: [.4, .2, -.7], trabajo: [.8, .6, -.4] }],
+      [['mercury'], ['uranus'], { comunicacion: [.6, .5, -.4], amistad: [.6, .5, 0] }],
+      [['mercury'], ['neptune'], { comunicacion: [.3, .1, -.6], crecimiento: [.3, .3, .1] }],
+      [['mercury'], ['pluto'], { comunicacion: [.3, .3, -.5], crecimiento: [.4, .4, .3] }],
+      [['jupiter'], ['sun'], { amistad: [.9, .9, .3], crecimiento: [.8, .8, .4], amor: [.3, .3, 0], trabajo: [.3, .3, -.1] }],
+      [['jupiter'], ['moon'], { convivencia: [.6, .6, .1], amistad: [.7, .7, .2], amor: [.3, .3, 0] }],
+      [['jupiter'], ['venus'], { amor: [.7, .8, .2], amistad: [.7, .7, .2], pasion: [.2, .2, .2] }],
+      [['jupiter'], ['mars'], { trabajo: [.7, .6, -.1], amistad: [.4, .4, .1], pasion: [.3, .3, .2] }],
+      [['jupiter'], ['jupiter'], { amistad: [.3, .3, 0], crecimiento: [.3, .3, .1] }],
+      [['saturn'], ['sun'], { compromiso: [.9, .8, .2], trabajo: [.8, .7, -.3], amistad: [.1, 0, -.4], amor: [.1, 0, -.4] }],
+      [['saturn'], ['moon'], { compromiso: [.8, .7, .1], convivencia: [.5, .2, -.7], amor: [.1, -.1, -.5] }],
+      [['saturn'], ['venus'], { compromiso: [1, .9, .3], amor: [.2, 0, -.6], pasion: [0, -.2, -.3] }],
+      [['saturn'], ['mars'], { trabajo: [.7, .3, -.7], pasion: [0, -.2, -.4] }],
+      [['saturn'], ['jupiter'], { trabajo: [.6, .5, -.3], crecimiento: [.3, .3, .2] }],
+      [['saturn'], ['saturn'], { compromiso: [.4, .3, -.3], trabajo: [.3, .3, -.3] }],
+      [['uranus'], ['sun', 'moon'], { amistad: [.5, .4, .2], crecimiento: [.3, .3, .3], compromiso: [-.1, -.3, -.5] }],
+      [['uranus'], ['venus', 'mars'], { pasion: [.4, .6, .5], amistad: [.5, .4, .2], compromiso: [-.1, -.3, -.5] }],
+      [['neptune'], ['sun', 'moon', 'venus'], { amor: [.6, .6, -.1], crecimiento: [.6, .6, .3], compromiso: [0, -.1, -.4] }],
+      [['neptune'], ['mars'], { pasion: [.4, .4, .1], trabajo: [0, -.2, -.4] }],
+      [['pluto'], ['sun', 'moon'], { crecimiento: [.6, .8, .7], compromiso: [.3, .4, .1], convivencia: [.1, 0, -.4] }],
+      [['pluto'], ['venus', 'mars'], { pasion: [.6, .9, .8], crecimiento: [.5, .6, .5], amor: [.2, .3, -.2] }],
+      [['node'], personal.concat(['jupiter', 'saturn']), { crecimiento: [0, .9, 0], compromiso: [0, .4, 0] }],
+      [['southnode'], personal.concat(['saturn']), { crecimiento: [0, .7, 0], compromiso: [0, .3, 0], convivencia: [0, .2, 0] }],
+      [['juno'], ['sun', 'moon', 'venus', 'mars'], { compromiso: [.3, .9, .1], amor: [.2, .4, 0] }],
+      [['ceres'], ['sun', 'moon', 'venus'], { convivencia: [.3, .8, -.1] }],
+      [['pallas'], ['sun', 'mercury', 'mars', 'saturn'], { trabajo: [.3, .7, 0], comunicacion: [.2, .3, 0] }],
+      [['vesta'], ['sun', 'moon', 'mars', 'saturn'], { trabajo: [.2, .5, 0], compromiso: [.2, .4, 0] }],
+      [['eros'], ['sun', 'moon', 'venus', 'mars'], { pasion: [.3, .9, .3] }],
+      [['psyche'], ['sun', 'moon', 'venus'], { amor: [.3, .6, 0], crecimiento: [.1, .3, 0] }],
+      [['chiron'], personal, { crecimiento: [.4, .7, .5], convivencia: [0, 0, -.2] }],
+      [['lilith'], ['sun', 'moon', 'venus', 'mars'], { pasion: [0, .7, 0] }],
+      [['vertex'], ['sun', 'moon', 'venus', 'mars'], { compromiso: [0, .5, 0], crecimiento: [0, .6, 0], amor: [0, .4, 0] }]
+    ];
+    this._areaRules = new Map();
+    for (const [left, right, weights] of areaRules) {
+      for (const x of left) for (const y of right) {
+        this._areaRules.set(x + '|' + y, weights);
+        this._areaRules.set(y + '|' + x, weights);
+      }
+    }
+    // Un planeta sobre un ángulo de la otra persona (con su hora de nacimiento).
+    this._angleRules = {
+      asc: { sun: { amistad: .5, amor: .4 }, moon: { convivencia: .4, amor: .4 }, venus: { amor: .6, pasion: .3 }, mars: { pasion: .6 }, mercury: { comunicacion: .4, amistad: .3 }, jupiter: { amistad: .5, crecimiento: .3 }, saturn: { compromiso: .4, trabajo: .3 } },
+      dsc: { sun: { compromiso: .7, amor: .4 }, moon: { compromiso: .5, amor: .4 }, venus: { amor: .6, compromiso: .5 }, mars: { pasion: .5, compromiso: .2 }, jupiter: { compromiso: .4, amistad: .3 }, saturn: { compromiso: .9 }, juno: { compromiso: .8 } },
+      mc: { sun: { trabajo: .7 }, mercury: { trabajo: .4, comunicacion: .2 }, mars: { trabajo: .6 }, jupiter: { trabajo: .6, crecimiento: .3 }, saturn: { trabajo: .8, compromiso: .2 } },
+      ic: { sun: { convivencia: .5 }, moon: { convivencia: .8 }, venus: { convivencia: .5, amor: .2 }, saturn: { convivencia: .4, compromiso: .4 }, ceres: { convivencia: .6 } }
+    };
+    // Los planetas de una persona en las casas de la otra. Se resta lo que daría una casa cualquiera,
+    // para que una carta con hora no salga más alta que una sin hora.
+    this._visitors = { sun: 1, moon: 1, venus: 1, mercury: .7, mars: .8, jupiter: .6, saturn: .6 };
+    this._houseRules = this.centered([
+      { amistad: .25, amor: .2, pasion: .2 }, { convivencia: .2, trabajo: .2 }, { comunicacion: .45, amistad: .2 },
+      { convivencia: .45, compromiso: .15 }, { amor: .4, pasion: .3, amistad: .15 }, { trabajo: .4, convivencia: .1 },
+      { compromiso: .45, amor: .25 }, { pasion: .35, crecimiento: .25 }, { crecimiento: .4, amistad: .1, comunicacion: .1 },
+      { trabajo: .45, compromiso: .1 }, { amistad: .45, crecimiento: .05 }, { crecimiento: .3, amor: .1 }
+    ], this._areaOrder);
+    // Pares de planetas en signos del mismo elemento, afines (fuego y aire, tierra y agua) o que chocan.
+    this._signRules = [
+      ['moon', 'moon', { convivencia: .6, amor: .2 }],
+      ['sun', 'sun', { amistad: .5 }],
+      ['mercury', 'mercury', { comunicacion: .7 }],
+      ['venus', 'mars', { pasion: .5 }],
+      ['venus', 'venus', { amor: .4 }],
+      ['sun', 'moon', { amor: .4, convivencia: .3 }],
+      ['mars', 'mars', { trabajo: .3, pasion: .2 }]
+    ];
+    // Del puntaje al porcentaje: media y dispersión de cada área en 4000 parejas al azar, nacidas entre 1940 y 2005.
+    this._areaScale = {
+      amor: [1.43, 1.15], pasion: [1.87, 1.07], amistad: [1.57, 0.99], comunicacion: [0.43, 1.08],
+      trabajo: [0.75, 0.98], convivencia: [0.35, 1.09], compromiso: [0.77, 0.91], crecimiento: [2.65, 1.06]
+    };
+
+    this._bondOrder = ['pareja', 'amistad', 'trabajo', 'familia', 'transformacion', 'crecimiento'];
+    this._bonds = {
+      pareja: {
+        label: 'Pareja', phrase: 'de pareja',
+        about: 'Romance, deseo y ganas de compartir la vida: Venus, Marte y la Luna de la compuesta, y sus casas 5, 7 y 8.',
+        high: 'La compuesta tiene el sello de una pareja: hay romance, deseo y ganas de compartir la vida.',
+        mid: 'Hay ingredientes de pareja mezclados con otros: el romance aparece y conviene alimentarlo.',
+        low: 'Lo romántico no es lo central de esta compuesta: el vínculo se expresa más por otros caminos.'
+      },
+      amistad: {
+        label: 'Amistad', phrase: 'de amistad',
+        about: 'Complicidad, libertad e ideas compartidas: el aire, Urano, Júpiter y las casas 3 y 11.',
+        high: 'Es un vínculo de amigos: hay complicidad, risa, libertad y ganas de compartir ideas y planes.',
+        mid: 'Hay una base de amistad que acompaña lo demás.',
+        low: 'La amistad no es el centro: el vínculo se apoya más en otras cosas.'
+      },
+      trabajo: {
+        label: 'Trabajo', phrase: 'de trabajo',
+        about: 'Proyectos, metas y estructura: la tierra, Saturno, Marte y las casas 2, 6 y 10.',
+        high: 'Esta compuesta construye: es un vínculo de socios, con metas, método y resultados.',
+        mid: 'Pueden construir cosas juntos si se ponen metas claras.',
+        low: 'Los proyectos y lo práctico no son lo que más define a esta relación.'
+      },
+      familia: {
+        label: 'Familia', phrase: 'de familia',
+        about: 'Cuidado, hogar y raíces: el agua, la Luna, Ceres y la casa 4.',
+        high: 'Es un vínculo de hogar: hay cuidado mutuo, protección y sensación de familia.',
+        mid: 'Hay cuidado y cercanía: el vínculo puede volverse un refugio.',
+        low: 'El hogar y la familia no son el eje de esta compuesta.'
+      },
+      transformacion: {
+        label: 'Transformación', phrase: 'de transformación',
+        about: 'Intensidad, crisis y destino: Plutón, los nodos, Quirón y las casas 8 y 12.',
+        high: 'Es un vínculo intenso, de los que cambian la vida: remueve, sana y transforma a los dos.',
+        mid: 'Hay momentos de intensidad que los transforman.',
+        low: 'Es un vínculo más liviano que intenso: no está hecho de grandes crisis.'
+      },
+      crecimiento: {
+        label: 'Crecimiento', phrase: 'de crecimiento',
+        about: 'Aprendizaje, viajes y sentido: Júpiter, Neptuno, el fuego y la casa 9.',
+        high: 'Es un vínculo que expande: aprenden, viajan, también con la cabeza, y buscan sentido juntos.',
+        mid: 'Les hace bien aprender y descubrir cosas juntos.',
+        low: 'La aventura y la búsqueda de sentido no son lo central de esta relación.'
+      }
+    };
+    const bondRules = [
+      [['sun'], ['moon'], { pareja: [.8, .9, .2], familia: [.8, .9, -.2] }],
+      [['venus'], ['mars'], { pareja: [1, 1.1, .8] }],
+      [['sun', 'moon'], ['venus'], { pareja: [.7, .8, .1], familia: [.3, .3, 0] }],
+      [['venus'], ['jupiter'], { pareja: [.5, .5, .1], amistad: [.6, .6, .2], crecimiento: [.3, .3, .1] }],
+      [['sun', 'moon'], ['jupiter'], { amistad: [.6, .6, .2], crecimiento: [.6, .6, .3] }],
+      [['mercury'], ['jupiter'], { amistad: [.4, .4, .1], crecimiento: [.5, .5, .2] }],
+      [['uranus'], ['sun', 'mercury', 'venus'], { amistad: [.6, .6, .3], pareja: [0, 0, -.2] }],
+      [['uranus'], ['moon'], { amistad: [.5, .5, .2], familia: [0, -.2, -.4] }],
+      [['saturn'], ['sun', 'mercury', 'mars'], { trabajo: [.8, .8, .4] }],
+      [['saturn'], ['moon'], { trabajo: [.5, .5, .3], familia: [.4, .3, -.2] }],
+      [['saturn'], ['venus'], { trabajo: [.5, .5, .3], pareja: [.1, 0, -.3] }],
+      [['mars'], ['jupiter'], { trabajo: [.6, .6, .2], amistad: [.3, .3, .1], crecimiento: [.3, .3, .2] }],
+      [['sun', 'mercury'], ['mars'], { trabajo: [.5, .5, .1], amistad: [.2, .2, 0] }],
+      [['pluto'], ['sun', 'moon', 'venus', 'mars'], { transformacion: [.8, 1, .9], pareja: [.1, .2, .1] }],
+      [['neptune'], ['sun', 'moon', 'venus'], { crecimiento: [.6, .6, .3], pareja: [.4, .4, 0] }],
+      [['node', 'southnode'], ['sun', 'moon', 'venus', 'mars', 'saturn'], { transformacion: [0, .6, 0], crecimiento: [0, .5, 0] }],
+      [['chiron'], ['sun', 'moon', 'venus', 'mars'], { transformacion: [.3, .5, .4], crecimiento: [.2, .3, .2] }],
+      [['juno'], ['sun', 'moon', 'venus', 'mars'], { pareja: [.2, .6, 0] }],
+      [['ceres'], ['sun', 'moon', 'venus'], { familia: [.2, .7, 0] }],
+      [['pallas'], ['sun', 'mercury', 'saturn'], { trabajo: [.2, .6, 0] }],
+      [['vesta'], ['sun', 'moon', 'mars', 'saturn'], { trabajo: [.2, .4, 0], familia: [.1, .3, 0] }],
+      [['eros'], ['venus', 'mars'], { pareja: [.2, .6, .2] }],
+      [['psyche'], ['sun', 'moon', 'venus'], { pareja: [.2, .4, 0], crecimiento: [.1, .3, 0] }],
+      [['lilith'], ['venus', 'mars'], { pareja: [0, .4, 0], transformacion: [0, .3, 0] }]
+    ];
+    this._bondRules = new Map();
+    for (const [left, right, weights] of bondRules) {
+      for (const x of left) for (const y of right) {
+        this._bondRules.set(x + '|' + y, weights);
+        this._bondRules.set(y + '|' + x, weights);
+      }
+    }
+    this._bondWeights = { sun: 1.2, moon: 1.1, venus: 1, mars: .9, mercury: .8, jupiter: .8, saturn: .8, uranus: .5, neptune: .5, pluto: .6, node: .5 };
+    this._bondHouses = this.centered([
+      { amistad: .2, pareja: .2 }, { trabajo: .4, familia: .3 }, { amistad: .5, crecimiento: .2 }, { familia: .9 },
+      { pareja: .8, amistad: .3 }, { trabajo: .8 }, { pareja: .7, trabajo: .3 }, { transformacion: .8, pareja: .4 },
+      { crecimiento: .9 }, { trabajo: .9 }, { amistad: .9 }, { transformacion: .5, crecimiento: .5 }
+    ], this._bondOrder);
+    // Cuánto mueve cada elemento: por cada planeta de más (o de menos) respecto de lo esperable.
+    this._bondElements = {
+      fuego: { amistad: .25, crecimiento: .3, pareja: .15 },
+      tierra: { trabajo: .4, familia: .2 },
+      aire: { amistad: .4, crecimiento: .2 },
+      agua: { familia: .35, pareja: .25, transformacion: .2 }
+    };
+    this._bondSigns = this.centered([
+      { pareja: .2, amistad: .3 }, { pareja: .4, familia: .3, trabajo: .2 }, { amistad: .5, crecimiento: .2 },
+      { familia: .6 }, { pareja: .4, amistad: .2 }, { trabajo: .5 }, { pareja: .5, amistad: .2 },
+      { transformacion: .6, pareja: .2 }, { crecimiento: .6, amistad: .2 }, { trabajo: .6 }, { amistad: .6 },
+      { crecimiento: .4, pareja: .2, transformacion: .2 }
+    ], this._bondOrder);
+    // Igual que en la sinastría: media y dispersión de cada tipo en muchas parejas al azar.
+    this._bondScale = {
+      pareja: [0.9, 1.04], amistad: [0.79, 1.14], trabajo: [0.84, 1.23],
+      familia: [0.22, 0.98], transformacion: [0.86, 1], crecimiento: [0.81, 1]
+    };
   }
 
   art(t) { return /^(Sol|Nodo|Vértex)\b/.test(t) ? 'el ' + t : /^(Luna|Parte)\b/.test(t) ? 'la ' + t : t; }
@@ -1747,8 +2066,10 @@ function makeAstro() {
   }
 
   // Lo que el motor necesita para calcular los puntos elegidos. Sin hora no hay partes ni Vértex.
+  // Los puntos de apoyo de los porcentajes (Juno, Ceres…) se calculan siempre, aunque no se vean.
   chartOptions(prefs, noTime) {
-    const points = prefs.points.filter(id => !this._classic.has(id) && !(noTime && this._timeBound.has(id)));
+    const wanted = new Set(prefs.points.concat(this._areaExtras, ['vertex']));
+    const points = this._order.filter(id => wanted.has(id) && !this._classic.has(id) && !(noTime && this._timeBound.has(id)));
     return { points, node: prefs.nodeType, lilith: prefs.lilithType, parts: prefs.partsMode };
   }
 
@@ -2048,8 +2369,10 @@ function makeAstro() {
     const compositeAspects = astro.aspects(compositeList).filter(keep).map(aspect => ({ ...aspect, family: family(aspect.type) }));
     const compositeAngles = !noTimeA && !noTimeB ? astro.compositeAngles(chartA.angles, chartB.angles) : null;
     const houses = compositeAngles ? this.compositeHouses(chartA, chartB, compositeAngles) : null;
+    const areas = this.synastryAreas(chartA, chartB, noTimeA, noTimeB);
+    const bonds = this.compositeBonds(composite, compositeAngles, houses);
     return {
-      byId, chartA, chartB, listA, listB, synastry, composite, compositeList, compositeAspects, compositeAngles, houses,
+      byId, chartA, chartB, listA, listB, synastry, composite, compositeList, compositeAspects, compositeAngles, houses, areas, bonds,
       cuspsA: noTimeA ? null : chartA.houses.cusps, cuspsB: noTimeB ? null : chartB.houses.cusps
     };
   }
@@ -2255,6 +2578,283 @@ function makeAstro() {
       kicker: 'Elemento', bg: e.bg, ink: '#2A1520', title: e.label + ': ' + (n === 1 ? 'un planeta' : n + ' planetas'),
       paras: [e.text, n >= 4 ? e.many : n >= 2 ? e.some : e.none], houseTitle: '', houseText: '',
       foot: n ? (n === 1 ? list + ' está' : list + ' están') + ' en signos de ' + e.label.toLowerCase() + '.' : 'Ningún planeta de la compuesta está en signos de ' + e.label.toLowerCase() + '.'
+    };
+  }
+
+  /* ---------- Afinidad por área (sinastría) y tipo de vínculo (compuesta) ---------- */
+  // Resta a cada fila de una tabla (casas, signos) lo que daría una fila cualquiera: así una carta con hora
+  // no sale más alta que una sin hora, ni un signo suma por el solo hecho de existir.
+  centered(table, order) {
+    const mean = Object.fromEntries(order.map(id => [id, table.reduce((sum, row) => sum + (row[id] || 0), 0) / table.length]));
+    return table.map(row => Object.fromEntries(order.map(id => [id, (row[id] || 0) - mean[id]]).filter(([, value]) => Math.abs(value) > 1e-9)));
+  }
+
+  // Los cuerpos con que se calculan los porcentajes (los de siempre y los puntos de apoyo), estén o no a la vista.
+  scoreBodies(positions) {
+    return this._order.filter(id => (this._classic.has(id) || this._areaExtras.includes(id) || id === 'vertex') && positions[id])
+      .map(id => positions[id]);
+  }
+
+  // Cuánto pesa un aspecto: 1 si es exacto, menos cuanto más abierto (nunca menos de 0,3).
+  aspectStrength(aspect, scale) {
+    const type = this.astro().ASPECTS.find(t => t.id === aspect.type);
+    const extra = !this._classic.has(aspect.a) || !this._classic.has(aspect.b);
+    const sensitive = this._sensitive.has(aspect.a) || this._sensitive.has(aspect.b);
+    const luminary = ['sun', 'moon'].includes(aspect.a) || ['sun', 'moon'].includes(aspect.b);
+    const allowed = (sensitive ? 3 : extra ? Math.min(type.orb, 3) : type.orb + (luminary ? 1 : 0)) * scale;
+    return .3 + .7 * Math.max(0, 1 - aspect.orb / allowed);
+  }
+
+  familyValue(values, type) {
+    if (type === 'trine') return values[0];
+    if (type === 'sextile') return values[0] * .85;
+    if (type === 'conjunction') return values[1];
+    return type === 'opposition' && values[2] < 0 ? values[2] * .85 : values[2];
+  }
+
+  // Del puntaje al porcentaje: la pareja típica queda cerca del 55 % y casi ninguna baja del 10 % ni pasa del 95 %.
+  percent(raw, [mean, spread]) {
+    return Math.max(3, Math.min(98, Math.round(55 + 40 * Math.tanh((raw - mean) / (1.3 * spread)))));
+  }
+
+  elementRelation(a, b) {
+    if (a === b) return 'same';
+    const pair = [a, b].sort().join('-');
+    return pair === 'aire-fuego' || pair === 'agua-tierra' ? 'kin' : 'clash';
+  }
+
+  // Sinastría: aspectos entre los dos, planetas sobre los ángulos y en las casas del otro, y elementos de los signos.
+  synastryAreas(chartA, chartB, noTimeA, noTimeB) {
+    const astro = this.astro();
+    const scores = Object.fromEntries(this._areaOrder.map(id => [id, { raw: 0, parts: [] }]));
+    const add = (area, value, part) => {
+      if (!value) return;
+      scores[area].raw += value;
+      scores[area].parts.push({ ...part, value });
+    };
+    const bodiesA = this.scoreBodies(chartA.positions);
+    const bodiesB = this.scoreBodies(chartB.positions);
+    astro.aspects(bodiesA, bodiesB, { orbScale: .8 })
+      .filter(aspect => aspect.type !== 'quincunx' && !(this._slow.has(aspect.a) && this._slow.has(aspect.b)))
+      .forEach(aspect => {
+        const rule = this._areaRules.get(aspect.a + '|' + aspect.b);
+        if (!rule) return;
+        const strength = this.aspectStrength(aspect, .8);
+        const part = { kind: 'aspect', a: aspect.a, b: aspect.b, type: aspect.type, key: 's-' + aspect.a + '-' + aspect.b };
+        for (const area in rule) add(area, strength * this.familyValue(rule[area], aspect.type), part);
+      });
+    const sides = [
+      { bodies: bodiesA, owner: 'a', host: 'b', chart: chartB, noTime: noTimeB },
+      { bodies: bodiesB, owner: 'b', host: 'a', chart: chartA, noTime: noTimeA }
+    ];
+    for (const { bodies, owner, host, chart, noTime } of sides) {
+      if (noTime) continue;
+      for (const body of bodies) {
+        // Sobre un ángulo de la otra persona, hasta 4°.
+        for (const angle in this._angleRules) {
+          const rule = this._angleRules[angle][body.id];
+          if (!rule) continue;
+          const orb = Math.abs(astro.delta(body.lon, chart.angles[angle]));
+          if (orb > 4) continue;
+          const part = { kind: 'angle', id: body.id, owner, host, angle };
+          for (const area in rule) add(area, (.3 + .7 * (1 - orb / 4)) * rule[area], part);
+        }
+        // En una casa de la otra persona.
+        const weight = this._visitors[body.id];
+        if (!weight) continue;
+        const house = astro.houseOf(body.lon, chart.houses.cusps);
+        const rule = this._houseRules[house - 1];
+        const part = { kind: 'house', id: body.id, owner, host, house };
+        for (const area in rule) add(area, weight * rule[area], part);
+      }
+    }
+    const signs = astro.SIGNS;
+    const elementOf = (chart, id) => chart.positions[id] && signs[chart.positions[id].sign].element;
+    const relationValue = { same: .8, kin: .4, clash: -.6 };
+    for (const [x, y, weights] of this._signRules) {
+      for (const [idA, idB] of x === y ? [[x, y]] : [[x, y], [y, x]]) {
+        const elementA = elementOf(chartA, idA);
+        const elementB = elementOf(chartB, idB);
+        if (!elementA || !elementB) continue;
+        const relation = this.elementRelation(elementA, elementB);
+        const part = { kind: 'sign', a: idA, b: idB, relation, elementA, elementB };
+        for (const area in weights) add(area, weights[area] * relationValue[relation], part);
+      }
+    }
+    return this._areaOrder.map(id => ({ id, raw: scores[id].raw, pct: this.percent(scores[id].raw, this._areaScale[id]), parts: scores[id].parts }));
+  }
+
+  // Compuesta: aspectos entre sus planetas, sus casas (con las dos horas), sus elementos y algunos signos clave.
+  compositeBonds(composite, angles, houses) {
+    const astro = this.astro();
+    const scores = Object.fromEntries(this._bondOrder.map(id => [id, { raw: 0, parts: [] }]));
+    const add = (type, value, part) => {
+      if (!value) return;
+      scores[type].raw += value;
+      scores[type].parts.push({ ...part, value });
+    };
+    const bodies = this.scoreBodies(composite);
+    astro.aspects(bodies)
+      .filter(aspect => aspect.type !== 'quincunx' && !(this._slow.has(aspect.a) && this._slow.has(aspect.b)))
+      .forEach(aspect => {
+        const rule = this._bondRules.get(aspect.a + '|' + aspect.b);
+        if (!rule) return;
+        const strength = this.aspectStrength(aspect, 1);
+        const part = { kind: 'aspect', a: aspect.a, b: aspect.b, type: aspect.type };
+        for (const type in rule) add(type, strength * this.familyValue(rule[type], aspect.type), part);
+      });
+    if (houses) {
+      for (const body of bodies) {
+        const weight = this._bondWeights[body.id];
+        if (!weight) continue;
+        const house = astro.houseOf(body.lon, houses.cusps);
+        const rule = this._bondHouses[house - 1];
+        for (const type in rule) add(type, weight * rule[type], { kind: 'house', id: body.id, house });
+      }
+    }
+    const signs = astro.SIGNS;
+    const planets = bodies.filter(body => this._planetIds.has(body.id));
+    for (const element in this._bondElements) {
+      const inside = planets.filter(body => signs[body.sign].element === element);
+      const extra = inside.length - planets.length / 4;
+      const rule = this._bondElements[element];
+      const part = { kind: 'element', element, count: inside.length, ids: inside.map(body => body.id) };
+      for (const type in rule) add(type, extra * rule[type], part);
+    }
+    const keys = [['sun', 1], ['moon', .8], ['venus', .6]].filter(([id]) => composite[id]).map(([id, weight]) => [id, composite[id].lon, weight]);
+    if (angles) keys.push(['asc', angles.asc, .8]);
+    for (const [id, lon, weight] of keys) {
+      const sign = Math.floor(astro.norm(lon) / 30);
+      const rule = this._bondSigns[sign];
+      for (const type in rule) add(type, weight * rule[type], { kind: 'sign', id, sign });
+    }
+    return this._bondOrder.map(id => ({ id, raw: scores[id].raw, pct: this.percent(scores[id].raw, this._bondScale[id]), parts: scores[id].parts }));
+  }
+
+  /* ---------- Lectura de un área o de un tipo de vínculo ---------- */
+  // Una línea para cada cosa que suma o resta.
+  partLabel(part, data, composite) {
+    const astro = this.astro();
+    const names = { a: data.personA.name, b: data.personB.name };
+    const elements = { fuego: 'fuego', tierra: 'tierra', aire: 'aire', agua: 'agua' };
+    if (composite) {
+      const name = id => id === 'asc' ? 'el Ascendente compuesto' : this.compositeArt(id, data);
+      if (part.kind === 'aspect') return this.capitalize(name(part.a)) + this.joinAspect(part.type, name(part.b));
+      if (part.kind === 'house') return this.capitalize(name(part.id)) + ' en la casa ' + part.house + ', ' + this._houseAreas[part.house - 1];
+      if (part.kind === 'sign') return this.capitalize(name(part.id)) + ' en ' + astro.SIGNS[part.sign].name;
+      if (!part.count) return 'Ningún planeta de la compuesta en signos de ' + elements[part.element];
+      const feminine = part.element === 'tierra' || part.element === 'agua';
+      const amount = part.count > 2.5 ? (feminine ? 'Mucha ' : 'Mucho ') : (feminine ? 'Poca ' : 'Poco ');
+      return amount + elements[part.element] + ' en la compuesta (' + (part.count === 1 ? 'un planeta' : part.count + ' planetas') + ')';
+    }
+    const own = (id, side) => (this._angleNames[id] ? 'el ' + this._angleNames[id] : this.art(data.byId[id].name)) + ' de ' + names[side];
+    if (part.kind === 'aspect') return this.capitalize(own(part.a, 'a')) + this.joinAspect(part.type, own(part.b, 'b'));
+    if (part.kind === 'angle') return this.capitalize(own(part.id, part.owner)) + ' sobre ' + own(part.angle, part.host);
+    if (part.kind === 'house') return this.capitalize(own(part.id, part.owner)) + ' en la casa ' + part.house + ' de ' + names[part.host];
+    const where = part.relation === 'same' ? 'en signos de ' + elements[part.elementA]
+      : 'en ' + elements[part.elementA] + ' y ' + elements[part.elementB] + (part.relation === 'kin' ? ', elementos afines' : ', elementos que chocan');
+    if (part.a === part.b) {
+      const plural = { sun: 'Los Soles', moon: 'Las Lunas', mercury: 'Los Mercurios', venus: 'Las Venus', mars: 'Los Martes' }[part.a];
+      return plural + ' de los dos ' + where;
+    }
+    return this.capitalize(own(part.a, 'a')) + ' y ' + own(part.b, 'b') + ' ' + where;
+  }
+
+  joinAspect(type, name) {
+    return (' ' + this._aspectPhrases[type] + ' ' + name).replace(/ a el /, ' al ');
+  }
+
+  // Lo que más suma y lo que más resta, sin repetir líneas.
+  topParts(parts, sign, limit) {
+    const seen = new Set();
+    // Una casa o un signo nunca restan de verdad: solo suman menos que otros. No van en «lo que resta».
+    const neutral = part => part.kind === 'house' || (part.kind === 'sign' && !part.relation);
+    return parts.filter(part => sign > 0 ? part.value > .1 : part.value < -.15 && !neutral(part))
+      .sort((x, y) => sign > 0 ? y.value - x.value : x.value - y.value)
+      .filter(part => {
+        const id = JSON.stringify([part.kind, part.a, part.b, part.id, part.owner, part.angle, part.house, part.element, part.sign]);
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      })
+      .slice(0, limit);
+  }
+
+  levelOf(pct) {
+    return pct >= 70 ? 'high' : pct >= 40 ? 'mid' : 'low';
+  }
+
+  affinityReading(item, info, data, composite, count) {
+    const label = part => this.partLabel(part, data, composite);
+    const plus = this.topParts(item.parts, 1, 3).map((part, i) => ({ key: 'p' + i, text: label(part), icon: 'M7 2.5v9M2.5 7h9' }));
+    const minus = this.topParts(item.parts, -1, 2).map((part, i) => ({ key: 'm' + i, text: label(part), icon: 'M2.5 7h9' }));
+    let foot = '';
+    if (count) {
+      foot = composite
+        ? (count === 1 ? 'El planeta que más lo marca está abajo.' : 'Abajo tienes los ' + count + ' planetas que más lo marcan.')
+        : (count === 1 ? 'El aspecto que cuenta para ' + info.phrase + ' está abajo.' : 'Abajo tienes los ' + count + ' aspectos que cuentan para ' + info.phrase + '.');
+    }
+    return {
+      about: info.about,
+      text: info[this.levelOf(item.pct)],
+      plus, showPlus: plus.length > 0, plusTitle: composite ? 'Lo que lo marca' : 'Lo que más suma',
+      minus, showMinus: minus.length > 0, minusTitle: composite ? 'Lo que lo frena' : 'Lo que resta',
+      ask: info.ask || '',
+      foot
+    };
+  }
+
+  // Los aspectos a la vista que cuentan para un área, del que más pesa al que menos.
+  areaAspects(area, data) {
+    const weight = new Map();
+    area.parts.forEach(part => { if (part.key) weight.set(part.key, (weight.get(part.key) || 0) + Math.abs(part.value)); });
+    return data.synastry.filter(aspect => weight.has(aspect.key)).sort((x, y) => weight.get(y.key) - weight.get(x.key));
+  }
+
+  // Los planetas a la vista que más marcan un tipo de vínculo, y los aspectos entre ellos que suman.
+  bondBodies(bond, data) {
+    const weight = new Map();
+    const pairs = new Set();
+    const bump = (id, value) => weight.set(id, (weight.get(id) || 0) + value);
+    bond.parts.filter(part => part.value > 0).forEach(part => {
+      if (part.kind === 'aspect') { bump(part.a, part.value); bump(part.b, part.value); pairs.add(part.a + '|' + part.b); pairs.add(part.b + '|' + part.a); }
+      else if (part.kind === 'element') part.ids.forEach(id => bump(id, part.value / Math.max(1, part.ids.length)));
+      else if (part.id !== 'asc') bump(part.id, part.value);
+    });
+    const bodies = data.compositeList.filter(body => weight.has(body.id)).sort((x, y) => weight.get(y.id) - weight.get(x.id));
+    return { bodies, pairs };
+  }
+
+  // El bloque de porcentajes: las áreas en la sinastría, los tipos de vínculo en la compuesta.
+  affinity(synastry, data, filter, counts) {
+    const composite = !synastry;
+    const list = composite ? data.bonds : data.areas;
+    const infos = composite ? this._bonds : this._areas;
+    const prefix = composite ? 'tipo-' : 'area-';
+    const ranked = list.slice().sort((x, y) => y.pct - x.pct);
+    const [first, second] = ranked;
+    const lead = composite
+      ? 'Sobre todo, un vínculo ' + infos[first.id].phrase + (second.pct >= first.pct - 10 ? ', con mucho ' + infos[second.id].phrase + '.' : '.')
+      : 'Se encuentran sobre todo en ' + infos[first.id].phrase + ' y ' + infos[second.id].phrase + '.';
+    const rows = list.map(item => {
+      const info = infos[item.id];
+      const key = prefix + item.id;
+      const isOpen = filter === key;
+      return {
+        key, isOpen, expanded: String(isOpen), regionId: 'vin-' + key,
+        label: info.label, pctText: item.pct + ' %', width: item.pct + '%',
+        aria: info.label + ': ' + item.pct + ' por ciento' + (isOpen ? '. Toca para cerrar' : '. Toca para ver de dónde sale'),
+        bg: isOpen ? '#2A1520' : 'transparent', ink: isOpen ? '#F3C4B4' : '#2A1520',
+        reading: isOpen ? this.affinityReading(item, info, data, composite, counts) : null,
+        toggle: () => this.setState(s => ({ filter: s.filter === key ? null : key, focus: null, open: null, more: false }))
+      };
+    });
+    return {
+      title: composite ? 'Tipo de vínculo' : 'Afinidad por área',
+      lead, rows,
+      note: composite
+        ? 'Una guía para conversar, no un veredicto: sale de los aspectos, los elementos y los signos de la compuesta, y de sus casas si están las dos horas.'
+        : 'Una guía para conversar, no un veredicto: sale de los aspectos entre sus cartas, de sus elementos y, con hora de nacimiento, de los ángulos y las casas.'
     };
   }
 
@@ -2556,17 +3156,22 @@ function makeAstro() {
     const desktop = this.props && this.props.layout === 'desktop';
     const first = desktop ? 10 : 8;
 
-    let tiles, card = null, rows, listAll, look, hint, listLabel, moreLabel = '';
+    let tiles, card = null, rows, listAll, look, hint, listLabel, moreLabel = '', affinity, emptyText = '';
     if (synastry) {
       const counts = { armonia: 0, tension: 0, fusion: 0, chispa: 0 };
       data.synastry.forEach(a => { counts[a.family === 'conjuncion' ? 'fusion' : a.family] += 1; if (a.spark) counts.chispa += 1; });
       const inCategory = (a, id) => id === 'chispa' ? a.spark : id === 'fusion' ? a.family === 'conjuncion' : a.family === id;
       const focusSide = focus && focus.side !== 'composite' ? focus : null;
+      // El filtro es un cuadro de color (armonía, tensión…) o un área abierta en «Afinidad por área».
+      const area = filter && filter.startsWith('area-') ? data.areas.find(item => 'area-' + item.id === filter) || null : null;
+      const category = this._categories[filter] ? filter : null;
       listAll = focusSide ? data.synastry.filter(a => (focusSide.side === 'a' ? a.a : a.b) === focusSide.id)
-        : filter ? data.synastry.filter(a => inCategory(a, filter)) : data.synastry;
+        : area ? this.areaAspects(area, data)
+        : category ? data.synastry.filter(a => inCategory(a, category)) : data.synastry;
       const openAspect = data.synastry.find(a => a.key === open) || null;
       if (focusSide) card = this.planetCard(focusSide, data);
-      else if (filter) card = this.categoryCard(filter, counts);
+      else if (category) card = this.categoryCard(category, counts);
+      affinity = this.affinity(true, data, focusSide ? null : filter, area ? listAll.length : 0);
 
       tiles = this._categoryOrder.map(id => {
         const c = this._categories[id];
@@ -2620,18 +3225,24 @@ function makeAstro() {
         lines: lineSet.map(aspect => ({ aspect, bold: aspect === openAspect })),
         base: { opacity: openAspect ? '.16' : narrowed ? '.95' : '.42', strong: narrowed && !openAspect }
       };
-      hint = 'Toca un planeta de la rueda, un cuadro de color o un aspecto de la lista para leerlo.';
+      hint = 'Toca un área, un planeta de la rueda, un cuadro de color o un aspecto de la lista para leerlo.';
       listLabel = focusSide ? 'Aspectos de ' + this.owned(focusSide.id, focusSide.side === 'a' ? personA.name : personB.name, data)
-        : filter ? 'Aspectos de ' + this._categories[filter].label.toLowerCase() : 'Aspectos de sinastría';
+        : area ? 'Aspectos que cuentan para ' + this._areas[area.id].phrase
+        : category ? 'Aspectos de ' + this._categories[category].label.toLowerCase() : 'Aspectos de sinastría';
+      if (area) emptyText = 'Ningún aspecto entre los puntos a la vista cuenta para ' + this._areas[area.id].phrase + ': esta lectura sale de los signos, los ángulos o los puntos que no se ven.';
     } else {
       const elementOf = body => signs[body.sign].element;
       // Los elementos se cuentan con los diez planetas, como siempre: los puntos no cambian el temperamento.
       const planets = data.compositeList.filter(body => this._planetIds.has(body.id));
       const counts = Object.fromEntries(this._elementOrder.map(id => [id, planets.filter(body => elementOf(body) === id).length]));
       const element = this._elements[filter] ? filter : null;
-      listAll = element ? planets.filter(body => elementOf(body) === element) : data.compositeList;
+      // O un tipo de vínculo abierto en «Tipo de vínculo»: los planetas que más lo marcan.
+      const bond = filter && filter.startsWith('tipo-') ? data.bonds.find(item => 'tipo-' + item.id === filter) || null : null;
+      const marked = bond ? this.bondBodies(bond, data) : null;
+      listAll = element ? planets.filter(body => elementOf(body) === element) : marked ? marked.bodies : data.compositeList;
       const listed = new Set(listAll.map(body => body.id));
       if (element) card = this.elementCard(element, data);
+      affinity = this.affinity(false, data, filter, marked ? listAll.length : 0);
       tiles = this._elementOrder.map(id => {
         const e = this._elements[id];
         const on = element === id;
@@ -2667,20 +3278,22 @@ function makeAstro() {
       look = {
         marker: (side, id) => ({
           on: openBody ? openBody.id === id : false,
-          dim: openBody ? openBody.id !== id && !partners.has(id) : element ? !listed.has(id) : false
+          dim: openBody ? openBody.id !== id && !partners.has(id) : element || marked ? !listed.has(id) : false
         }),
         pick: (side, id) => this.setState(s => ({
           open: s.open === 'c-' + id ? null : 'c-' + id,
-          filter: s.filter && !(this._planetIds.has(id) && elementOf(data.composite[id]) === s.filter) ? null : s.filter
+          filter: s.filter && !((this._planetIds.has(id) && elementOf(data.composite[id]) === s.filter) || (marked && listed.has(id))) ? null : s.filter
         })),
         lines: data.compositeAspects
-          .filter(a => !openBody || a.a === openBody.id || a.b === openBody.id)
+          .filter(a => openBody ? a.a === openBody.id || a.b === openBody.id : marked ? marked.pairs.has(a.a + '|' + a.b) : true)
           .map(aspect => ({ aspect, bold: false })),
-        base: { opacity: openBody ? '.95' : '.4', strong: Boolean(openBody) }
+        base: { opacity: openBody || marked ? '.95' : '.4', strong: Boolean(openBody || marked) }
       };
-      hint = 'Toca un planeta de la rueda, un elemento o un planeta de la lista para ver qué dice de la relación.';
+      hint = 'Toca un tipo de vínculo, un planeta de la rueda, un elemento o un planeta de la lista para ver qué dice de la relación.';
       listLabel = element ? 'Planetas en signos de ' + this._elements[element].label.toLowerCase()
+        : bond ? 'Lo que lo vuelve un vínculo ' + this._bonds[bond.id].phrase
         : listAll.length > planets.length ? 'Planetas y puntos de la carta compuesta' : 'Planetas de la carta compuesta';
+      if (bond) emptyText = 'Ninguno de los planetas a la vista lo marca: esta lectura sale de los elementos, los signos o los puntos que no se ven.';
     }
 
     const inner = this.state.swapped ? personB : personA;
@@ -2709,7 +3322,8 @@ function makeAstro() {
       } : null,
       listLabel, rows, emptyList: rows.length === 0,
       emptyText: !prefs.points.length ? 'Elige qué puntos ver en «Puntos de la carta».'
-        : synastry ? 'No hay aspectos de este tipo entre sus cartas.' : 'Ningún planeta de la compuesta está en este elemento.',
+        : emptyText || (synastry ? 'No hay aspectos de este tipo entre sus cartas.' : 'Ningún planeta de la compuesta está en este elemento.'),
+      affinity,
       showMore: Boolean(moreLabel), moreLabel,
       pointsPanel: this.pointsPanel(prefs, data),
       toggleMore: () => this.setState(s => ({ more: !s.more, open: s.more ? null : s.open })),

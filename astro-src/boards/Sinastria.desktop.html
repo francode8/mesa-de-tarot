@@ -34,6 +34,7 @@ details[open] .chev,[aria-expanded='true'] .chev{transform:rotate(180deg)}
 .mk:hover .dot{outline:2px solid #F8E6EE;outline-offset:2px}
 .row-btn{transition:background-color .2s,color .2s}
 .row-btn[aria-expanded='false']:hover{background-color:rgba(42,21,32,.08)}
+.bar{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .reading{animation:rd .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes rd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .rp{margin:0 0 12px;font-size:16px;line-height:1.5}
@@ -238,6 +239,55 @@ No sé la hora
 </div>
 </div>
 </details>
+</section>
+<section aria-labelledby="vin-d-afinidad" style="margin-bottom:22px">
+<h2 id="vin-d-afinidad" style="margin:0;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ affinity.title }}</h2>
+<p style="margin:6px 0 12px;font-size:20px;line-height:1.25;font-weight:500;letter-spacing:-.01em">{{ affinity.lead }}</p>
+<div style="border-top:1.5px solid #2A1520">
+<sc-for list="{{ affinity.rows }}" as="r" hint-placeholder-count="8">
+<div key="{{ r.key }}" style="border-bottom:1px solid rgba(42,21,32,.42)">
+<button type="button" class="row-btn" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ r.regionId }}" aria-label="{{ r.aria }}" style="display:grid;grid-template-columns:124px minmax(0,1fr) 60px 16px;align-items:center;gap:12px;width:100%;min-height:48px;box-sizing:border-box;padding:6px 10px;border:0;background:{{ r.bg }};color:{{ r.ink }};text-align:left;cursor:pointer;font:inherit">
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.2 'Inter Tight',system-ui,sans-serif">{{ r.label }}</span>
+<span aria-hidden="true" style="position:relative;display:block;height:10px;box-sizing:border-box;border:1.5px solid currentColor"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{ r.width }};background:currentColor"></span></span>
+<span style="text-align:right;white-space:nowrap;font:900 28px/.9 'Big Shoulders Display',sans-serif">{{ r.pctText }}</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</button>
+<sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ false }}">
+<div id="{{ r.regionId }}" class="reading" style="padding:14px 6px 10px">
+<p class="rnote">{{ r.reading.about }}</p>
+<p class="rp" style="margin-top:12px">{{ r.reading.text }}</p>
+<sc-if value="{{ r.reading.showPlus }}" hint-placeholder-val="{{ true }}">
+<div class="rblock">
+<h3 class="rh">{{ r.reading.plusTitle }}</h3>
+<ul class="rlist">
+<sc-for list="{{ r.reading.plus }}" as="x" hint-placeholder-count="3">
+<li key="{{ x.key }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-top:3px"><path d="{{ x.icon }}"></path></svg><span>{{ x.text }}</span></li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+<sc-if value="{{ r.reading.showMinus }}" hint-placeholder-val="{{ true }}">
+<div class="rblock">
+<h3 class="rh">{{ r.reading.minusTitle }}</h3>
+<ul class="rlist">
+<sc-for list="{{ r.reading.minus }}" as="x" hint-placeholder-count="2">
+<li key="{{ x.key }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-top:3px"><path d="{{ x.icon }}"></path></svg><span>{{ x.text }}</span></li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+<sc-if value="{{ r.reading.ask }}" hint-placeholder-val="{{ true }}">
+<div class="ask"><b>Para conversar</b>{{ r.reading.ask }}</div>
+</sc-if>
+<sc-if value="{{ r.reading.foot }}" hint-placeholder-val="{{ true }}">
+<p style="margin:12px 0 4px;font:11px/1.45 'Space Mono',monospace;letter-spacing:.04em">{{ r.reading.foot }}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<p style="margin:8px 0 0;font-size:14px;line-height:1.35">{{ affinity.note }}</p>
 </section>
 <div role="group" aria-label="{{ scoresLabel }}" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 3px 3px 0">
 <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">

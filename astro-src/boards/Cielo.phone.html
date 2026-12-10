@@ -27,6 +27,16 @@ a{color:#4B2D42}
 .c-planet[aria-pressed="true"] .dot{box-shadow:0 0 0 3.5px #4B2D42,0 0 0 7px #F8E6EE}
 .nav-dark:focus-visible{outline-offset:-3px}
 .c-bars:focus-within{outline:2px solid #4B2D42;outline-offset:3px}
+.abbr{font-family:'Inter Tight',system-ui,sans-serif;font-weight:700;line-height:1;letter-spacing:-.02em;font-style:normal}
+.c-sum{list-style:none;transition:background-color .2s}
+.c-sum::-webkit-details-marker{display:none}
+.c-sum:hover{background-color:rgba(75,45,66,.08)}
+.chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+details[open] .chev{transform:rotate(180deg)}
+.c-check:hover>span:first-child{background-color:rgba(75,45,66,.18)}
+.c-check[aria-checked="true"]:hover>span:first-child{background-color:#4B2D42;filter:brightness(1.25)}
+.c-link{min-height:32px;padding:0 2px;border:0;background:transparent;color:#4B2D42;font:11px/1.25 'Space Mono',monospace;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.c-link:hover{text-decoration-thickness:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </helmet>
@@ -98,23 +108,62 @@ a{color:#4B2D42}
 <span style="position:absolute;left:50%;top:0;width:calc({{ moon.width }}px * 96 / 90);height:96px;transform:translateX(-50%);border-radius:50%;background:{{ moon.ellipse }}"></span>
 </div>
 <sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
-<div style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
-<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:61px;top:286px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
-<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="glyph" style="font-size:20px">{{ planet.glyph }}</span></span>
+<div key="{{ planet.key }}" style="position:absolute;inset:0;pointer-events:none;z-index:{{ planet.layer }};transform:rotate({{ planet.arm }}deg);transition:transform {{ motion }}">
+<button type="button" class="c-planet" aria-label="{{ planet.aria }}" aria-pressed="{{ planet.pressed }}" onClick="{{ planet.pick }}" style="position:absolute;left:{{ planet.left }}px;top:{{ planet.top }}px;width:{{ planet.hit }}px;height:{{ planet.hit }}px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto">
+<span class="dot" aria-hidden="true" style="display:grid;place-items:center;width:{{ planet.size }}px;height:{{ planet.size }}px;border-radius:50%;background:#F8E6EE;color:#2A1520;transform:rotate({{ planet.counter }}deg);transition:transform {{ motion }},box-shadow .2s"><span class="{{ planet.markClass }}" style="font-size:{{ planet.font }}px">{{ planet.glyph }}</span></span>
 </button>
 </div>
 </sc-for>
 </div>
 </section>
 <p style="margin:12px 0 0;text-align:center;font:11px 'Space Mono',monospace;letter-spacing:.06em">{{ moon.caption }}</p>
-<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin-top:14px;border:1.5px solid #4B2D42">
+<sc-if value="{{ showChips }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="display:grid;grid-template-columns:repeat({{ chipColumns }},minmax(0,1fr));margin-top:14px;border:1.5px solid #4B2D42">
 <sc-for list="{{ planets }}" as="planet" hint-placeholder-count="11">
-<button type="button" class="p-chip" tabindex="-1" onClick="{{ planet.pick }}" aria-pressed="{{ planet.pressed }}" style="display:grid;place-items:center;height:44px;padding:0;border:0;cursor:pointer"><span class="glyph" style="font-size:19px">{{ planet.glyph }}</span></button>
+<button type="button" class="p-chip" key="{{ planet.key }}" tabindex="-1" onClick="{{ planet.pick }}" aria-pressed="{{ planet.pressed }}" style="display:grid;place-items:center;height:44px;padding:0;border:0;cursor:pointer"><span class="{{ planet.markClass }}" style="font-size:{{ planet.chipFont }}">{{ planet.glyph }}</span></button>
 </sc-for>
 </div>
+</sc-if>
+<details style="margin-top:12px;border-top:1.5px solid #4B2D42;border-bottom:1.5px solid #4B2D42">
+<summary class="c-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 2px;cursor:pointer">
+<span style="font-size:17px;font-weight:500;line-height:1.1;letter-spacing:-.02em">Puntos del cielo</span>
+<span style="flex:none;margin-left:auto;font:11px 'Space Mono',monospace;letter-spacing:.06em">{{ pointsPanel.count }}</span>
+<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M3.5 6 8 10.5 12.5 6"></path></svg>
+</summary>
+<div style="padding:0 0 12px">
+<sc-for list="{{ pointsPanel.groups }}" as="g" hint-placeholder-count="4">
+<div role="group" key="{{ g.key }}" aria-label="{{ g.name }}" style="padding:4px 0 6px;border-top:1px solid rgba(75,45,66,.38)">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<h3 style="margin:0;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">{{ g.name }}</h3>
+<button type="button" class="c-link" onClick="{{ g.toggle }}" aria-label="{{ g.toggleAria }}">{{ g.toggleLabel }}</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="6">
+<button type="button" role="checkbox" class="c-check" key="{{ it.key }}" onClick="{{ it.pick }}" aria-checked="{{ it.checked }}" style="display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0;border:0;background:transparent;color:#4B2D42;font:500 15px 'Inter Tight',system-ui,sans-serif;text-align:left;cursor:pointer;opacity:{{ it.dim }}">
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:18px;height:18px;box-sizing:border-box;border:1.5px solid #4B2D42;background:{{ it.box }};color:#A9C8D8"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ it.check }}"><path d="M2.4 6l2.2 2.2 4.8-4.8"></path></svg></span>
+<span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#4B2D42;color:#F8E6EE"><span class="{{ it.markClass }}" style="font-size:{{ it.markSize }}">{{ it.mark }}</span></span>
+<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.name }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display:grid;gap:8px;padding-top:10px;border-top:1.5px solid #4B2D42">
+<sc-for list="{{ pointsPanel.options }}" as="o" hint-placeholder-count="2">
+<div role="group" key="{{ o.key }}" aria-label="{{ o.label }}" style="display:grid;grid-template-columns:62px 1fr 1fr;align-items:center;gap:6px">
+<span style="font-size:15px;font-weight:600">{{ o.label }}</span>
+<sc-for list="{{ o.choices }}" as="c" hint-placeholder-count="2">
+<button type="button" class="{{ c.className }}" key="{{ c.key }}" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="min-height:40px;padding:0 4px;border:1.5px solid #4B2D42;background:{{ c.bg }};color:{{ c.fg }};font:11px/1.2 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+</sc-for>
+<p style="margin:4px 0 0;font-size:14px;line-height:1.35">{{ pointsPanel.note }}</p>
+</div>
+</div>
+</details>
 <section aria-label="Astro seleccionado" aria-live="polite" style="margin-top:20px;padding-top:14px;border-top:1.5px solid #4B2D42">
 <div style="display:flex;align-items:center;gap:12px;min-height:50px">
-<span class="glyph" aria-hidden="true" style="font-size:48px">{{ selected.glyph }}</span>
+<span class="{{ selected.markClass }}" aria-hidden="true" style="font-size:{{ selected.markSize }}">{{ selected.glyph }}</span>
 <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px">
 <h2 style="margin:0;font-size:28px;font-weight:400;line-height:.95;letter-spacing:-.045em">{{ selected.title }}</h2>
 <span style="white-space:nowrap;font:11px 'Space Mono',monospace;letter-spacing:.05em">{{ selected.degree }}</span>
@@ -123,7 +172,7 @@ a{color:#4B2D42}
 </sc-if>
 </div>
 </div>
-<p style="margin:10px 0 10px;font-size:16px;line-height:1.35">{{ selected.interpretation }}<sc-if value="{{ selected.retro }}" hint-placeholder-val="{{ true }}"> Va retrógrado: buen momento para revisar más que para empezar.</sc-if></p>
+<p style="margin:10px 0 10px;font-size:16px;line-height:1.35">{{ selected.interpretation }}{{ selected.retroNote }}</p>
 <div role="group" aria-label="Aspectos" style="display:grid;border-top:1px solid rgba(75,45,66,.3)">
 <sc-for list="{{ selectedAspects }}" as="aspect" hint-placeholder-count="4">
 <button type="button" class="c-row" onClick="{{ aspect.pick }}" style="display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;min-height:44px;padding:0 2px;border:0;border-bottom:1px solid rgba(75,45,66,.3);background:transparent;color:#4B2D42;cursor:pointer;text-align:left;font:500 15px/1.25 'Inter Tight',system-ui,sans-serif">
