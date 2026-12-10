@@ -367,6 +367,99 @@ No sé la hora
 <button type="button" class="chip" onClick="{{ toggleMore }}" style="display:block;width:100%;min-height:48px;margin-top:10px;border:1.5px solid #2A1520;background:transparent;color:#2A1520;font:600 15px 'Inter Tight',system-ui,sans-serif;cursor:pointer">{{ moreLabel }}</button>
 </sc-if>
 </section>
+<sc-if value="{{ showExtras }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="vin-mas" style="margin-top:28px;border-top:1.5px solid #2A1520">
+<h2 id="vin-mas" style="margin:12px 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">Más del vínculo</h2>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Contactos dobles</span><span style="font:11px 'Space Mono',monospace">{{ extras.doublesCount }}</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">Cuando dos planetas se tocan en las dos direcciones, el contacto pesa el doble: es de lo que más se nota entre ustedes.</p>
+<sc-if value="{{ extras.hasDoubles }}" hint-placeholder-val="{{ true }}">
+<ul class="rlist" style="margin-top:10px">
+<sc-for list="{{ extras.doubles }}" as="d" hint-placeholder-count="2">
+<li key="{{ d.key }}" style="display:block"><button type="button" class="chip" onClick="{{ d.open }}" style="display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit"><b style="display:block;font-weight:600">{{ d.title }}</b>{{ d.text }}</button></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ extras.noDoubles }}" hint-placeholder-val="{{ false }}"><p class="rp" style="margin-top:10px">No hay contactos dobles entre los puntos a la vista.</p></sc-if>
+</div>
+</details>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Sus planetas en tus casas</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">En qué áreas de la vida de cada quien «cae» la otra persona.</p>
+<sc-for list="{{ extras.overlays }}" as="o" hint-placeholder-count="2">
+<div key="{{ o.key }}" class="rblock">
+<h3 class="rh">{{ o.title }}</h3>
+<sc-if value="{{ o.hasRows }}" hint-placeholder-val="{{ true }}">
+<ul class="rlist">
+<sc-for list="{{ o.rows }}" as="h" hint-placeholder-count="4">
+<li key="{{ h.key }}" style="display:block"><b style="font-weight:600">{{ h.house }}</b>, {{ h.area }}: {{ h.names }}</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ o.note }}" hint-placeholder-val="{{ false }}"><p class="rp">{{ o.note }}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</details>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Elementos de cada quien</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<div role="table" aria-label="Planetas por elemento" style="display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:0 10px;font-size:15px">
+<span role="columnheader" style="padding:6px 0;font:11px 'Space Mono',monospace;letter-spacing:.1em"></span>
+<span role="columnheader" style="padding:6px 0;font:11px 'Space Mono',monospace;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ extras.nameA }}</span>
+<span role="columnheader" style="padding:6px 0;font:11px 'Space Mono',monospace;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ extras.nameB }}</span>
+<sc-for list="{{ extras.elementRows }}" as="e" hint-placeholder-count="4">
+<span key="{{ e.key }}-l" role="rowheader" aria-label="{{ e.aria }}" style="padding:7px 0;border-top:1px solid rgba(42,21,32,.25);font-weight:600">{{ e.label }}</span>
+<span key="{{ e.key }}-a" aria-hidden="true" style="padding:7px 0;border-top:1px solid rgba(42,21,32,.25);letter-spacing:.12em">{{ e.a }}</span>
+<span key="{{ e.key }}-b" aria-hidden="true" style="padding:7px 0;border-top:1px solid rgba(42,21,32,.25);letter-spacing:.12em">{{ e.b }}</span>
+</sc-for>
+</div>
+<p class="rp" style="margin-top:12px">{{ extras.elementText }}</p>
+</div>
+</details>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Lenguajes del amor</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">Venus dice cómo quiere cada quien; Marte, qué le enciende.</p>
+<sc-for list="{{ extras.love }}" as="l" hint-placeholder-count="2">
+<div key="{{ l.key }}" class="rblock">
+<h3 class="rh">{{ l.name }}</h3>
+<p class="rp" style="margin-bottom:6px">{{ l.venus }}</p>
+<p class="rp">{{ l.mars }}</p>
+</div>
+</sc-for>
+</div>
+</details>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Tabla de aspectos</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 0 14px">
+<p class="rnote" style="margin-left:4px">Filas: {{ extras.nameA }}. Columnas: {{ extras.nameB }}. Toca un aspecto para leerlo.</p>
+<sc-if value="{{ extras.hasGrid }}" hint-placeholder-val="{{ true }}">
+<div role="grid" aria-label="Tabla de aspectos" style="margin-top:10px">
+<div role="row" style="display:grid;grid-template-columns:{{ extras.gridColumns }}">
+<sc-for list="{{ extras.header }}" as="c" hint-placeholder-count="11">
+<span key="{{ c.key }}" role="columnheader" aria-label="{{ c.aria }}" class="glyph" style="display:grid;place-items:center;height:28px;font-size:15px">{{ c.text }}</span>
+</sc-for>
+</div>
+<sc-for list="{{ extras.grid }}" as="g" hint-placeholder-count="10">
+<div key="{{ g.key }}" role="row" style="display:grid;grid-template-columns:{{ extras.gridColumns }}">
+<span role="rowheader" aria-label="{{ g.headAria }}" class="glyph" style="display:grid;place-items:center;height:30px;font-size:15px">{{ g.head }}</span>
+<sc-for list="{{ g.cells }}" as="x" hint-placeholder-count="10">
+<span key="{{ x.key }}" style="display:contents"><sc-if value="{{ x.has }}" hint-placeholder-val="{{ true }}">
+<button type="button" role="gridcell" onClick="{{ x.open }}" aria-label="{{ x.aria }}" style="display:grid;place-items:center;height:30px;margin:0;padding:0;border:.5px solid rgba(42,21,32,.3);background:{{ x.bg }};color:#2A1520;font:15px/1 system-ui,sans-serif;cursor:pointer">{{ x.text }}</button>
+</sc-if>
+<sc-if value="{{ x.none }}" hint-placeholder-val="{{ false }}"><span role="gridcell" style="display:block;height:30px;box-sizing:border-box;border:.5px solid rgba(42,21,32,.3)"></span></sc-if></span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</details>
+</section>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -2858,6 +2951,123 @@ function makeAstro() {
     };
   }
 
+  /* ---------- Más del vínculo: dobles, casas, elementos, lenguajes del amor y tabla ---------- */
+  extras(data) {
+    const astro = this.astro();
+    const names = { a: data.personA.name, b: data.personB.name };
+    const label = id => this._points[id].name;
+    const typeNames = { conjunction: 'conjunción', sextile: 'sextil', square: 'cuadratura', trine: 'trígono', opposition: 'oposición' };
+    const symbols = { conjunction: '☌', sextile: '⚹', square: '□', trine: '△', opposition: '☍' };
+    const byKey = new Map(data.synastry.map(aspect => [aspect.key, aspect]));
+    const own = (id, side) => this.art(label(id)) + ' de ' + names[side];
+    const phrase = aspect => own(aspect.a, 'a') + this.joinAspect(aspect.type, own(aspect.b, 'b'));
+    const openAspect = key => () => this.setState({ mode: 'sin', filter: null, focus: null, open: key, more: true });
+
+    // Contactos dobles: el mismo par de planetas se toca en las dos direcciones.
+    const doubles = [];
+    const seen = new Set();
+    for (const aspect of data.synastry) {
+      if (aspect.a === aspect.b) continue;
+      const back = byKey.get('s-' + aspect.b + '-' + aspect.a);
+      const pair = [aspect.a, aspect.b].sort().join('|');
+      if (!back || seen.has(pair)) continue;
+      seen.add(pair);
+      doubles.push({
+        key: 'd-' + pair, title: label(aspect.a) + ' y ' + label(aspect.b),
+        text: this.capitalize(phrase(aspect)) + ', y ' + phrase(back) + '.',
+        open: openAspect(aspect.key)
+      });
+    }
+
+    // Los planetas de cada quien en las casas del otro.
+    const overlay = (guest, host, cusps, list) => {
+      const title = 'Planetas de ' + names[guest] + ' en las casas de ' + names[host];
+      if (!cusps) return { key: guest, title, rows: [], hasRows: false, note: 'Falta la hora de nacimiento de ' + names[host] + ': sin ella no hay casas.' };
+      const houses = new Map();
+      list.filter(body => this._planetIds.has(body.id) || body.id === 'node').forEach(body => {
+        const house = astro.houseOf(body.lon, cusps);
+        houses.set(house, (houses.get(house) || []).concat(label(body.id)));
+      });
+      const rows = [...houses.keys()].sort((x, y) => x - y).map(house => ({
+        key: guest + house, house: 'Casa ' + house, area: this._houseAreas[house - 1], names: houses.get(house).join(', ')
+      }));
+      return { key: guest, title, rows, hasRows: rows.length > 0, note: '' };
+    };
+    const overlays = [overlay('b', 'a', data.cuspsA, data.listB), overlay('a', 'b', data.cuspsB, data.listA)];
+
+    // Elementos de cada quien, con los diez planetas.
+    const elementIds = ['fuego', 'tierra', 'aire', 'agua'];
+    const count = chart => {
+      const counts = { fuego: 0, tierra: 0, aire: 0, agua: 0 };
+      for (const id of this._planetIds) if (chart.positions[id]) counts[astro.SIGNS[chart.positions[id].sign].element]++;
+      return counts;
+    };
+    const countA = count(data.chartA);
+    const countB = count(data.chartB);
+    const dots = n => '●'.repeat(n) || '–';
+    const elementRows = elementIds.map(id => ({
+      key: id, label: this._elements[id].label, a: dots(countA[id]), b: dots(countB[id]),
+      aria: this._elements[id].label + ': ' + names.a + ' ' + countA[id] + ', ' + names.b + ' ' + countB[id]
+    }));
+    const top = counts => elementIds.reduce((best, id) => counts[id] > counts[best] ? id : best, 'fuego');
+    const lower = id => this._elements[id].label.toLowerCase();
+    const topA = top(countA), topB = top(countB);
+    const lacks = {
+      fuego: 'el entusiasmo y la iniciativa piden más impulso', tierra: 'lo práctico y lo concreto piden más atención',
+      aire: 'hablar las cosas y tomar distancia les cuesta más', agua: 'lo emocional pide más cuidado'
+    };
+    let elementText = topA === topB
+      ? 'Los dos ponen sobre todo ' + lower(topA) + ': se entienden en eso, aunque también pueden reforzar lo mismo.'
+      : names.a + ' pone sobre todo ' + lower(topA) + ' y ' + names.b + ', ' + lower(topB) + ': cada quien aporta lo que al otro le falta.';
+    const missing = elementIds.filter(id => countA[id] + countB[id] <= 1);
+    if (missing.length) elementText += ' Entre los dos casi no hay ' + missing.map(lower).join(' ni ') + ': ' + missing.map(id => lacks[id]).join('; ') + '.';
+
+    // Lenguajes del amor: Venus dice cómo quiere cada quien; Marte, qué le enciende.
+    const venusWays = {
+      fuego: 'quiere con entusiasmo: le llegan los planes, la admiración y que le celebren',
+      tierra: 'quiere con hechos: el cuidado práctico, el tiempo compartido y el contacto físico',
+      aire: 'quiere con palabras: la conversación, el humor y sentirse escuchado',
+      agua: 'quiere con el corazón: la ternura, la intimidad y sentir que le comprenden'
+    };
+    const marsWays = {
+      fuego: 'va de frente; le enciende la iniciativa, el reto y la espontaneidad',
+      tierra: 'va con calma y constancia; le enciende la sensualidad y la seguridad',
+      aire: 'seduce con ideas; le enciende el ingenio, el juego y la libertad',
+      agua: 'se acerca por intuición; le enciende la intimidad emocional y la complicidad'
+    };
+    const love = [['a', data.chartA], ['b', data.chartB]].map(([side, chart]) => {
+      const venus = astro.SIGNS[chart.positions.venus.sign];
+      const mars = astro.SIGNS[chart.positions.mars.sign];
+      return {
+        key: side, name: names[side],
+        venus: 'Con Venus en ' + venus.name + ', ' + venusWays[venus.element] + '.',
+        mars: 'Con Marte en ' + mars.name + ', ' + marsWays[mars.element] + '.'
+      };
+    });
+
+    // Tabla de aspectos: los planetas de A en filas y los de B en columnas.
+    const ids = [...this._planetIds].filter(id => data.listA.some(b => b.id === id) && data.listB.some(b => b.id === id));
+    const glyph = id => this._points[id].glyph || this._points[id].short;
+    const families = { conjuncion: '#F2DC8F', armonia: '#C2D1A9', tension: '#E5937F' };
+    const header = [{ key: 'h-0', text: '', aria: '' }].concat(ids.map(id => ({ key: 'h-' + id, text: glyph(id), aria: label(id) + ' de ' + names.b })));
+    const grid = ids.map(rowId => ({
+      key: 'r-' + rowId, head: glyph(rowId), headAria: label(rowId) + ' de ' + names.a,
+      cells: ids.map(colId => {
+        const aspect = byKey.get('s-' + rowId + '-' + colId);
+        return aspect
+          ? { key: colId, has: true, none: false, text: symbols[aspect.type] + '︎', bg: families[aspect.family], open: openAspect(aspect.key),
+              aria: this.capitalize(phrase(aspect)) + '. Toca para leerlo' }
+          : { key: colId, has: false, none: true, text: '', bg: 'transparent', open: null, aria: '' };
+      })
+    }));
+
+    return {
+      doubles, hasDoubles: doubles.length > 0, noDoubles: doubles.length === 0, doublesCount: String(doubles.length),
+      overlays, elementRows, elementText, nameA: names.a, nameB: names.b, love,
+      header, grid, gridColumns: 'repeat(' + (ids.length + 1) + ',minmax(0,1fr))', hasGrid: ids.length > 0
+    };
+  }
+
   /* ---------- Puntos de la carta ---------- */
   // El mismo panel de Carta: qué puntos se ven y cómo se calculan los nodos, Lilith y las partes.
   pointsPanel(prefs, data) {
@@ -3324,6 +3534,7 @@ function makeAstro() {
       emptyText: !prefs.points.length ? 'Elige qué puntos ver en «Puntos de la carta».'
         : emptyText || (synastry ? 'No hay aspectos de este tipo entre sus cartas.' : 'Ningún planeta de la compuesta está en este elemento.'),
       affinity,
+      extras: synastry ? this.extras(data) : null, showExtras: synastry,
       showMore: Boolean(moreLabel), moreLabel,
       pointsPanel: this.pointsPanel(prefs, data),
       toggleMore: () => this.setState(s => ({ more: !s.more, open: s.more ? null : s.open })),
