@@ -424,3 +424,115 @@ window.Astro = { open, leave };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 })();
+
+/* ---------- Compartir un vínculo: PDF (imprimir) e imagen ---------- */
+// Los tableros no tocan el DOM: Vínculos arma los datos del informe y llama a window.AstroShare.
+(function () {
+  // PDF: un informe limpio fuera de la pantalla, que el navegador imprime o guarda como PDF.
+  function printReport(r) {
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const rows = list => list.map(x => '<tr><th>' + esc(x.label) + '</th><td class="bar"><span style="width:' + x.pct + '%"></span></td><td class="pct">' + x.pct + ' %</td></tr><tr class="txt"><td colspan="3">' + esc(x.text) + '</td></tr>').join('');
+    const html = '<h1>' + esc(r.title) + '</h1><p class="meta">Vínculos · ' + esc(r.date) + '</p>'
+      + '<h2>Afinidad por área</h2><p class="lead">' + esc(r.areaLead) + '</p><table>' + rows(r.areas) + '</table>'
+      + '<h2>Tipo de vínculo</h2><p class="lead">' + esc(r.bondLead) + '</p><table>' + rows(r.bonds) + '</table>'
+      + (r.doubles.length ? '<h2>Contactos dobles</h2><ul>' + r.doubles.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')
+      + '<h2>Elementos</h2><p>' + esc(r.elementText) + '</p>'
+      + '<h2>Lenguajes del amor</h2>' + r.love.map(l => '<p><b>' + esc(l.name) + '.</b> ' + esc(l.venus) + ' ' + esc(l.mars) + '</p>').join('')
+      + '<h2>Aspectos principales</h2><ul>' + r.aspects.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+      + (r.note ? '<h2>Tus notas</h2><p class="note">' + esc(r.note) + '</p>' : '')
+      + '<p class="foot">Una guía para conversar, no un veredicto. Mesa de Tarot · Astrología.</p>';
+    let box = document.getElementById('astro-print');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'astro-print';
+      document.body.appendChild(box);
+      const style = document.createElement('style');
+      style.textContent = '#astro-print{display:none}'
+        + '@media print{html,body{background:#fff!important;background-image:none!important}body>*:not(#astro-print){display:none!important}#astro-print,#astro-print *{all:revert}#astro-print{display:block;color:#2A1520;font:11pt/1.45 "Inter Tight",system-ui,sans-serif}'
+        + '#astro-print h1{margin:0;font-size:34pt;font-weight:400;letter-spacing:-.03em;line-height:1.1}#astro-print .meta{margin:4pt 0 14pt;font:9pt "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase}'
+        + '#astro-print h2{margin:16pt 0 4pt;padding-top:6pt;border-top:1.5pt solid #2A1520;font-size:14pt;font-weight:600;break-after:avoid}#astro-print .lead{margin:0 0 6pt;font-weight:500}'
+        + '#astro-print table{width:100%;border-collapse:collapse}#astro-print th{width:28%;text-align:left;font-weight:600;padding:5pt 0 0}#astro-print td.bar{width:58%;padding:5pt 0 0;vertical-align:middle}#astro-print td.bar span{display:block;height:6pt;background:#2A1520;box-shadow:0 0 0 .75pt #2A1520}#astro-print th,#astro-print td{vertical-align:middle}'
+        + '#astro-print td.pct{width:12%;text-align:right;font-weight:600;padding:5pt 0 0 8pt}#astro-print tr.txt td{padding:2pt 0 6pt;font-size:9.5pt;border-bottom:.5pt solid #ccc}#astro-print tr{break-inside:avoid}'
+        + '#astro-print ul{margin:0;padding-left:14pt}#astro-print li{margin:2pt 0}#astro-print .note{white-space:pre-wrap}#astro-print .foot{margin-top:18pt;font-size:9pt}'
+        + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:16mm}}';
+      document.head.appendChild(style);
+    }
+    box.innerHTML = html;
+    const title = document.title;
+    document.title = 'Vínculos — ' + r.title;
+    const restore = () => { document.title = title; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    window.print();
+  }
+
+  // Imagen: un póster 1080 × 1350 con las áreas y el tipo de vínculo, para compartir.
+  async function shareImage(r) {
+    const W = 1080, H = 1350, ink = '#2A1520', bg = '#F3C4B4';
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const g = canvas.getContext('2d');
+    if (document.fonts && document.fonts.load) {
+      await Promise.all(['400 90px "Inter Tight"', '600 30px "Inter Tight"', '20px "Space Mono"', '900 40px "Big Shoulders Display"'].map(f => document.fonts.load(f).catch(() => null)));
+    }
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = ink; g.strokeStyle = ink;
+    const M = 72;
+    g.font = '22px "Space Mono", monospace';
+    g.fillText('VÍNCULOS', M, 96);
+    g.textAlign = 'right'; g.fillText(r.date.toUpperCase(), W - M, 96); g.textAlign = 'left';
+    // Título: los dos nombres, achicado hasta que entre.
+    let size = 104;
+    g.font = '400 ' + size + 'px "Inter Tight", sans-serif';
+    while (g.measureText(r.title).width > W - 2 * M && size > 48) { size -= 4; g.font = '400 ' + size + 'px "Inter Tight", sans-serif'; }
+    g.fillText(r.title, M, 120 + size);
+    let y = 120 + size + 50;
+    const wrap = (text, font, maxW, lh) => {
+      g.font = font;
+      const words = text.split(' ');
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (g.measureText(test).width > maxW && line) { g.fillText(line, M, y); y += lh; line = w; } else line = test;
+      }
+      if (line) { g.fillText(line, M, y); y += lh; }
+    };
+    const section = (label, lead, list, rowH) => {
+      g.fillRect(M, y, W - 2 * M, 3); y += 44;
+      g.font = '20px "Space Mono", monospace'; g.fillText(label.toUpperCase(), M, y); y += 40;
+      wrap(lead, '500 32px "Inter Tight", sans-serif', W - 2 * M, 42);
+      y += 10;
+      for (const item of list) {
+        g.font = '500 30px "Inter Tight", sans-serif'; g.fillText(item.label, M, y + 10);
+        const bx = M + 300, bw = W - 2 * M - 300 - 120;
+        g.lineWidth = 2; g.strokeRect(bx, y - 4, bw, 14); g.fillRect(bx, y - 4, bw * item.pct / 100, 14);
+        g.font = '600 30px "Inter Tight", sans-serif'; g.textAlign = 'right'; g.fillText(item.pct + ' %', W - M, y + 10); g.textAlign = 'left';
+        y += rowH;
+      }
+      y += 12;
+    };
+    section('Afinidad por área', r.areaLead, r.areas, 44);
+    section('Tipo de vínculo', r.bondLead, r.bonds, 44);
+    g.font = '18px "Space Mono", monospace';
+    g.fillText('UNA GUÍA PARA CONVERSAR, NO UN VEREDICTO', M, H - 56);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) return 'No se pudo crear la imagen.';
+    const fileName = 'vinculo-' + r.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-') + '.png';
+    const file = typeof File !== 'undefined' ? new File([blob], fileName, { type: 'image/png' }) : null;
+    try {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: r.title });
+        return '';
+      }
+    } catch (error) {
+      if (error && error.name === 'AbortError') return '';
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = fileName;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return 'La imagen se descargó como ' + fileName + '.';
+  }
+
+  window.AstroShare = { print: printReport, image: shareImage };
+})();
