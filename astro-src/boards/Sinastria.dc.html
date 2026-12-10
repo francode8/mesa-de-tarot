@@ -460,6 +460,42 @@ No sé la hora
 </details>
 </section>
 </sc-if>
+<sc-if value="{{ showCompExtras }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="vin-mas-c" style="margin-top:28px;border-top:1.5px solid #2A1520">
+<h2 id="vin-mas-c" style="margin:12px 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">Más de la relación</h2>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Lo que está activo este mes</span><span style="font:11px 'Space Mono',monospace">{{ compExtras.transitCount }}</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">Los planetas de hoy y de los próximos 30 días tocando la carta compuesta: los temas que se mueven entre ustedes.</p>
+<sc-if value="{{ compExtras.hasTransits }}" hint-placeholder-val="{{ true }}">
+<ul class="rlist" style="margin-top:10px">
+<sc-for list="{{ compExtras.transits }}" as="t" hint-placeholder-count="4">
+<li key="{{ t.key }}" style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px"><span style="align-self:start;padding:2px 6px;border:1px solid #2A1520;background:{{ t.bg }};font:11px/1.4 'Space Mono',monospace;text-align:center">{{ t.when }}</span><span><b style="display:block;font-weight:600">{{ t.title }}</b>{{ t.text }}</span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ compExtras.noTransits }}" hint-placeholder-val="{{ false }}"><p class="rp" style="margin-top:10px">Este mes no hay tránsitos exactos sobre la compuesta: un tiempo tranquilo.</p></sc-if>
+</div>
+</details>
+<sc-if value="{{ compExtras.hasDavison }}" hint-placeholder-val="{{ true }}">
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Carta Davison</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">Otra carta de la relación: la de un momento y un lugar reales, a mitad de camino entre los dos nacimientos. {{ compExtras.davison.moment }}.</p>
+<sc-for list="{{ compExtras.davison.paras }}" as="p" hint-placeholder-count="3">
+<p key="{{ p.key }}" class="rp" style="margin-top:10px">{{ p.text }}</p>
+</sc-for>
+<ul class="rlist" style="margin-top:6px">
+<sc-for list="{{ compExtras.davison.rows }}" as="r" hint-placeholder-count="10">
+<li key="{{ r.key }}" style="display:flex;justify-content:space-between;gap:10px"><b style="font-weight:600">{{ r.name }}</b><span>{{ r.where }}</span></li>
+</sc-for>
+</ul>
+<sc-if value="{{ compExtras.davison.note }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;font-size:14px;line-height:1.35">{{ compExtras.davison.note }}</p></sc-if>
+</div>
+</details>
+</sc-if>
+</section>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -3068,6 +3104,117 @@ function makeAstro() {
     };
   }
 
+  /* ---------- Más de la compuesta: lo que está activo este mes y la carta Davison ---------- */
+  compositeExtras(data) {
+    const astro = this.astro();
+    const label = id => this._points[id].name;
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const monthsLong = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const symbols = { conjunction: '☌', sextile: '⚹', square: '□', trine: '△', opposition: '☍' };
+    const family = type => type === 'conjunction' ? 'conjuncion' : type === 'trine' || type === 'sextile' ? 'armonia' : 'tension';
+
+    // Tránsitos de los próximos 30 días sobre los planetas de la compuesta.
+    const themes = {
+      sun: 'atención y energía', mercury: 'conversaciones y decisiones', venus: 'cariño, placer y reconciliación',
+      mars: 'impulso, deseo y roces', jupiter: 'crecimiento y oportunidades', saturn: 'compromiso, pruebas y estructura',
+      uranus: 'cambios y sorpresas', neptune: 'sueños, inspiración o confusión', pluto: 'transformación profunda'
+    };
+    const movers = Object.keys(themes);
+    const slow = new Set(['jupiter', 'saturn', 'uranus', 'neptune', 'pluto']);
+    const targets = [...this._planetIds].filter(id => data.composite[id]);
+    const types = astro.ASPECTS.filter(type => type.id !== 'quincunx');
+    const today = this.props.now ? new Date(this.props.now) : new Date();
+    const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 12);
+    const best = new Map();
+    for (let day = 0; day <= 30; day++) {
+      const date = new Date(start + day * 86400000);
+      const sky = astro.positions(date, { ids: movers });
+      for (const mover of movers) {
+        if (!sky[mover]) continue;
+        for (const target of targets) {
+          const separation = Math.abs(astro.delta(sky[mover].lon, data.composite[target].lon));
+          for (const type of types) {
+            const orb = Math.abs(separation - type.angle);
+            const key = mover + '|' + target + '|' + type.id;
+            const seen = best.get(key);
+            if (!seen || orb < seen.orb) best.set(key, { mover, target, type: type.id, orb, date, day });
+          }
+        }
+      }
+    }
+    const verbs = {
+      armonia: (theme, area) => 'trae ' + theme + ' a ' + area + ', con facilidad.',
+      tension: (theme, area) => 'pone a prueba ' + area + ': ' + theme + '.',
+      conjuncion: (theme, area) => 'enciende ' + area + ': ' + theme + '.'
+    };
+    const transits = [...best.values()]
+      .filter(t => t.orb <= (slow.has(t.mover) ? 1.5 : 1) && !(t.mover === 'sun' && t.type !== 'conjunction' && t.type !== 'opposition'))
+      .sort((x, y) => x.day - y.day || x.orb - y.orb)
+      .slice(0, 12)
+      .map(t => {
+        const fam = family(t.type);
+        const ongoing = slow.has(t.mover) && (t.day === 0 || t.day === 30);
+        return {
+          key: t.mover + t.target + t.type,
+          when: ongoing ? 'todo el mes' : t.date.getUTCDate() + ' ' + months[t.date.getUTCMonth()],
+          title: label(t.mover) + ' ' + symbols[t.type] + '︎ ' + this.compositeArt(t.target, data).replace(/^(el|la) /, ''),
+          text: (this.Art(label(t.mover)) + ' ' + verbs[fam](themes[t.mover], this._functions[t.target][1])).replace(/ a el /g, ' al '),
+          bg: { conjuncion: '#F2DC8F', armonia: '#C2D1A9', tension: '#E5937F' }[fam]
+        };
+      });
+
+    // Carta Davison: el momento y el lugar a mitad de camino entre los dos nacimientos.
+    const cityA = this._cities.get(this.person('a').cityId);
+    const cityB = this._cities.get(this.person('b').cityId);
+    const bothTimes = !data.personA.noTime && !data.personB.noTime;
+    let davison = null;
+    if (cityA && cityB) {
+      const date = astro.fromJD((data.chartA.jd + data.chartB.jd) / 2);
+      const lat = (cityA.lat + cityB.lat) / 2;
+      const lon = astro.norm(cityA.lon + astro.delta(cityB.lon, cityA.lon) / 2 + 180) - 180;
+      const chart = astro.chartAt(date, lat, lon, 'placidus', {});
+      const signOf = lon => astro.SIGNS[Math.floor(astro.norm(lon) / 30)];
+      const ids = [...this._planetIds].filter(id => chart.positions[id]);
+      const rows = ids.map(id => {
+        const f = astro.fmt(chart.positions[id].lon);
+        return { key: id, name: label(id), where: f.deg + '° ' + f.signName + (bothTimes ? ', casa ' + astro.houseOf(chart.positions[id].lon, chart.houses.cusps) : '') };
+      });
+      const sun = astro.SIGNS[chart.positions.sun.sign];
+      const moon = astro.SIGNS[chart.positions.moon.sign];
+      const paras = [
+        'Sol en ' + sun.name + ': la relación se expresa ' + this._signStyles[sun.i] + '.',
+        'Luna en ' + moon.name + ': por dentro, el vínculo se vive ' + this._signStyles[moon.i] + '.'
+      ];
+      if (bothTimes) {
+        const asc = signOf(chart.angles.asc);
+        paras.push('Ascendente en ' + asc.name + ': hacia afuera, los demás los ven ' + this._signStyles[asc.i] + '.');
+      }
+      const ns = lat >= 0 ? 'N' : 'S';
+      const ew = lon >= 0 ? 'E' : 'O';
+      davison = {
+        moment: date.getUTCDate() + ' de ' + monthsLong[date.getUTCMonth()] + ' de ' + date.getUTCFullYear()
+          + (bothTimes ? ', ' + String(date.getUTCHours()).padStart(2, '0') + ':' + String(date.getUTCMinutes()).padStart(2, '0') + ' UTC' : '')
+          + ', en ' + Math.abs(lat).toFixed(1) + '° ' + ns + ' y ' + Math.abs(lon).toFixed(1) + '° ' + ew,
+        paras: paras.map((text, i) => ({ key: 'p' + i, text })),
+        rows,
+        note: bothTimes ? '' : 'Sin las dos horas de nacimiento no hay Ascendente ni casas, y la Luna puede cambiar de signo.'
+      };
+    }
+    return {
+      transits, hasTransits: transits.length > 0, noTransits: transits.length === 0, transitCount: String(transits.length),
+      davison, hasDavison: Boolean(davison)
+    };
+  }
+
+  cachedCompositeExtras(data) {
+    const key = this._dataKey + '|' + new Date().toISOString().slice(0, 10) + '|' + this.person('a').cityId + '|' + this.person('b').cityId;
+    if (this._compExtrasKey !== key) {
+      this._compExtras = this.compositeExtras(data);
+      this._compExtrasKey = key;
+    }
+    return this._compExtras;
+  }
+
   /* ---------- Puntos de la carta ---------- */
   // El mismo panel de Carta: qué puntos se ven y cómo se calculan los nodos, Lilith y las partes.
   pointsPanel(prefs, data) {
@@ -3535,6 +3682,7 @@ function makeAstro() {
         : emptyText || (synastry ? 'No hay aspectos de este tipo entre sus cartas.' : 'Ningún planeta de la compuesta está en este elemento.'),
       affinity,
       extras: synastry ? this.extras(data) : null, showExtras: synastry,
+      compExtras: synastry ? null : this.cachedCompositeExtras(data), showCompExtras: !synastry,
       showMore: Boolean(moreLabel), moreLabel,
       pointsPanel: this.pointsPanel(prefs, data),
       toggleMore: () => this.setState(s => ({ more: !s.more, open: s.more ? null : s.open })),

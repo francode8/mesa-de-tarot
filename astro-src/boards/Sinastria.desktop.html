@@ -469,6 +469,42 @@ No sé la hora
 </details>
 </section>
 </sc-if>
+<sc-if value="{{ showCompExtras }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="vin-d-mas-c" style="margin-top:28px;border-top:1.5px solid #2A1520">
+<h2 id="vin-d-mas-c" style="margin:12px 0 4px;font:11px/1.25 'Space Mono',monospace;font-weight:400;letter-spacing:.14em;text-transform:uppercase">Más de la relación</h2>
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Lo que está activo este mes</span><span style="font:11px 'Space Mono',monospace">{{ compExtras.transitCount }}</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">Los planetas de hoy y de los próximos 30 días tocando la carta compuesta: los temas que se mueven entre ustedes.</p>
+<sc-if value="{{ compExtras.hasTransits }}" hint-placeholder-val="{{ true }}">
+<ul class="rlist" style="margin-top:10px">
+<sc-for list="{{ compExtras.transits }}" as="t" hint-placeholder-count="4">
+<li key="{{ t.key }}" style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px"><span style="align-self:start;padding:2px 6px;border:1px solid #2A1520;background:{{ t.bg }};font:11px/1.4 'Space Mono',monospace;text-align:center">{{ t.when }}</span><span><b style="display:block;font-weight:600">{{ t.title }}</b>{{ t.text }}</span></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ compExtras.noTransits }}" hint-placeholder-val="{{ false }}"><p class="rp" style="margin-top:10px">Este mes no hay tránsitos exactos sobre la compuesta: un tiempo tranquilo.</p></sc-if>
+</div>
+</details>
+<sc-if value="{{ compExtras.hasDavison }}" hint-placeholder-val="{{ true }}">
+<details style="border-bottom:1px solid rgba(42,21,32,.42)">
+<summary class="v-sum" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer"><span style="flex:1;font:500 16px/1.25 'Inter Tight',system-ui,sans-serif">Carta Davison</span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"></path></svg></summary>
+<div style="padding:4px 4px 14px">
+<p class="rnote">Otra carta de la relación: la de un momento y un lugar reales, a mitad de camino entre los dos nacimientos. {{ compExtras.davison.moment }}.</p>
+<sc-for list="{{ compExtras.davison.paras }}" as="p" hint-placeholder-count="3">
+<p key="{{ p.key }}" class="rp" style="margin-top:10px">{{ p.text }}</p>
+</sc-for>
+<ul class="rlist" style="margin-top:6px">
+<sc-for list="{{ compExtras.davison.rows }}" as="r" hint-placeholder-count="10">
+<li key="{{ r.key }}" style="display:flex;justify-content:space-between;gap:10px"><b style="font-weight:600">{{ r.name }}</b><span>{{ r.where }}</span></li>
+</sc-for>
+</ul>
+<sc-if value="{{ compExtras.davison.note }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;font-size:14px;line-height:1.35">{{ compExtras.davison.note }}</p></sc-if>
+</div>
+</details>
+</sc-if>
+</section>
+</sc-if>
 </aside>
 </main>
 </div>
